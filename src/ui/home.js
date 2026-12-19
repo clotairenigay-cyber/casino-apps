@@ -8,6 +8,10 @@ const GAMES = [
     first: 'drill', info: () => `Précision : ${pctOf(st.ok, st.n)} · Banque : ${num(Math.round(st.bank))} $` },
   { id: 'vp', name: 'Vidéo poker', line: 'Jacks or Better, Bonus Poker, Double Bonus et Deuces Wild : tenue parfaite calculée exactement.', icon: '♦',
     first: 'drill', info: () => `Tenues parfaites : ${pctOf(st.vpOk || 0, st.vpN || 0)} · Crédits : ${num(st.vpBank ?? 1000)}` },
+  { id: 'pk', name: 'Texas Hold’em', line: 'Outs et cotes du pot, mains à ouvrir selon ta place, duels de mains.', icon: '♣',
+    first: 'odds', info: () => `Cotes : ${pctOf(st.oddOk || 0, st.oddN || 0)} · Préflop : ${pctOf(st.preOk || 0, st.preN || 0)}` },
+  { id: 'tb', name: 'Jeux de table', line: 'Hold’em contre le croupier, poker à 3 cartes, et le vrai prix des mises de roulette et de craps.', icon: '♥',
+    first: 'uth', info: () => `Décisions justes : ${pctOf((st.uthOk || 0) + (st.tcpOk || 0), (st.uthN || 0) + (st.tcpN || 0))}` },
 ];
 const PRO = [
   ['pro-dev', '📈', 'Écarts de comptage', 'Illustrious 18 et Fab 4'],

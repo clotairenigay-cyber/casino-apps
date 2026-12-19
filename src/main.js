@@ -17,6 +17,12 @@ import * as goMe from './go/me.js';
 import * as proDev from './pro/dev.js';
 import * as proBank from './pro/bank.js';
 import * as proStats from './pro/stats.js';
+import * as pkOdds from './pk/odds.js';
+import * as pkDuel from './pk/duel.js';
+import * as pkPre from './pk/pre.js';
+import * as tbUth from './tb/uth.js';
+import * as tbTcp from './tb/tcp.js';
+import * as tbBets from './tb/bets.js';
 import { checkBadges } from './progress.js';
 
 // [clé, onglet, sous-titre, module, icône]
@@ -40,6 +46,24 @@ export const GAMES = {
       ['play', 'Partie', 'Joue avec des crédits fictifs. Chaque erreur de tenue est chiffrée.', vpPlay, '♦'],
       ['mach', 'Machines', 'Compare deux tables de paiement et choisis celle qui rend le plus.', vpMach, '⚖'],
       ['strat', 'Stratégie', 'La liste des priorités : garde la première ligne qui correspond à ta main.', vpStrat, '▦'],
+    ],
+  },
+  pk: {
+    name: 'Texas Hold’em',
+    foot: 'le poker se joue entre joueurs ; ces exercices t’apprennent les cotes, ils ne garantissent aucun gain.',
+    sections: [
+      ['odds', 'Cotes', 'Compte tes outs, déduis tes chances, puis décide de payer ou non.', pkOdds, '%'],
+      ['pre', 'Préflop', 'Relancer ou se coucher selon ta place à la table.', pkPre, '🪑'],
+      ['duel', 'Duels', 'Deux mains jusqu’à la river : estime tes chances de gagner.', pkDuel, '⚔'],
+    ],
+  },
+  tb: {
+    name: 'Jeux de table',
+    foot: 'ces jeux gardent toujours un avantage pour le casino ; la bonne stratégie le réduit au minimum.',
+    sections: [
+      ['uth', 'Hold’em', 'Hold’em contre le croupier : relance au bon moment.', tbUth, '♣'],
+      ['tcp', '3 cartes', 'Poker à 3 cartes : jouer ou se coucher.', tbTcp, '♥'],
+      ['bets', 'Mises', 'Roulette, craps, baccara : quelle mise coûte le moins ?', tbBets, '🎡'],
     ],
   },
   go: {

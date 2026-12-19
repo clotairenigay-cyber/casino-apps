@@ -3,6 +3,7 @@
 import { st, save } from '../state.js';
 import { makeShoe, hilo } from '../bj/cards.js';
 import { chips, num } from '../ui/util.js';
+import { loc } from '../i18n.js';
 
 const OPT = {
   bank: [[100, '100'], [200, '200'], [400, '400'], [800, '800'], [1600, '1 600']],
@@ -56,7 +57,7 @@ export function mount(root, setStats) {
     const ror = ev > 0 ? Math.exp(-2 * ev * c.bank / v) : 1;
     const lose = ev > 0 ? Phi(-(ev * n) / Math.sqrt(v * n)) : 1;
     const n0 = ev > 0 ? v / (ev * ev) : Infinity;
-    const money = u => num(Math.round(u * c.unit)) + ' $', pct = x => (x * 100).toLocaleString('fr-CA', { maximumFractionDigits: x < .01 ? 2 : 1 }) + ' %';
+    const money = u => num(Math.round(u * c.unit)) + ' $', pct = x => (x * 100).toLocaleString(loc(), { maximumFractionDigits: x < .01 ? 2 : 1 }) + ' %';
     setStats([[pct(ror), 'risque de ruine'], [money(evH), 'gain espéré / h'], [pct(ev / avgBet), 'avantage moyen']]);
     $('out').innerHTML = `<h2>Résultat</h2>
       <div class="kpis">

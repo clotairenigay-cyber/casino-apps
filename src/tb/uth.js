@@ -28,7 +28,7 @@ export function mount(root, setStats) {
         <p><b>Avant le flop.</b> ${UTH_PRE_TXT}</p>
         <p><b>Au flop.</b> ${UTH_FLOP_TXT}</p>
         <p><b>À la fin.</b> Mise 1× si tu as une paire cachée ou mieux, ou si moins de 21 cartes du croupier te battent. Ici l’appli fait le calcul exact sur les 990 mains possibles du croupier.</p>
-        <p class="small">Appelé « Ultimate Texas Hold’em » dans les casinos. Bien joué, le casino garde environ 2,2 % de l’ante.</p></div>
+       <p class="small">Bien joué, le casino garde environ 2,2 % de l’ante.</p></div>
       <div class="box"><h2>Les paiements</h2>
         <p>Si tu bats le croupier : ta mise et ton ante sont payées 1 pour 1. Si le croupier n’a pas au moins une paire, l’ante est rendue.</p>
         <table class="pay"><caption>Blinde (si tu gagnes)</caption>

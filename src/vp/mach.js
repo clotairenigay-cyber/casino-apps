@@ -3,8 +3,9 @@ import { PAYTABLES, CATS } from './engine.js';
 import { st, save } from '../state.js';
 import { onKey } from '../ui/util.js';
 import { record, sfx, tipOnce } from '../progress.js';
+import { loc } from '../i18n.js';
 
-const pct = x => x.toLocaleString('fr-CA', { minimumFractionDigits: 2 }) + ' %';
+const pct = x => x.toLocaleString(loc(), { minimumFractionDigits: 2 }) + ' %';
 const TIP = {
   job: 'En Jacks or Better, regarde seulement le full et la couleur pour une mise de 1 : 9 et 6, c’est la bonne machine. Chaque point de moins sur le full coûte environ 1,1 %.',
   deuces: 'En Deuces Wild, regarde le carré, le quintuple et la quinte flush. Le plein paiement est 5 / 15 / 9 : le carré sort très souvent, alors le payer 4 au lieu de 5 coûte plusieurs points de retour.',

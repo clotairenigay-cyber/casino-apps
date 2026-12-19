@@ -7,6 +7,8 @@ import { sleep, sgn, money, num, readInt, chips, onKey } from '../ui/util.js';
 import { record, sfx, tipOnce, levelOf } from '../progress.js';
 import { ppOf, t3Of, edges, PP, T3 } from './side.js';
 import { devFor } from '../pro/devdata.js';
+import { ic } from '../ui/icons.js';
+import { loc } from '../i18n.js';
 
 export const TABLES = [
   ['deb', 'Débutant', 1, { decks: 6, h17: false, surr: false, min: 5 }, '6 paquets · croupier reste sur 17 souple · mise min. 5 $'],
@@ -127,7 +129,7 @@ export function mount(root, setStats) {
       for (const [k, f, name] of [['pp', () => ppOf(c1, c2), PP.name], ['t3', () => t3Of(c1, c2, up), T3.name]]) {
         if (st.side !== k && st.side !== 'both') continue;
         const r = f(); const net = r ? SIDE * r[1] : -SIDE; st.bank += net;
-        sm.push(r ? `${name} : ${r[0].split(' (')[0].toLowerCase()} +${money(net)} 🎉` : `${name} : perdu (−${SIDE} $)`);
+        sm.push(r ? `${name} : ${r[0].split(' (')[0].toLowerCase()} +${money(net)}` : `${name} : perdu (−${SIDE} $)`);
       }
       if (sm.length) { R.side = sm.join(' · '); } else R.side = '';
       const dBJ = up.v + hole.v === 21;
@@ -280,12 +282,12 @@ export function mount(root, setStats) {
   chips($('oQuiz'), [[0, 'Jamais'], [1, 'Chaque main'], [3, 'Toutes les 3'], [5, 'Toutes les 5']], () => st.quiz, v => { st.quiz = v; save(); });
   const lvl = levelOf().n;
   const drawTbl = () => {
-    $('oTbl').innerHTML = TABLES.map(([id, n, need]) => `<button class="chip" data-tbl="${id}" aria-pressed="${(st.tbl || 'deb') === id}" ${lvl < need ? 'disabled' : ''}>${lvl < need ? '🔒 ' : ''}${n}${lvl < need ? ' · niv. ' + need : ''}</button>`).join('');
+    $('oTbl').innerHTML = TABLES.map(([id, n, need]) => `<button class="chip" data-tbl="${id}" aria-pressed="${(st.tbl || 'deb') === id}" ${lvl < need ? 'disabled' : ''}>${lvl < need ? ic('lock', 'sm') + ' ' : ''}${n}${lvl < need ? ' · niv. ' + need : ''}</button>`).join('');
     const t = TABLES.find(x => x[0] === (st.tbl || 'deb')); $('tblInfo').textContent = t[4];
   };
   const drawSide = () => {
     $('oSide').innerHTML = [['none', 'Aucune'], ['pp', PP.name], ['t3', T3.name], ['both', 'Les deux']].map(([v, n]) => `<button class="chip" data-side="${v}" aria-pressed="${(st.side || 'none') === v}">${n}</button>`).join('');
-    const e = edges(st.decks), f = x => x.toLocaleString('fr-CA', { maximumFractionDigits: 1 });
+    const e = edges(st.decks), f = x => x.toLocaleString(loc(), { maximumFractionDigits: 1 });
     $('sideInfo').innerHTML = `Avantage du casino calculé exactement pour ${st.decks} paquets : <b>Perfect Pairs ${f(e.pp)} %</b> (25/12/6), <b>21+3 ${f(e.t3)} %</b> (100/40/30/10/5), contre environ 0,5 % pour la main de base bien jouée. Les mises annexes sont amusantes, mais ce sont de mauvais paris.`;
   };
   drawTbl(); drawSide();

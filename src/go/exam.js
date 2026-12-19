@@ -7,6 +7,7 @@ import { addXp, checkBadges, sfx, record } from '../progress.js';
 import { stratQ, stratLabel, answerOf, actName, fmtTime, share } from './common.js';
 import { cardV } from '../bj/render.js';
 import { onKey, readInt, sgn } from '../ui/util.js';
+import { ic } from '../ui/icons.js';
 
 const LIMIT = 4 * 60 * 1000, PASS = 90;
 const card = () => { const r = RANKS[Math.floor(Math.random() * 13)]; return { r, s: SU[Math.floor(Math.random() * 4)], v: r === 'A' ? 11 : isNaN(+r) ? 10 : +r }; };
@@ -37,9 +38,9 @@ export function mount(root, setStats) {
   }
   function render() {
     if (phase === 'intro') {
-      root.innerHTML = `<div class="center"><div class="box big-box"><div class="dico" aria-hidden="true">🎯</div><h2>Es-tu prêt pour le casino ?</h2>
+      root.innerHTML = `<div class="center"><div class="box big-box"><div class="dico">${ic('target')}</div><h2>Es-tu prêt pour le casino ?</h2>
         <p><b>30 questions en 4 minutes</b> : 20 décisions de stratégie, 5 comptes de cartes, 5 conversions en compte réel. Pas de correction pendant l’examen.</p>
-        <p>Réussite à <b>${PASS} %</b> : tu débloques le badge 🎯 et un résultat à partager.</p>
+        <p>Réussite à <b>${PASS} %</b> : tu débloques un badge et un résultat à partager.</p>
         <p class="small">Règles : croupier reste sur 17 souple, pas d’abandon.</p>
         <button class="deal" id="start">Lancer l’examen</button></div></div>`;
       $('start').onclick = () => { qs = build(); i = 0; res = []; t0 = performance.now(); phase = 'play'; timer = setInterval(tick, 250); render(); };
@@ -48,13 +49,13 @@ export function mount(root, setStats) {
     if (phase === 'done') {
       const ok = res.filter(r => r.ok).length, pct = Math.round(ok / qs.length * 100), pass = pct >= PASS;
       const bad = res.filter(r => !r.ok).slice(0, 8);
-      root.innerHTML = `<div class="center"><div class="box big-box"><div class="dico" aria-hidden="true">${pass ? '🎯' : '📚'}</div>
+      root.innerHTML = `<div class="center"><div class="box big-box"><div class="dico">${ic(pass ? 'target' : 'book')}</div>
         <h2>${pct} %</h2><p>${ok} / ${qs.length} en ${fmtTime(Math.min(LIMIT, res.time))}</p>
         <p><b>${pass ? 'Réussi : tu connais ta stratégie sur le bout des doigts.' : 'Pas encore : vise ' + PASS + ' %. Révise tes erreurs ci-dessous.'}</b></p>
         ${pass ? `<button class="deal" id="share">Partager mon résultat</button><p class="small" id="shmsg">${msg}</p>` : ''}
         <button class="ghost wide" id="again">Repasser l’examen</button></div>
         ${bad.length ? `<div class="box" style="margin-top:12px;text-align:start"><h2>À revoir</h2><ul class="errs">${bad.map(r => `<li>${r.txt}</li>`).join('')}</ul></div>` : ''}</div>`;
-      if (pass) $('share').onclick = async () => { msg = await share(`J’ai réussi l’examen Beat the Casino : ${pct} % (stratégie de base et comptage Hi-Lo) 🎯`); $('shmsg').textContent = msg; };
+      if (pass) $('share').onclick = async () => { msg = await share(`J’ai réussi l’examen Beat the Casino : ${pct} % (stratégie de base et comptage Hi-Lo)`); $('shmsg').textContent = msg; };
       $('again').onclick = () => { phase = 'intro'; render(); };
       return;
     }

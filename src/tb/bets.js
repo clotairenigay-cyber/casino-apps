@@ -3,6 +3,7 @@ import { choiceH, mark } from '../pk/ui.js';
 import { st, save } from '../state.js';
 import { onKey } from '../ui/util.js';
 import { record, tipOnce } from '../progress.js';
+import { loc } from '../i18n.js';
 
 // [jeu, mise, avantage de la maison en %, explication courte]
 export const BETS = [
@@ -19,16 +20,16 @@ export const BETS = [
   ['Craps', 'Any 7 (un 7 au prochain lancer)', 16.67, 'Payée 4 pour 1 alors que la chance est de 1 sur 6 : une des pires du casino.'],
   ['Craps', 'Any craps (2, 3 ou 12)', 11.11, 'Mise au centre de la table : très chère.'],
   ['Craps', 'Hard 6 ou 8', 9.09, 'Payée 9 pour 1.'],
-  ['Baccara', 'Banque', 1.06, 'La meilleure mise du baccara, malgré la commission de 5 %.'],
-  ['Baccara', 'Joueur', 1.24, 'Pas de commission, mais un peu plus chère que la banque.'],
-  ['Baccara', 'Égalité (payée 8 pour 1)', 14.36, 'Elle paie beaucoup mais arrive trop rarement.'],
+  ['Baccarat', 'Banque', 1.06, 'La meilleure mise du Baccarat, malgré la commission de 5 %.'],
+  ['Baccarat', 'Joueur', 1.24, 'Pas de commission, mais un peu plus chère que la banque.'],
+  ['Baccarat', 'Égalité (payée 8 pour 1)', 14.36, 'Elle paie beaucoup mais arrive trop rarement.'],
   ['Blackjack', 'Avec la stratégie de base', 0.5, 'Environ 0,5 % selon les règles : c’est le jeu le moins cher si tu joues juste.'],
   ['Blackjack', 'Assurance', 7.47, 'Avec 6 paquets, sans compter les cartes : à refuser.'],
-  ['Poker à 3 cartes', 'Ante et Jouer (Dame-6-4)', 3.37, 'Avec la règle Dame-6-4.'],
-  ['Poker à 3 cartes', 'Pair Plus (1-3-6-30-40)', 7.28, 'La mise annexe : deux fois plus chère que le jeu principal.'],
-  ['Hold’em contre le croupier', 'Ante et blinde, stratégie optimale', 2.19, 'Avec la stratégie optimale.'],
+  ['Three Card Poker', 'Ante et Jouer (Dame-6-4)', 3.37, 'Avec la règle Dame-6-4.'],
+  ['Three Card Poker', 'Pair Plus (1-3-6-30-40)', 7.28, 'La mise annexe : deux fois plus chère que le jeu principal.'],
+  ['Ultimate Texas Hold’em', 'Ante et blinde, stratégie optimale', 2.19, 'Avec la stratégie optimale.'],
 ];
-const f = x => x.toLocaleString('fr-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' %';
+const f = x => x.toLocaleString(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' %';
 
 export function mount(root, setStats) {
   tipOnce('bets', 'Toutes ces mises perdent sur la durée. L’important est de savoir lesquelles coûtent le moins cher.');

@@ -25,7 +25,7 @@ export function mount(root, setStats) {
   const rows = [
     ['Blackjack · exercice', st.ok, st.n], ['Blackjack · partie', st.rOk, st.rDec], ['Compte en partie', st.cOk, st.cQ],
     ['Paquet chronométré', st.deckOk, st.deckN], ['Compte réel', st.tcOk, st.tcN], ['Écarts (Pro)', st.devOk, st.devN],
-    ['Vidéo poker · exercice', st.vpOk, st.vpN], ['Choix de machine', st.vmOk, st.vmN],
+    ['Video Poker · exercice', st.vpOk, st.vpN], ['Choix de machine', st.vmOk, st.vmN],
   ];
   root.innerHTML = `<div class="me">
     <section class="box"><h2>Tes erreurs les plus fréquentes</h2>

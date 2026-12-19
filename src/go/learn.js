@@ -3,6 +3,7 @@ import { st, save } from '../state.js';
 import { cardH, actBtns } from '../bj/render.js';
 import { addXp, checkBadges, sfx } from '../progress.js';
 import { sleep } from '../ui/util.js';
+import { ic } from '../ui/icons.js';
 
 const C = (r, s) => ({ r, s, v: r === 'A' ? 11 : isNaN(+r) ? 10 : +r, anim: true });
 const total = cs => { let t = 0, a = 0; for (const c of cs) { if (c.hidden) continue; t += c.v; if (c.v === 11) a++; } while (t > 21 && a) { t -= 10; a--; } return t; };
@@ -12,11 +13,11 @@ const STEPS = [
   { tag: '1/4 · Le but', d: [C('7', '♣'), { ...C('K', '♦'), hidden: true }], p: [[C('10', '♠'), C('6', '♥')]],
     say: 'Fais plus que le croupier <b>sans dépasser 21</b>. Tu as 16, il montre un 7 : il a sûrement 17. <b>Tire une carte.</b>', act: 'H',
     then: [{ hit: C('4', '♦'), say: '20 ! Maintenant <b>reste</b> : une carte de plus te ferait sûrement dépasser.', act: 'S' },
-      { reveal: true, say: 'Le croupier retourne sa carte : 17. Ton 20 gagne. 🎉' }] },
+      { reveal: true, say: 'Le croupier retourne sa carte : 17. Ton 20 gagne.' }] },
   { tag: '2/4 · Doubler', d: [C('6', '♠'), { ...C('10', '♥'), hidden: true }], p: [[C('6', '♦'), C('5', '♣')]],
     say: '11 contre un 6 faible : c’est le meilleur moment pour <b>doubler</b> ta mise (tu reçois une seule carte).', act: 'D',
     then: [{ hit: C('9', '♥'), auto: true, say: '20 avec une mise double…' },
-      { reveal: true, dealer: [C('8', '♣')], say: 'Le croupier tire et dépasse (24). Tu gagnes le double. 💰' }] },
+      { reveal: true, dealer: [C('8', '♣')], say: 'Le croupier tire et dépasse (24). Tu gagnes le double.' }] },
   { tag: '3/4 · Séparer', d: [C('10', '♣'), { ...C('9', '♠'), hidden: true }], p: [[C('8', '♠'), C('8', '♥')]],
     say: 'Deux 8 font 16, la pire main. <b>Sépare-les</b> : tu joues deux mains qui commencent par 8.', act: 'P',
     then: [{ split: [C('10', '♦'), C('3', '♣')], say: 'Mieux : 18 et 11 au lieu de 16. Retiens : <b>toujours séparer les As et les 8</b>.' }] },
@@ -33,7 +34,7 @@ export function mount(root, setStats) {
   function render() {
     const s = STEPS[k];
     if (done) {
-      root.innerHTML = `<div class="learn center"><div class="box big-box"><div class="dico" aria-hidden="true">🎓</div><h2>Tu connais les bases !</h2>
+      root.innerHTML = `<div class="learn center"><div class="box big-box"><div class="dico">${ic('cap')}</div><h2>Tu connais les bases !</h2>
         <p>La suite se joue à l’entraînement : l’appli te corrige à chaque main.</p>
         <a class="deal btnlink" href="#bj-drill">Commencer l’exercice</a><a class="ghost wide btnlink" href="#go-daily">Faire le défi du jour</a></div></div>`;
       return;

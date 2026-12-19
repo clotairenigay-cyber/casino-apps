@@ -4,9 +4,10 @@ import { st, save } from '../state.js';
 import { cardH } from './render.js';
 import { sgn, readInt, chips, onKey } from '../ui/util.js';
 import { record, sfx, tipOnce } from '../progress.js';
+import { loc } from '../i18n.js';
 
 const SPEEDS = [[0, 'À ton rythme', 0], [1, '1,5 s', 1500], [2, '1 s', 1000], [3, '0,6 s', 600], [4, '0,35 s', 350]];
-const fmtT = ms => (ms / 1000).toLocaleString('fr-CA', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' s';
+const fmtT = ms => (ms / 1000).toLocaleString(loc(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' s';
 
 export function mount(root, setStats) {
   root.innerHTML = `<div class="deckx">

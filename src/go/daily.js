@@ -4,6 +4,8 @@ import { cardV, cardH, actBtns, KEYS } from '../bj/render.js';
 import { today, seeded, record, addXp, checkBadges, sfx } from '../progress.js';
 import { stratQ, stratLabel, answerOf, explain, actName, fmtTime, share } from './common.js';
 import { onKey } from '../ui/util.js';
+import { ic } from '../ui/icons.js';
+import { loc } from '../i18n.js';
 
 const N = 20;
 
@@ -15,12 +17,12 @@ export function mount(root, setStats) {
   const $ = id => root.querySelector('#' + id);
   const stats = () => {
     const days = Object.keys(st.dailyLog).length;
-    setStats([[st.dailyLog[d] ? st.dailyLog[d].score + '/20' : '–', 'aujourd’hui'], [(st.dayStreak || 0) + ' 🔥', 'série de jours'], [days, 'défis finis']]);
+    setStats([[st.dailyLog[d] ? st.dailyLog[d].score + '/20' : '–', 'aujourd’hui'], [(st.dayStreak || 0) + '', 'série de jours'], [days, 'défis finis']]);
   };
   function render() {
     if (phase === 'intro') {
       root.innerHTML = `<div class="daily center"><div class="box big-box">
-        <div class="dico" aria-hidden="true">📅</div><h2>Défi du ${new Date().toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
+        <div class="dico">${ic('calendar')}</div><h2>Défi du ${new Date().toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
         <p>20 mains de stratégie de base, <b>les mêmes pour tout le monde aujourd’hui</b>. Une seule tentative compte : vise 20 sur 20, le plus vite possible.</p>
         <p class="small">Règles du défi : croupier reste sur 17 souple, pas d’abandon.</p>
         <button class="deal" id="start">Commencer le défi</button></div></div>`;
@@ -32,13 +34,13 @@ export function mount(root, setStats) {
       const left = new Date(); left.setHours(24, 0, 0, 0);
       const h = Math.floor((left - Date.now()) / 3600000), m = Math.floor((left - Date.now()) / 60000) % 60;
       root.innerHTML = `<div class="daily center"><div class="box big-box">
-        <div class="dico" aria-hidden="true">${r.score === N ? '⭐' : r.score >= 17 ? '🔥' : '📅'}</div>
+        <div class="dico">${ic(r.score === N ? 'star' : r.score >= 17 ? 'flame' : 'calendar')}</div>
         <h2>${r.score} / ${N}</h2><p>en ${fmtTime(r.time)}${practice ? ` · essai pour le plaisir : ${score}/${N}` : ''}</p>
-        <p>${r.score === N ? 'Parfait ! ' : ''}Série : <b>${st.dayStreak || 0} jour${(st.dayStreak || 0) > 1 ? 's' : ''}</b> 🔥</p>
+        <p>${r.score === N ? 'Parfait ! ' : ''}Série : <b>${st.dayStreak || 0} jour${(st.dayStreak || 0) > 1 ? 's' : ''}</b></p>
         <p class="small">Prochain défi dans ${h} h ${m} min.</p>
         <button class="deal" id="share">Partager mon score</button><p class="small" id="shmsg">${msg}</p>
         <button class="ghost wide" id="again">Rejouer pour m’entraîner (ne compte pas)</button></div></div>`;
-      $('share').onclick = async () => { msg = await share(`Beat the Casino · défi du ${d} : ${r.score}/${N} en ${fmtTime(r.time)} 🔥 ${st.dayStreak || 0} jours de suite`); $('shmsg').textContent = msg; };
+      $('share').onclick = async () => { msg = await share(`Beat the Casino · défi du ${d} : ${r.score}/${N} en ${fmtTime(r.time)} · ${st.dayStreak || 0} jours de suite`); $('shmsg').textContent = msg; };
       $('again').onclick = () => { practice = true; phase = 'play'; i = 0; score = 0; t0 = performance.now(); render(); };
       return;
     }

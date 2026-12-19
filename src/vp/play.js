@@ -5,6 +5,7 @@ import { handH, payH, tableChips, fmtEv } from './ui.js';
 import { st, save } from '../state.js';
 import { onKey, sleep } from '../ui/util.js';
 import { record, sfx, tipOnce } from '../progress.js';
+import { loc } from '../i18n.js';
 
 const BET = 5;
 
@@ -28,7 +29,7 @@ export function mount(root, setStats) {
   if (st.vpBank == null) st.vpBank = 1000;
 
   const t = () => tableById(st.vpTable);
-  const stats = () => setStats([[(st.vpBank).toLocaleString('fr-CA'), 'crédits fictifs'], [st.vpHands || 0, 'mains jouées'], [st.vpHands ? fmtEv((st.vpPlayCost || 0) / st.vpHands) : '–', 'coût moyen des erreurs']]);
+  const stats = () => setStats([[(st.vpBank).toLocaleString(loc()), 'crédits fictifs'], [st.vpHands || 0, 'mains jouées'], [st.vpHands ? fmtEv((st.vpPlayCost || 0) / st.vpHands) : '–', 'coût moyen des erreurs']]);
   function render() {
     $('tname').textContent = t().name;
     const showBest = phase === 'hold' && st.vpAdvice && holds ? holds[0].mask : -1;
@@ -36,7 +37,7 @@ export function mount(root, setStats) {
     fresh = false;
     $('pay').innerHTML = payH(st.vpTable, win);
     $('tables').innerHTML = tableChips(st.vpTable);
-    $('bank').textContent = st.vpBank.toLocaleString('fr-CA');
+    $('bank').textContent = st.vpBank.toLocaleString(loc());
     $('go').textContent = phase === 'hold' ? 'Tirer' : 'Distribuer';
   }
   function deal() {

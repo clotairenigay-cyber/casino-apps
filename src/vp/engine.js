@@ -8,6 +8,7 @@ export const suitOf = c => c & 3;
 
 export const CATS = {
   job: ['Quinte flush royale', 'Quinte flush', 'Carré', 'Full', 'Couleur', 'Quinte', 'Brelan', 'Deux paires', 'Paire de valets ou mieux'],
+  bonus: ['Quinte flush royale', 'Quinte flush', 'Carré d’As', 'Carré de 2, 3 ou 4', 'Carré de 5 à Roi', 'Full', 'Couleur', 'Quinte', 'Brelan', 'Deux paires', 'Paire de valets ou mieux'],
   deuces: ['Quinte royale naturelle', 'Quatre 2', 'Quinte royale avec joker', 'Quintuple', 'Quinte flush', 'Carré', 'Full', 'Couleur', 'Quinte', 'Brelan'],
 };
 
@@ -20,6 +21,8 @@ export const PAYTABLES = [
   { id: 'job-8-5', game: 'job', name: 'Jacks or Better 8/5', pay: [800, 50, 25, 8, 5, 4, 3, 2, 1], ret: 97.30 },
   { id: 'job-7-5', game: 'job', name: 'Jacks or Better 7/5', pay: [800, 50, 25, 7, 5, 4, 3, 2, 1], ret: 96.15 },
   { id: 'job-6-5', game: 'job', name: 'Jacks or Better 6/5', pay: [800, 50, 25, 6, 5, 4, 3, 2, 1], ret: 95.00 },
+  { id: 'bp-8-5', game: 'bonus', name: 'Bonus Poker 8/5', pay: [800, 50, 80, 40, 25, 8, 5, 4, 3, 2, 1], ret: 99.17 },
+  { id: 'db-10-7', game: 'bonus', name: 'Double Bonus 10/7', pay: [800, 50, 160, 80, 50, 10, 7, 5, 3, 1, 1], ret: 100.17 },
   { id: 'dw-full', game: 'deuces', name: 'Deuces Wild plein paiement', pay: [800, 200, 25, 15, 9, 5, 3, 2, 2, 1], ret: 100.76 },
   { id: 'dw-nsud', game: 'deuces', name: 'Deuces Wild « NSUD »', pay: [800, 200, 25, 16, 10, 4, 4, 3, 2, 1], ret: 99.73 },
   { id: 'dw-15-9-4', game: 'deuces', name: 'Deuces Wild 25/15/9/4/4/3', pay: [800, 200, 25, 15, 9, 4, 4, 3, 2, 1], ret: 98.91 },
@@ -54,6 +57,16 @@ export function evalJob(a, b, c, d, e) {
   return pairHigh ? 8 : -1;
 }
 
+const BONUS_MAP = [0, 1, -1, 5, 6, 7, 8, 9, 10];
+/** Catégorie Bonus Poker / Double Bonus (index dans CATS.bonus) : comme Jacks or Better, le carré dépend du rang. */
+export function evalBonus(a, b, c, d, e) {
+  const k = evalJob(a, b, c, d, e);
+  if (k < 0) return -1;
+  if (k !== 2) return BONUS_MAP[k];
+  const r = (a >> 2) === (b >> 2) || (a >> 2) === (c >> 2) ? a >> 2 : b >> 2;
+  return r === 12 ? 2 : r <= 2 ? 3 : 4;
+}
+
 /** Catégorie Deuces Wild (index dans CATS.deuces), −1 si rien. Les 2 sont jokers. */
 export function evalDeuces(a, b, c, d, e) {
   const h = [a, b, c, d, e];
@@ -86,13 +99,16 @@ export function evalDeuces(a, b, c, d, e) {
   return -1;
 }
 
+/** Fonction d'évaluation du jeu de cette table. */
+export const evalOf = table => table.game === 'job' ? evalJob : table.game === 'bonus' ? evalBonus : evalDeuces;
+
 /** Paiement (par crédit) d'une main finale. */
 export function payOf(hand, table) {
-  const cat = (table.game === 'job' ? evalJob : evalDeuces)(...hand);
+  const cat = evalOf(table)(...hand);
   return cat < 0 ? 0 : table.pay[cat];
 }
 export function catName(hand, table) {
-  const cat = (table.game === 'job' ? evalJob : evalDeuces)(...hand);
+  const cat = evalOf(table)(...hand);
   return cat < 0 ? 'Rien' : CATS[table.game][cat];
 }
 
@@ -101,7 +117,7 @@ export function catName(hand, table) {
  * Renvoie [{mask, ev}] trié du meilleur au pire. Bit i du masque = carte i gardée.
  */
 export function allHolds(hand, table) {
-  const ev = table.game === 'job' ? evalJob : evalDeuces, P = table.pay;
+  const ev = evalOf(table), P = table.pay;
   const pay = (a, b, c, d, e) => { const k = ev(a, b, c, d, e); return k < 0 ? 0 : P[k]; };
   const used = new Set(hand), rest = [];
   for (let x = 0; x < 52; x++) if (!used.has(x)) rest.push(x);

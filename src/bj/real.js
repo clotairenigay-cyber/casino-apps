@@ -6,6 +6,7 @@ import { cardH, actBtns, rulesBox, KEYS } from './render.js';
 import { sleep, sgn, money, num, readInt, chips, onKey } from '../ui/util.js';
 import { record, sfx, tipOnce, levelOf } from '../progress.js';
 import { ppOf, t3Of, edges, PP, T3 } from './side.js';
+import { devFor } from '../pro/devdata.js';
 
 export const TABLES = [
   ['deb', 'Débutant', 1, { decks: 6, h17: false, surr: false, min: 5 }, '6 paquets · croupier reste sur 17 souple · mise min. 5 $'],
@@ -46,6 +47,7 @@ export function mount(root, setStats) {
       </div>
       <div class="box"><h2>Comptage Hi-Lo</h2>
         <label class="tog">Afficher l’aide (valeur des cartes et compte)<input type="checkbox" id="help" ${st.help ? 'checked' : ''}></label>
+        <label class="tog">Appliquer les écarts au compte <i class="pro">PRO</i><input type="checkbox" id="useDev" ${st.useDev ? 'checked' : ''}></label>
         <h3>Me questionner sur le compte</h3><div class="chips" id="oQuiz"></div>
         <p class="small">2 à 6 : +1 · 7, 8, 9 : 0 · 10, figures, As : −1. Le compte se cumule sur tout le sabot, main après main, et repart à 0 seulement au brassage. Compte réel = compte courant ÷ paquets restants. <button class="reset" id="bankReset">Remettre la banque à 1 000 $</button></p>
       </div>
@@ -148,6 +150,8 @@ export function mount(root, setStats) {
             const a = await waitAction();
             if (a === 'D' && !o.canD || a === 'P' && !o.canP || a === 'R' && !o.canR) continue;
             const bf = bestFor(h.cards, up.v, o, rules());
+            const dv = st.useDev ? devFor(h.cards, up.v, trueCount(), o) : null;
+            if (dv && dv.a !== bf.a) { bf.a = dv.a; bf.lab += ' · écart au compte, indice ' + (dv.d.idx > 0 ? '+' : '') + dv.d.idx; }
             st.rDec++; if (a === bf.a) st.rOk++;
             R.fbOk = a === bf.a; R.fb = R.fbOk ? '✓ Bonne décision (' + bf.lab + ')' : '✗ La charte dit : ' + ACT[bf.a][0] + ' (' + bf.lab + ')';
             record(R.fbOk, 'dec'); stats();
@@ -293,6 +297,7 @@ export function mount(root, setStats) {
     save(); drawTbl(); drawSide(); drawDecks(); root.querySelectorAll('[data-r]').forEach(i => { i.checked = !!st[i.dataset.r]; }); render(); sfx('chip');
   });
   $('oSide').addEventListener('click', e => { const b = e.target.closest('[data-side]'); if (!b) return; st.side = b.dataset.side; save(); drawSide(); });
+  $('useDev').addEventListener('change', e => { st.useDev = e.target.checked; save(); });
   $('help').addEventListener('change', e => { st.help = e.target.checked; save(); render(); });
   $('bankReset').addEventListener('click', () => { st.bank = 1000; save(); stats(); render(); });
   rulesBox($('rules'), () => { stats(); render(); });

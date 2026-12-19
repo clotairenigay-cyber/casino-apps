@@ -23,7 +23,7 @@ export function payH(tableId, win = -1) {
 
 /** Choix de la table de paiement, regroupées par jeu. */
 export function tableChips(current) {
-  return ['job', 'deuces'].map(g => `<div class="chips" style="margin-bottom:6px">${PAYTABLES.filter(t => t.game === g).map(t => `<button class="chip" data-table="${t.id}" aria-pressed="${t.id === current}">${t.name.replace('Jacks or Better ', 'JoB ').replace('Deuces Wild ', 'DW ')}</button>`).join('')}</div>`).join('');
+  return ['job', 'bonus', 'deuces'].map(g => `<div class="chips" style="margin-bottom:6px">${PAYTABLES.filter(t => t.game === g).map(t => `<button class="chip" data-table="${t.id}" aria-pressed="${t.id === current}">${t.name.replace('Jacks or Better ', 'JoB ').replace('Deuces Wild ', 'DW ')}</button>`).join('')}</div>`).join('');
 }
 
 export const fmtEv = x => (x * 5).toLocaleString('fr-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

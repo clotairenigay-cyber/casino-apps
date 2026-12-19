@@ -1,5 +1,5 @@
 // Partie : on mise 5 crédits fictifs, on garde, on tire. Le coût de chaque erreur est compté.
-import { tableById, dealHand, holdText, payOf, catName, evalJob, evalDeuces, EPS } from './engine.js';
+import { tableById, dealHand, holdText, payOf, catName, evalOf, EPS } from './engine.js';
 import { solve } from './solver.js';
 import { handH, payH, tableChips, fmtEv } from './ui.js';
 import { st, save } from '../state.js';
@@ -54,7 +54,7 @@ export function mount(root, setStats) {
     let next = 5; const fin = hand.map((c, i) => (mask >> i & 1) ? c : deck[next++]);
     phase = 'show'; hand = fin;
     await sleep(120); if (!alive) return;
-    const ev = t().game === 'job' ? evalJob : evalDeuces;
+    const ev = evalOf(t());
     const cat = ev(...fin), pay = payOf(fin, t()) * BET;
     win = cat; if (pay >= 800 * BET && cat === 0) st.royal = 1; st.vpBank += pay; st.vpHands = (st.vpHands || 0) + 1;
     fresh = true; render();

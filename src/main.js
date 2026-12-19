@@ -14,6 +14,9 @@ import * as goDaily from './go/daily.js';
 import * as goLearn from './go/learn.js';
 import * as goExam from './go/exam.js';
 import * as goMe from './go/me.js';
+import * as proDev from './pro/dev.js';
+import * as proBank from './pro/bank.js';
+import * as proStats from './pro/stats.js';
 import { checkBadges } from './progress.js';
 
 // [clé, onglet, sous-titre, module, icône]
@@ -47,6 +50,15 @@ export const GAMES = {
       ['learn', 'Apprendre', 'Les bases du blackjack en 4 mains guidées.', goLearn, '🎓'],
       ['exam', 'Examen', '30 questions chronométrées pour savoir si tu es prêt.', goExam, '🎯'],
       ['me', 'Profil', 'Ton niveau, tes badges et ta régularité.', goMe, '🏅'],
+    ],
+  },
+  pro: {
+    name: 'Pro',
+    foot: 'le comptage réduit l’avantage du casino, il ne garantit aucun gain à court terme.',
+    sections: [
+      ['dev', 'Écarts', 'Quand le compte change la bonne décision : Illustrious 18 et Fab 4.', proDev, '📈'],
+      ['bank', 'Bankroll', 'Combien rapporte le comptage, et quel risque de tout perdre.', proBank, '🎲'],
+      ['stats', 'Stats', 'Tes erreurs les plus fréquentes et ta progression.', proStats, '📊'],
     ],
   },
 };

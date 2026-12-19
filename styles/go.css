@@ -64,3 +64,12 @@ button.cta:disabled{cursor:default}
 @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(242,193,78,0)}}
 .acts.three{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .acts.three button{grid-column:auto!important;background:var(--ink);color:var(--dark);font:700 22px Outfit,sans-serif}
+
+/* Pro */
+.tcb{display:inline-block;background:var(--gold);color:var(--dark);border-radius:12px;padding:4px 12px;font-size:15px;margin-bottom:10px}.tcb b{font:700 20px Outfit,sans-serif}
+.dtabs.three-t{grid-template-columns:repeat(3,minmax(0,1fr))}
+.acts.two{grid-template-columns:1fr 1fr!important}.acts.two button{grid-column:auto!important}
+table.dtab{width:100%;border-collapse:collapse;font-size:14px}.dtab td,.dtab th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:start}.dtab th{color:var(--mut);font-weight:500;font-size:13px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.kpis div{background:rgba(0,0,0,.2);border-radius:12px;padding:10px}.kpis b{display:block;font:600 22px Outfit,sans-serif}.kpis span{font-size:12.5px;color:var(--mut)}.kpis .warn{color:#ffb0a6}
+.miss{margin:0;padding-left:22px}.miss li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.miss small{display:block;color:var(--mut);font-size:12px}.miss b{color:#ffb0a6;flex:none}
+.bars.b30{gap:2px;height:90px}

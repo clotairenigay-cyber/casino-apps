@@ -1,0 +1,120 @@
+// Exercice : choisir la bonne décision selon la stratégie de base.
+import { UP, UPL, ACT, code, best, rule } from './strategy.js';
+import { rnd } from './cards.js';
+import { st, save, rules } from '../state.js';
+import { cardV, cardH, actBtns, rulesBox, KEYS } from './render.js';
+import { onKey } from '../ui/util.js';
+
+const MODES = [['all', 'Tout'], ['h', 'Durs'], ['s', 'Souples'], ['p', 'Paires']];
+const randUp = () => [2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10, 11][rnd(13)];
+const pickW = w => { let s = 0; for (const k in w) s += w[k]; let x = Math.random() * s; for (const k in w) { x -= w[k]; if (x < 0) return +k; } };
+
+function makeHand(t, v) {
+  if (t === 'p') return [v, v];
+  if (t === 's') return [11, v];
+  const o = []; for (let a = 2; a <= 10; a++) { const b = v - a; if (b > a && b <= 10) o.push([a, b]); }
+  const p = o[rnd(o.length)]; return Math.random() < .5 ? p : [p[1], p[0]];
+}
+function label(c) {
+  if (c.t === 'p') return c.v === 11 ? 'Paire d’As' : 'Paire de ' + c.v;
+  if (c.t === 's') return 'As-' + c.v + ' · ' + (11 + c.v) + ' souple';
+  return c.v + ' dur';
+}
+function why(c, a) {
+  const raw = code(c.t, c.v, c.ui, rules());
+  if (raw === 'd' && a === 'D') return 'Si tu ne peux pas doubler (3 cartes ou plus), reste.';
+  if ((raw === 'R' || raw === 'r' || raw === 'p') && !st.surr) return 'Si l’abandon était permis, il faudrait abandonner ici.';
+  if (c.t === 'h' && c.v >= 12 && c.v <= 16 && c.up <= 6 && a === 'S') return 'Le croupier montre une carte faible : il risque de sauter, ne prends pas le risque de dépasser.';
+  if (c.t === 'h' && c.v >= 12 && c.v <= 16 && c.up >= 7 && a === 'H') return 'Le croupier montre une carte forte : rester sur ce total perd trop souvent.';
+  if (a === 'D') return 'Situation favorable : tu doubles ta mise quand tu as l’avantage.';
+  return '';
+}
+
+export function mount(root, setStats) {
+  root.innerHTML = `<div class="drill">
+    <div class="seg dtabs" id="modes" role="tablist"></div>
+    <section class="table" aria-live="polite">
+      <div class="zone">Croupier</div><div class="cards" id="dealer"></div>
+      <div class="gap"></div>
+      <div class="zone">Toi</div><div class="cards" id="player"></div>
+      <div class="label" id="hlabel"></div>
+    </section>
+    <div class="dock" aria-live="polite"><div class="acts" id="acts"></div><div class="fb" id="fb"></div></div>
+    <section class="opts">
+      <div class="box"><h2>Révision</h2>
+        <label class="tog">Revoir surtout mes erreurs <span id="errN" class="small" style="margin:0 auto 0 0"></span><input type="checkbox" id="review" ${st.review ? 'checked' : ''}></label>
+        <p class="small">Touches : T tirer · R rester · D doubler · S séparer · A abandonner · Entrée pour continuer.</p>
+      </div>
+      <div class="box" id="rules"></div>
+    </section>
+  </div>`;
+  const $ = id => root.querySelector('#' + id);
+  let cur = null, answered = false;
+
+  const stats = () => {
+    setStats([[st.n ? Math.round(st.ok / st.n * 100) + ' %' : '–', 'précision'], [st.streak, 'série'], [st.best, 'record']]);
+    const e = Object.keys(st.err).length; $('errN').textContent = e ? '(' + e + ' à revoir)' : '';
+  };
+  const drawModes = () => {
+    const c = st.cat || {};
+    $('modes').innerHTML = MODES.map(([k, n]) => { const x = k === 'all' ? [st.ok, st.n] : (c[k] || [0, 0]); return `<button role="tab" data-m="${k}" aria-pressed="${st.mode === k}" aria-selected="${st.mode === k}">${n}<small>${x[1] ? Math.round(x[0] / x[1] * 100) + ' %' : '–'}</small></button>`; }).join('');
+  };
+  const render = () => {
+    const c = cur;
+    $('dealer').innerHTML = cardH(cardV(c.up)) + '<div class="card back new"></div>';
+    $('player').innerHTML = c.cards.map(v => cardH(cardV(v))).join('');
+    $('hlabel').textContent = label(c);
+    $('acts').innerHTML = actBtns(a => a === 'P' && c.t !== 'p' || a === 'R' && !st.surr);
+    $('fb').className = 'fb'; $('fb').innerHTML = '';
+    $('acts').classList.remove('hide');
+  };
+  const deal = () => {
+    answered = false;
+    let t, v, up;
+    const errs = Object.keys(st.err);
+    if (st.review && errs.length && Math.random() < .7) {
+      const k = errs[rnd(errs.length)].split('|'); t = k[0][0]; v = +k[0].slice(1); up = +k[1];
+    } else {
+      t = st.mode === 'all' ? ['h', 'h', 's', 'p'][rnd(4)] : st.mode;
+      if (t === 'h') v = pickW({ 5: 1, 6: 1, 7: 1, 8: 2, 9: 4, 10: 4, 11: 4, 12: 5, 13: 4, 14: 4, 15: 5, 16: 6, 17: 3, 18: 1, 19: 1 });
+      else if (t === 's') v = 2 + rnd(8);
+      else v = pickW({ 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1.3, 11: 1 });
+      up = randUp();
+    }
+    cur = { t, v, up, ui: UP.indexOf(up), cards: makeHand(t, v) };
+    render();
+  };
+  const answer = a => {
+    if (answered) return; answered = true;
+    const c = cur, good = best(c.t, c.v, c.ui, rules()), ok = a === good, k = c.t + c.v + '|' + c.up;
+    st.n++; st.cat = st.cat || {}; const cc = st.cat[c.t] = st.cat[c.t] || [0, 0]; cc[1]++; if (ok) cc[0]++;
+    if (ok) { st.ok++; st.streak++; st.best = Math.max(st.best, st.streak); if (st.err[k] && --st.err[k] <= 0) delete st.err[k]; }
+    else { st.streak = 0; st.err[k] = 2; }
+    st.lastHl = { t: c.t, v: c.v, ui: c.ui }; st.tab = c.t;
+    save();
+    root.querySelectorAll('#acts button').forEach(b => { b.disabled = true; b.classList.add(b.dataset.a === good ? 'ok' : 'no'); });
+    const w = why(c, good);
+    $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');
+    $('fb').innerHTML = `<h3>${ok ? 'Bonne réponse : ' : 'Non, il fallait '}${ACT[good][0].toLowerCase()}</h3>
+      <p><b>${label(c)} contre ${UPL[c.ui]} :</b> ${rule(c.t, c.v, rules())}</p>${w ? `<p>${w}</p>` : ''}
+      <button class="next" id="next">Main suivante</button>`;
+    $('next').onclick = deal;
+    $('acts').classList.add('hide');
+    if (navigator.vibrate && !ok) navigator.vibrate(30);
+    stats(); drawModes();
+  };
+
+  $('acts').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (b && !b.disabled) answer(b.dataset.a); });
+  $('modes').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; st.mode = b.dataset.m; save(); drawModes(); deal(); });
+  $('review').addEventListener('change', e => { st.review = e.target.checked; save(); });
+  rulesBox($('rules'), () => { stats(); drawModes(); if (!answered) render(); });
+  const off = onKey(e => {
+    if (e.target.tagName === 'INPUT') return;
+    if (answered && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); deal(); return; }
+    const a = KEYS[e.key.toLowerCase()];
+    if (a && !answered) { const b = root.querySelector(`#acts button[data-a="${a}"]`); if (b && !b.disabled) answer(a); }
+  });
+  st.view = 'drill'; save();
+  drawModes(); stats(); deal();
+  return off;
+}

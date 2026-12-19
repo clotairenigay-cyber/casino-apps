@@ -1,0 +1,83 @@
+import { st, initState, save } from './state.js';
+import { mountHome } from './ui/home.js';
+import { mountGate } from './ui/gate.js';
+import * as drill from './bj/drill.js';
+import * as real from './bj/real.js';
+import * as deck from './bj/deck.js';
+import * as tc from './bj/tc.js';
+import * as chart from './bj/chart.js';
+import * as vpDrill from './vp/drill.js';
+import * as vpPlay from './vp/play.js';
+import * as vpMach from './vp/mach.js';
+import * as vpStrat from './vp/strat.js';
+
+// [clé, onglet, sous-titre, module, icône]
+export const GAMES = {
+  bj: {
+    name: 'Blackjack',
+    foot: 'le blackjack reste un jeu de hasard et la stratégie réduit l’avantage du casino sans garantir de gain. N’utilise jamais d’appareil à une vraie table.',
+    sections: [
+      ['drill', 'Exercice', 'Clique sur la bonne décision. Chaque erreur te montre la règle à retenir.', drill, '♠'],
+      ['real', 'Partie', 'Une vraie table : le sabot n’est brassé qu’à la carte de coupe. Joue selon la charte et compte.', real, '♦'],
+      ['deck', 'Paquet', 'Les cartes défilent : garde le compte Hi-Lo de tête jusqu’à la fin du paquet.', deck, '⏱'],
+      ['tc', 'Compte réel', 'Estime les paquets restants, puis convertis le compte courant en compte réel.', tc, '÷'],
+      ['chart', 'Charte', 'Ligne = ta main, colonne = la carte visible du croupier.', chart, '▦'],
+    ],
+  },
+  vp: {
+    name: 'Vidéo poker',
+    foot: 'même une machine à plus de 100 % connaît de longues séries de pertes : l’avantage ne se voit que sur des centaines de milliers de mains.',
+    sections: [
+      ['drill', 'Exercice', 'Choisis les cartes à garder. Ta tenue est comparée au calcul exact des 32 possibilités.', vpDrill, '✋'],
+      ['play', 'Partie', 'Joue avec des crédits fictifs. Chaque erreur de tenue est chiffrée.', vpPlay, '♦'],
+      ['mach', 'Machines', 'Compare deux tables de paiement et choisis celle qui rend le plus.', vpMach, '⚖'],
+      ['strat', 'Stratégie', 'La liste des priorités : garde la première ligne qui correspond à ta main.', vpStrat, '▦'],
+    ],
+  },
+};
+
+const app = document.getElementById('app');
+let unmount = null;
+
+export function setStats(list) {
+  const el = document.getElementById('stats');
+  if (el) el.innerHTML = list.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+}
+
+function shell(gk, cur) {
+  const G = GAMES[gk], [, title, sub] = G.sections.find(x => x[0] === cur);
+  app.innerHTML = `<div class="shell">
+    <nav class="rail" aria-label="Sections : ${G.name}">
+      <a class="brand" href="#accueil" aria-label="Accueil">BTC</a>
+      ${G.sections.map(([k, n, , , ic]) => `<a href="#${gk}-${k}" class="tab" ${k === cur ? 'aria-current="page"' : ''}><i aria-hidden="true">${ic}</i>${n}</a>`).join('')}
+    </nav>
+    <div class="page">
+      <header class="hdr"><div class="wrap">
+        <div class="top">
+          <div><a class="back" href="#accueil">← Jeux</a><h1>${G.name} · ${title}</h1><p class="sub">${sub}</p></div>
+          <div class="stats" id="stats"></div>
+        </div>
+      </div></header>
+      <main class="wrap" id="view"></main>
+      <footer class="wrap foot">Argent fictif seulement. Pour s’entraîner : ${G.foot}</footer>
+    </div>
+  </div>`;
+}
+
+function route() {
+  if (unmount) { unmount(); unmount = null; }
+  window.scrollTo(0, 0);
+  if (!st.ageOk) { unmount = mountGate(app, () => { st.ageOk = true; save(); route(); }); return; }
+  const m = location.hash.match(/^#(\w+)-(\w+)$/);
+  const sec = m && GAMES[m[1]] && GAMES[m[1]].sections.find(x => x[0] === m[2]);
+  if (!sec) { unmount = mountHome(app); return; }
+  st.lastSec = st.lastSec || {}; st.lastSec[m[1]] = m[2]; save();
+  shell(m[1], sec[0]);
+  unmount = sec[3].mount(document.getElementById('view'), setStats) || null;
+}
+
+await initState();
+window.addEventListener('hashchange', route);
+route();
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

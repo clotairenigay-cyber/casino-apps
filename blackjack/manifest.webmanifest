@@ -1,0 +1,17 @@
+{
+  "name": "Entraîneur blackjack",
+  "short_name": "Blackjack",
+  "description": "Stratégie de base, partie réelle avec sabot et comptage Hi-Lo. Argent fictif.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#145c3c",
+  "theme_color": "#145c3c",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

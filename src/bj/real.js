@@ -122,6 +122,7 @@ export function mount(root, setStats) {
           while (val(h.cards).t < 21) {
             const o = avail(h, R.hands);
             render(o);
+            $('rHands').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
             const a = await waitAction();
             if (a === 'D' && !o.canD || a === 'P' && !o.canP || a === 'R' && !o.canR) continue;
             const bf = bestFor(h.cards, up.v, o, rules());

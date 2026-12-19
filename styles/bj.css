@@ -114,3 +114,18 @@ table.st{border-collapse:separate;border-spacing:2px;width:100%;table-layout:fix
 .tray{width:84px;border-radius:6px;background:rgba(0,0,0,.3);position:relative;overflow:hidden;border:1px solid var(--line)}
 .tray i{position:absolute;left:0;right:0;bottom:0;background:repeating-linear-gradient(0deg,#fbfaf6 0 2px,#5d6b64 2px 4px)}
 .tray .tk{position:absolute;left:0;right:0;height:1px;background:rgba(255,255,255,.35)}
+
+/* Partie sur téléphone : tout doit tenir au-dessus des boutons */
+@media (max-width:520px){
+  .real .shoe{padding:6px 10px;gap:8px;margin-top:6px}.real .sl{font-size:12px;margin-bottom:2px}.real .trk{height:14px}
+  .real .table{margin:8px 0;padding:8px 8px 10px;border-radius:20px}
+  .real .zone{font-size:12px;margin-bottom:2px}
+  .real .seats{margin:4px 0;gap:6px}.real .seat{padding:4px 6px}
+  .real .hand{padding:4px}.real .ht{margin-top:4px;font-size:14px}
+  .real .card{width:50px;height:72px}.real .card .mid{font-size:22px}.real .card .tl{font-size:15px;top:4px;left:5px}.real .card .tl i{font-size:12px}
+  .real .hand .card{margin-left:-20px}.real .hand .card:first-child{margin-left:0}
+  .real .seat .card{width:34px;height:48px;margin-left:-14px}.real .seat .card .mid{font-size:16px}.real .seat .card .tl{font-size:12px;top:3px;left:4px}.real .seat .card .tl i{font-size:10px}
+  .real .msg{margin-top:4px;min-height:0;font-size:14px}.real .cnt{margin-top:4px;font-size:13px}
+  .real .dock{padding-top:6px;padding-bottom:6px}.real .dock .acts{margin-top:4px;gap:6px}.real .acts button{min-height:40px;padding:4px}
+}
+#rHands{scroll-margin-bottom:calc(var(--nav) + 180px)}

@@ -6,6 +6,7 @@ export const SUITS = ['♠', '♥', '♦', '♣'];
 export const rankOf = c => c >> 2;
 export const suitOf = c => c & 3;
 
+// Noms en français : traduits à l'affichage avec t(), car ce module tourne aussi dans le Worker.
 export const CATS = {
   job: ['Quinte flush royale', 'Quinte flush', 'Carré', 'Full', 'Couleur', 'Quinte', 'Brelan', 'Deux paires', 'Paire de valets ou mieux'],
   bonus: ['Quinte flush royale', 'Quinte flush', 'Carré d’As', 'Carré de 2, 3 ou 4', 'Carré de 5 à Roi', 'Full', 'Couleur', 'Quinte', 'Brelan', 'Deux paires', 'Paire de valets ou mieux'],
@@ -143,10 +144,4 @@ export function dealHand() {
   const d = Array.from({ length: 52 }, (_, i) => i);
   for (let i = 51; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
   return d;
-}
-
-/** Décrit une tenue en mots : « Garder K♠ Q♠ » ou « Tout jeter ». */
-export function holdText(hand, mask) {
-  const k = []; for (let i = 0; i < 5; i++) if (mask >> i & 1) k.push(RANKS[hand[i] >> 2] + SUITS[hand[i] & 3]);
-  return k.length ? (k.length === 5 ? 'Tout garder' : 'Garder ' + k.join(' ')) : 'Tout jeter';
 }

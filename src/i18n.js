@@ -6,7 +6,14 @@ import vp from './i18n/vp.js';
 import pk from './i18n/pk.js';
 import s21 from './i18n/s21.js';
 
-const AREAS = [core, bj, vp, pk, s21];
+// Mots partagés par plusieurs parties : une seule traduction pour toute l'appli.
+const SAME = {
+  en: { 'Valider': 'Confirm', 'Quinte flush': 'Straight flush', 'Quinte flush royale': 'Royal flush', 'Carré': 'Four of a kind', 'Tes erreurs les plus fréquentes': 'Your most common mistakes' },
+  es: { 'Valider': 'Confirmar', 'Paire d’As': 'Pareja de ases', 'Compte réel': 'Conteo real', 'Tenue parfaite': 'Retención perfecta', 'justes': 'aciertos', 'Gagné': 'Ganas', 'Perdu': 'Pierdes', 'Non, il fallait {a}': 'No, tocaba {a}' },
+  pt: { 'Valider': 'Confirmar', 'Réglages': 'Ajustes', 'Tenue parfaite': 'Jogada perfeita', 'Distribuer': 'Dar cartas', 'Quinte flush': 'Straight flush', 'Quinte flush royale': 'Royal flush', 'justes': 'acertos', 'Paire d’As': 'Par de ases', 'Croupier': 'Dealer', 'Le croupier tire sur 17 souple (H17)': 'O dealer pede no soft 17 (H17)', 'Non, il fallait {a}': 'Não, o certo era {a}', 'Totaux durs': 'Totais hard', '{t} dur': '{t} hard', '{t} souple': '{t} soft' },
+  de: { 'Commencer': 'Starten', 'Valider': 'Bestätigen', 'Croupier': 'Dealer', 'Débutant': 'Anfänger', 'Machine': 'Automat', 'Distribuer': 'Austeilen', 'Paire d’As': 'Ass-Paar', 'Paire de {v}': '{v}er-Paar', '{v} dur': 'Harte {v}', '{t} dur': 'Harte {t}', 'Égalité': 'Unentschieden', '18 et +': '18+', 'Le croupier tire sur 17 souple (H17)': 'Der Dealer zieht auf Soft 17 (H17)' },
+};
+const AREAS = [core, bj, vp, pk, s21, SAME];
 /** Langues proposées. Les noms de jeux (Blackjack, Video Poker…) ne se traduisent jamais. */
 export const LANGS = [['fr', 'Français'], ['en', 'English'], ['es', 'Español'], ['pt', 'Português'], ['de', 'Deutsch']];
 const LOCALE = { fr: 'fr-CA', en: 'en-US', es: 'es-ES', pt: 'pt-BR', de: 'de-DE' };

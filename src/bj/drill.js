@@ -5,8 +5,9 @@ import { st, save, rules } from '../state.js';
 import { cardV, cardH, actBtns, rulesBox, KEYS } from './render.js';
 import { onKey } from '../ui/util.js';
 import { record, sfx, tipOnce } from '../progress.js';
+import { t as tr } from '../i18n.js';
 
-const MODES = [['all', 'Tout'], ['h', 'Durs'], ['s', 'Souples'], ['p', 'Paires']];
+const MODES = [['all', tr('Tout')], ['h', tr('Durs')], ['s', tr('Souples')], ['p', tr('Paires')]];
 const randUp = () => [2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10, 11][rnd(13)];
 const pickW = w => { let s = 0; for (const k in w) s += w[k]; let x = Math.random() * s; for (const k in w) { x -= w[k]; if (x < 0) return +k; } };
 
@@ -17,17 +18,17 @@ function makeHand(t, v) {
   const p = o[rnd(o.length)]; return Math.random() < .5 ? p : [p[1], p[0]];
 }
 function label(c) {
-  if (c.t === 'p') return c.v === 11 ? 'Paire d’As' : 'Paire de ' + c.v;
-  if (c.t === 's') return 'As-' + c.v + ' · ' + (11 + c.v) + ' souple';
-  return c.v + ' dur';
+  if (c.t === 'p') return c.v === 11 ? tr('Paire d’As') : tr('Paire de {v}', { v: c.v });
+  if (c.t === 's') return tr('As-{v} · {t} souple', { v: c.v, t: 11 + c.v });
+  return tr('{t} dur', { t: c.v });
 }
 function why(c, a) {
   const raw = code(c.t, c.v, c.ui, rules());
-  if (raw === 'd' && a === 'D') return 'Si tu ne peux pas doubler (3 cartes ou plus), reste.';
-  if ((raw === 'R' || raw === 'r' || raw === 'p') && !st.surr) return 'Si l’abandon était permis, il faudrait abandonner ici.';
-  if (c.t === 'h' && c.v >= 12 && c.v <= 16 && c.up <= 6 && a === 'S') return 'Le croupier montre une carte faible : il risque de sauter, ne prends pas le risque de dépasser.';
-  if (c.t === 'h' && c.v >= 12 && c.v <= 16 && c.up >= 7 && a === 'H') return 'Le croupier montre une carte forte : rester sur ce total perd trop souvent.';
-  if (a === 'D') return 'Situation favorable : tu doubles ta mise quand tu as l’avantage.';
+  if (raw === 'd' && a === 'D') return tr('Si tu ne peux pas doubler (3 cartes ou plus), reste.');
+  if ((raw === 'R' || raw === 'r' || raw === 'p') && !st.surr) return tr('Si l’abandon était permis, il faudrait abandonner ici.');
+  if (c.t === 'h' && c.v >= 12 && c.v <= 16 && c.up <= 6 && a === 'S') return tr('Le croupier montre une carte faible : il risque de sauter, ne prends pas le risque de dépasser.');
+  if (c.t === 'h' && c.v >= 12 && c.v <= 16 && c.up >= 7 && a === 'H') return tr('Le croupier montre une carte forte : rester sur ce total perd trop souvent.');
+  if (a === 'D') return tr('Situation favorable : tu doubles ta mise quand tu as l’avantage.');
   return '';
 }
 
@@ -35,16 +36,16 @@ export function mount(root, setStats) {
   root.innerHTML = `<div class="drill">
     <div class="seg dtabs" id="modes" role="tablist"></div>
     <section class="table" aria-live="polite">
-      <div class="zone">Croupier</div><div class="cards" id="dealer"></div>
+      <div class="zone">${tr('Croupier')}</div><div class="cards" id="dealer"></div>
       <div class="gap"></div>
-      <div class="zone">Toi</div><div class="cards" id="player"></div>
+      <div class="zone">${tr('Toi')}</div><div class="cards" id="player"></div>
       <div class="label" id="hlabel"></div>
     </section>
     <div class="dock" aria-live="polite"><div class="acts" id="acts"></div><div class="fb" id="fb"></div></div>
     <section class="opts">
-      <div class="box"><h2>Révision</h2>
-        <label class="tog">Revoir surtout mes erreurs <span id="errN" class="small" style="margin:0 auto 0 0"></span><input type="checkbox" id="review" ${st.review ? 'checked' : ''}></label>
-        <p class="small">Touches : T tirer · R rester · D doubler · S séparer · A abandonner · Entrée pour continuer.</p>
+      <div class="box"><h2>${tr('Révision')}</h2>
+        <label class="tog">${tr('Revoir surtout mes erreurs')} <span id="errN" class="small" style="margin:0 auto 0 0"></span><input type="checkbox" id="review" ${st.review ? 'checked' : ''}></label>
+        <p class="small">${tr('Touches : T tirer · R rester · D doubler · S séparer · A abandonner · Entrée pour continuer.')}</p>
       </div>
       <div class="box" id="rules"></div>
     </section>
@@ -53,8 +54,8 @@ export function mount(root, setStats) {
   let cur = null, answered = false;
 
   const stats = () => {
-    setStats([[st.n ? Math.round(st.ok / st.n * 100) + ' %' : '–', 'précision'], [st.streak, 'série'], [st.best, 'record']]);
-    const e = Object.keys(st.err).length; $('errN').textContent = e ? '(' + e + ' à revoir)' : '';
+    setStats([[st.n ? Math.round(st.ok / st.n * 100) + ' %' : '–', tr('précision')], [st.streak, tr('série')], [st.best, tr('record')]]);
+    const e = Object.keys(st.err).length; $('errN').textContent = e ? tr('({n} à revoir)', { n: e }) : '';
   };
   const drawModes = () => {
     const c = st.cat || {};
@@ -96,9 +97,9 @@ export function mount(root, setStats) {
     root.querySelectorAll('#acts button').forEach(b => { b.disabled = true; b.classList.add(b.dataset.a === good ? 'ok' : 'no'); });
     const w = why(c, good);
     $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');
-    $('fb').innerHTML = `<h3>${ok ? 'Bonne réponse : ' : 'Non, il fallait '}${ACT[good][0].toLowerCase()}</h3>
-      <p><b>${label(c)} contre ${UPL[c.ui]} :</b> ${rule(c.t, c.v, rules())}</p>${w ? `<p>${w}</p>` : ''}
-      <button class="next" id="next">Main suivante</button>`;
+    $('fb').innerHTML = `<h3>${tr(ok ? 'Bonne réponse : {a}' : 'Non, il fallait {a}', { a: ACT[good][0].toLowerCase() })}</h3>
+      <p><b>${tr('{h} contre {u} :', { h: label(c), u: UPL[c.ui] })}</b> ${rule(c.t, c.v, rules())}</p>${w ? `<p>${w}</p>` : ''}
+      <button class="next" id="next">${tr('Main suivante')}</button>`;
     $('next').onclick = deal;
     $('acts').classList.add('hide');
     record(ok, 'dec', 'bj|' + k);

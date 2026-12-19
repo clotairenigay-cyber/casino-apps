@@ -1,3 +1,5 @@
+import { t } from '../i18n.js';
+
 export const SU = ['♠', '♥', '♦', '♣'];
 export const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 export const rnd = n => Math.floor(Math.random() * n);
@@ -31,12 +33,12 @@ export const betUnits = tc => (tc < 2 ? 1 : tc < 3 ? 2 : tc < 4 ? 4 : tc < 5 ? 6
 export function settle(h, d) {
   const b = h.bet * (h.doubled ? 2 : 1), pv = handValue(h.cards).t, dv = handValue(d.cards).t;
   const dBJ = d.cards.length === 2 && dv === 21, pBJ = isBJ(h);
-  if (h.surr) return [-h.bet / 2, 'Abandon'];
-  if (pv > 21) return [-b, 'Dépasse'];
-  if (pBJ && !dBJ) return [h.bet * 1.5, 'Blackjack !'];
-  if (dBJ && !pBJ) return [-b, 'Perdu'];
-  if (pBJ && dBJ) return [0, 'Égalité'];
-  if (dv > 21 || pv > dv) return [b, 'Gagné'];
-  if (pv < dv) return [-b, 'Perdu'];
-  return [0, 'Égalité'];
+  if (h.surr) return [-h.bet / 2, t('Abandon')];
+  if (pv > 21) return [-b, t('Dépasse')];
+  if (pBJ && !dBJ) return [h.bet * 1.5, t('Blackjack !')];
+  if (dBJ && !pBJ) return [-b, t('Perdu')];
+  if (pBJ && dBJ) return [0, t('Égalité')];
+  if (dv > 21 || pv > dv) return [b, t('Gagné')];
+  if (pv < dv) return [-b, t('Perdu')];
+  return [0, t('Égalité')];
 }

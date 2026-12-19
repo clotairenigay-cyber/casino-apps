@@ -1,10 +1,11 @@
 // Mises annexes : paiements et avantage du casino calculés exactement pour le nombre de paquets.
+import { t } from '../i18n.js';
 const red = s => s === '♥' || s === '♦';
 const RV = { A: 14, K: 13, Q: 12, J: 11 };
 const rv = r => RV[r] || +r;
 
-export const PP = { name: 'Perfect Pairs', pays: [['Paire parfaite (même couleur et même enseigne)', 25], ['Paire de même couleur', 12], ['Paire mixte', 6]] };
-export const T3 = { name: '21+3', pays: [['Brelan de même enseigne', 100], ['Quinte flush', 40], ['Brelan', 30], ['Quinte', 10], ['Couleur', 5]] };
+export const PP = { name: 'Perfect Pairs', pays: [[t('Paire parfaite (même couleur et même enseigne)'), 25], [t('Paire de même couleur'), 12], [t('Paire mixte'), 6]] };
+export const T3 = { name: '21+3', pays: [[t('Brelan de même enseigne'), 100], [t('Quinte flush'), 40], [t('Brelan'), 30], [t('Quinte'), 10], [t('Couleur'), 5]] };
 
 /** Résultat Perfect Pairs sur les deux premières cartes du joueur : [libellé, paiement] ou null. */
 export function ppOf(a, b) {

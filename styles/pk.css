@@ -20,3 +20,4 @@
 .hgrid span.me{outline:2px solid #fff;outline-offset:-1px}
 @media(max-width:520px){.pk .card{width:56px;height:80px}.pk .card .mid{font-size:26px}.pk .board .card{width:50px;height:70px}.pk .cards{min-height:82px}.pk .board{min-height:72px}}
 .pk .dock{position:static;margin:0;padding:0;border:0;box-shadow:none;background:none}.pk .dock .fb.show{margin-top:4px}
+.st td sub{font-size:9px;font-weight:700;vertical-align:-1px;margin-left:1px}.s21h .card{margin-left:-14px}.s21h .card:first-child{margin-left:0}

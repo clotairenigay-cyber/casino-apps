@@ -3,13 +3,13 @@
 import { st, save } from '../state.js';
 import { makeShoe, hilo } from '../bj/cards.js';
 import { chips, num } from '../ui/util.js';
-import { loc } from '../i18n.js';
+import { loc, t } from '../i18n.js';
 
 const OPT = {
-  bank: [[100, '100'], [200, '200'], [400, '400'], [800, '800'], [1600, '1 600']],
-  spread: [[4, '1 à 4'], [8, '1 à 8'], [12, '1 à 12']],
+  bank: [[100, '100'], [200, '200'], [400, '400'], [800, '800'], [1600, (1600).toLocaleString(loc())]],
+  spread: [[4, t('1 à {n}', { n: 4 })], [8, t('1 à {n}', { n: 8 })], [12, t('1 à {n}', { n: 12 })]],
   pen: [[.65, '65 %'], [.75, '75 %'], [.85, '85 %']],
-  unit: [[10, '10 $'], [25, '25 $'], [100, '100 $']],
+  unit: [[10, t('{n} $', { n: 10 })], [25, t('{n} $', { n: 25 })], [100, t('{n} $', { n: 100 })]],
   hours: [[10, '10 h'], [50, '50 h'], [200, '200 h']],
 };
 const ROUNDS_H = 80, VAR = 1.3;
@@ -38,15 +38,15 @@ export function mount(root, setStats) {
   const c = st.bankSim = Object.assign({ bank: 800, spread: 8, pen: .75, unit: 25, hours: 50 }, st.bankSim || {});
   root.innerHTML = `<div class="banksim">
     <section class="opts">
-      <div class="box"><h2>Ta méthode</h2>
-        <h3>Bankroll (en unités de mise)</h3><div class="chips" id="o-bank"></div>
-        <h3>Écart de mise (unités)</h3><div class="chips" id="o-spread"></div>
-        <h3>Pénétration du sabot (6 paquets)</h3><div class="chips" id="o-pen"></div>
-        <h3>Une unité vaut</h3><div class="chips" id="o-unit"></div>
-        <h3>Temps de jeu</h3><div class="chips" id="o-hours"></div></div>
+      <div class="box"><h2>${t('Ta méthode')}</h2>
+        <h3>${t('Bankroll (en unités de mise)')}</h3><div class="chips" id="o-bank"></div>
+        <h3>${t('Écart de mise (unités)')}</h3><div class="chips" id="o-spread"></div>
+        <h3>${t('Pénétration du sabot (6 paquets)')}</h3><div class="chips" id="o-pen"></div>
+        <h3>${t('Une unité vaut')}</h3><div class="chips" id="o-unit"></div>
+        <h3>${t('Temps de jeu')}</h3><div class="chips" id="o-hours"></div></div>
       <div class="box" id="out"></div>
     </section>
-    <p class="small">Modèle éducatif simplifié : stratégie de base parfaite, ${ROUNDS_H} mains par heure, avantage d’environ −0,5 % plus 0,5 % par point de compte réel. Le comptage n’est pas illégal, mais un casino peut refuser un joueur. Ne mise jamais de l’argent dont tu as besoin.</p>
+    <p class="small">${t('Modèle éducatif simplifié : stratégie de base parfaite, {n} mains par heure, avantage d’environ −0,5 % plus 0,5 % par point de compte réel. Le comptage n’est pas illégal, mais un casino peut refuser un joueur. Ne mise jamais de l’argent dont tu as besoin.', { n: ROUNDS_H })}</p>
   </div>`;
   const $ = id => root.querySelector('#' + id);
   function calc() {
@@ -57,18 +57,18 @@ export function mount(root, setStats) {
     const ror = ev > 0 ? Math.exp(-2 * ev * c.bank / v) : 1;
     const lose = ev > 0 ? Phi(-(ev * n) / Math.sqrt(v * n)) : 1;
     const n0 = ev > 0 ? v / (ev * ev) : Infinity;
-    const money = u => num(Math.round(u * c.unit)) + ' $', pct = x => (x * 100).toLocaleString(loc(), { maximumFractionDigits: x < .01 ? 2 : 1 }) + ' %';
-    setStats([[pct(ror), 'risque de ruine'], [money(evH), 'gain espéré / h'], [pct(ev / avgBet), 'avantage moyen']]);
-    $('out').innerHTML = `<h2>Résultat</h2>
+    const money = u => t('{n} $', { n: num(Math.round(u * c.unit)) }), pct = x => (x * 100).toLocaleString(loc(), { maximumFractionDigits: x < .01 ? 2 : 1 }) + ' %';
+    setStats([[pct(ror), t('risque de ruine')], [money(evH), t('gain espéré / h')], [pct(ev / avgBet), t('avantage moyen')]]);
+    $('out').innerHTML = `<h2>${t('Résultat')}</h2>
       <div class="kpis">
-        <div><b>${money(evH)}</b><span>gain espéré par heure</span></div>
-        <div><b>± ${money(sdH)}</b><span>écart-type par heure</span></div>
-        <div><b class="${ror > .1 ? 'warn' : ''}">${pct(ror)}</b><span>risque de tout perdre</span></div>
-        <div><b>${pct(lose)}</b><span>chance d’être perdant après ${c.hours} h</span></div>
+        <div><b>${money(evH)}</b><span>${t('gain espéré par heure')}</span></div>
+        <div><b>± ${money(sdH)}</b><span>${t('écart-type par heure')}</span></div>
+        <div><b class="${ror > .1 ? 'warn' : ''}">${pct(ror)}</b><span>${t('risque de tout perdre')}</span></div>
+        <div><b>${pct(lose)}</b><span>${t('chance d’être perdant après {h} h', { h: c.hours })}</span></div>
       </div>
-      <p>Sur ${c.hours} h, tu peux espérer <b>${money(evH * c.hours)}</b>, mais le résultat varie normalement entre <b>${money(evH * c.hours - 2 * sdH * Math.sqrt(c.hours))}</b> et <b>${money(evH * c.hours + 2 * sdH * Math.sqrt(c.hours))}</b> (95 % des cas).</p>
-      <p class="small">Pour un risque de ruine sous 5 %, il te faudrait environ <b>${ev > 0 ? money(Math.ceil(-Math.log(.05) * v / (2 * ev))) : 'impossible : sans avantage, la ruine est certaine à long terme'}</b> de bankroll avec cette méthode.</p>
-      <p class="small">Il faut environ <b>${n0 === Infinity ? '∞' : num(Math.round(n0 / ROUNDS_H))} h</b> de jeu pour que le gain espéré dépasse les écarts de chance. Ta bankroll : ${money(c.bank)}.</p>`;
+      <p>${t('Sur {h} h, tu peux espérer <b>{ev}</b>, mais le résultat varie normalement entre <b>{lo}</b> et <b>{hi}</b> (95 % des cas).', { h: c.hours, ev: money(evH * c.hours), lo: money(evH * c.hours - 2 * sdH * Math.sqrt(c.hours)), hi: money(evH * c.hours + 2 * sdH * Math.sqrt(c.hours)) })}</p>
+      <p class="small">${t('Pour un risque de ruine sous 5 %, il te faudrait environ <b>{x}</b> de bankroll avec cette méthode.', { x: ev > 0 ? money(Math.ceil(-Math.log(.05) * v / (2 * ev))) : t('impossible : sans avantage, la ruine est certaine à long terme') })}</p>
+      <p class="small">${t('Il faut environ <b>{h} h</b> de jeu pour que le gain espéré dépasse les écarts de chance. Ta bankroll : {b}.', { h: n0 === Infinity ? '∞' : num(Math.round(n0 / ROUNDS_H)), b: money(c.bank) })}</p>`;
   }
   for (const k in OPT) chips($('o-' + k), OPT[k], () => c[k], v => { c[k] = v; save(); calc(); });
   calc(); save();

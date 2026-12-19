@@ -1,14 +1,15 @@
 // Progression : XP et niveaux, série de jours, badges, bonus quotidien, sons, astuces uniques.
 import { st, save } from './state.js';
 import { ic as icon } from './ui/icons.js';
+import { t } from './i18n.js';
 
 /** Date locale AAAA-MM-JJ. */
 export const today = (d = new Date()) => d.toLocaleDateString('en-CA');
 const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return today(d); };
 
 export const LEVELS = [
-  [0, 'Débutant'], [200, 'Apprenti'], [600, 'Joueur'], [1500, 'Régulier'], [3000, 'Compteur'],
-  [6000, 'Stratège'], [10000, 'Pro'], [16000, 'Expert'], [25000, 'Maître'], [40000, 'Légende'],
+  [0, t('Débutant')], [200, t('Apprenti')], [600, t('Joueur')], [1500, t('Régulier')], [3000, t('Compteur')],
+  [6000, t('Stratège')], [10000, t('Pro')], [16000, t('Expert')], [25000, t('Maître')], [40000, t('Légende')],
 ];
 export function levelOf(xp = st.xp || 0) {
   let i = 0; while (i + 1 < LEVELS.length && xp >= LEVELS[i + 1][0]) i++;
@@ -18,26 +19,26 @@ export function levelOf(xp = st.xp || 0) {
 
 const sum = o => Object.values(o || {}).reduce((a, h) => a + h[1], 0);
 export const BADGES = [
-  ['first', 'sparkle', 'Premier pas', 'Prendre ta première décision', () => sum(st.hist) > 0],
-  ['learn', 'cap', 'Diplômé', 'Finir le tutoriel', () => !!st.learnDone],
-  ['d100', 'check', 'Centurion', '100 décisions justes à l’exercice', () => (st.ok || 0) >= 100],
-  ['d1000', 'chip', 'Machine', '1 000 décisions justes à l’exercice', () => (st.ok || 0) >= 1000],
-  ['s25', 'flame', 'Sans faute', '25 bonnes réponses d’affilée', () => (st.best || 0) >= 25],
-  ['s100', 'shield', 'Intouchable', '100 bonnes réponses d’affilée', () => (st.best || 0) >= 100],
-  ['day1', 'calendar', 'Défi relevé', 'Finir un défi du jour', () => Object.keys(st.dailyLog || {}).length > 0],
-  ['dayP', 'star', 'Défi parfait', '20 sur 20 à un défi du jour', () => Object.values(st.dailyLog || {}).some(d => d.score === 20)],
-  ['str7', 'calcheck', 'Une semaine', 'Série de 7 jours', () => (st.dayBest || 0) >= 7],
-  ['str30', 'trophy', 'Un mois', 'Série de 30 jours', () => (st.dayBest || 0) >= 30],
-  ['deck', 'timer', 'Compteur', 'Compter un paquet entier sans erreur', () => (st.deckOk || 0) > 0],
-  ['deck30', 'bolt', 'Éclair', 'Compter un paquet juste en moins de 30 s', () => Object.values(st.deckBest || {}).some(t => t > 0 && t < 30000)],
-  ['tc', 'divide', 'Diviseur', '20 comptes réels justes', () => (st.tcOk || 0) >= 20],
-  ['bank', 'coins', 'Gros joueur', 'Atteindre 2 000 $ fictifs à la table', () => (st.bankMax || 0) >= 2000],
-  ['vp', 'cards', 'Tenue parfaite', '50 tenues parfaites au Video Poker', () => (st.vpOk || 0) >= 50],
-  ['royal', 'crown', 'Royale', 'Obtenir une quinte flush royale', () => !!st.royal],
-  ['exam', 'target', 'Prêt pour le casino', 'Réussir l’examen (90 % ou plus)', () => (st.examBest || 0) >= 90],
-  ['dev', 'trend', 'Compteur avancé', '50 écarts de comptage justes', () => (st.devOk || 0) >= 50],
-  ['lvl5', 'medal', 'Compteur confirmé', 'Atteindre le niveau 5', () => levelOf().n >= 5],
-  ['hist', 'bars', 'Assidu', 'S’entraîner 1 000 fois en tout', () => sum(st.hist) >= 1000],
+  ['first', 'sparkle', t('Premier pas'), t('Prendre ta première décision'), () => sum(st.hist) > 0],
+  ['learn', 'cap', t('Diplômé'), t('Finir le tutoriel'), () => !!st.learnDone],
+  ['d100', 'check', t('Centurion'), t('100 décisions justes à l’exercice'), () => (st.ok || 0) >= 100],
+  ['d1000', 'chip', t('Machine'), t('1 000 décisions justes à l’exercice'), () => (st.ok || 0) >= 1000],
+  ['s25', 'flame', t('Sans faute'), t('25 bonnes réponses d’affilée'), () => (st.best || 0) >= 25],
+  ['s100', 'shield', t('Intouchable'), t('100 bonnes réponses d’affilée'), () => (st.best || 0) >= 100],
+  ['day1', 'calendar', t('Défi relevé'), t('Finir un défi du jour'), () => Object.keys(st.dailyLog || {}).length > 0],
+  ['dayP', 'star', t('Défi parfait'), t('20 sur 20 à un défi du jour'), () => Object.values(st.dailyLog || {}).some(d => d.score === 20)],
+  ['str7', 'calcheck', t('Une semaine'), t('Série de 7 jours'), () => (st.dayBest || 0) >= 7],
+  ['str30', 'trophy', t('Un mois'), t('Série de 30 jours'), () => (st.dayBest || 0) >= 30],
+  ['deck', 'timer', t('Compteur'), t('Compter un paquet entier sans erreur'), () => (st.deckOk || 0) > 0],
+  ['deck30', 'bolt', t('Éclair'), t('Compter un paquet juste en moins de 30 s'), () => Object.values(st.deckBest || {}).some(t => t > 0 && t < 30000)],
+  ['tc', 'divide', t('Diviseur'), t('20 comptes réels justes'), () => (st.tcOk || 0) >= 20],
+  ['bank', 'coins', t('Gros joueur'), t('Atteindre 2 000 $ fictifs à la table'), () => (st.bankMax || 0) >= 2000],
+  ['vp', 'cards', t('Tenue parfaite'), t('50 tenues parfaites au Video Poker'), () => (st.vpOk || 0) >= 50],
+  ['royal', 'crown', t('Royale'), t('Obtenir une quinte flush royale'), () => !!st.royal],
+  ['exam', 'target', t('Prêt pour le casino'), t('Réussir l’examen (90 % ou plus)'), () => (st.examBest || 0) >= 90],
+  ['dev', 'trend', t('Compteur avancé'), t('50 écarts de comptage justes'), () => (st.devOk || 0) >= 50],
+  ['lvl5', 'medal', t('Compteur confirmé'), t('Atteindre le niveau 5'), () => levelOf().n >= 5],
+  ['hist', 'bars', t('Assidu'), t('S’entraîner 1 000 fois en tout'), () => sum(st.hist) >= 1000],
 ];
 
 /* ---------- Sons et vibrations ---------- */
@@ -74,7 +75,7 @@ export function tipOnce(id, text) {
   st.tips = st.tips || {};
   if (st.tips[id]) return;
   st.tips[id] = 1; save();
-  toast(`<b>Astuce</b> ${text}`, 5000);
+  toast(`<b>${t('Astuce')}</b> ${text}`, 5000);
 }
 
 /* ---------- Activité, série, XP, badges ---------- */
@@ -88,14 +89,14 @@ function touchDay() {
 export function checkBadges() {
   st.badges = st.badges || {};
   for (const [id, ic, name, , test] of BADGES) {
-    if (!st.badges[id] && test()) { st.badges[id] = today(); toast(`<span class="ti">${icon(ic)}</span><b>Badge débloqué</b> ${name}`, 3200); sfx('level'); }
+    if (!st.badges[id] && test()) { st.badges[id] = today(); toast(`<span class="ti">${icon(ic)}</span><b>${t('Badge débloqué')}</b> ${name}`, 3200); sfx('level'); }
   }
 }
 export function addXp(n) {
   const before = levelOf().n;
   st.xp = (st.xp || 0) + n;
   const L = levelOf();
-  if (L.n > before) { toast(`<span class="ti">${icon('up')}</span><b>Niveau ${L.n}</b> ${L.name}`, 3200); sfx('level'); buzz(60); }
+  if (L.n > before) { toast(`<span class="ti">${icon('up')}</span><b>${t('Niveau {n}', { n: L.n })}</b> ${L.name}`, 3200); sfx('level'); buzz(60); }
 }
 /**
  * À appeler à chaque réponse de l'utilisateur.

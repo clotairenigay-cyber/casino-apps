@@ -1,5 +1,6 @@
 // Règles et stratégie optimale : Hold'em contre le croupier et poker à 3 cartes.
 import { rk, su, evalN, eval3, catOf, score3 } from '../pk/cards.js';
+import { t } from '../i18n.js';
 
 /* ---------- Hold'em contre le croupier (en casino : « Ultimate Texas Hold'em ») ---------- */
 export const BLIND = [0, 0, 0, 0, 1, 1.5, 3, 10, 50]; // par catégorie ; quinte flush royale : 500
@@ -16,7 +17,7 @@ export function uthPre(h) {
   if (x === 9) return s ? y >= 6 : y >= 8;  // Valet : J8s+, JTo
   return false;
 }
-export const UTH_PRE_TXT = 'Relance 4× avec : toute paire de 3 ou mieux, tout As, Roi assorti ou Roi-5 et mieux, Dame-6 assortie ou Dame-8 et mieux, Valet-8 assorti ou Valet-10.';
+export const UTH_PRE_TXT = t('Relance 4× avec : toute paire de 3 ou mieux, tout As, Roi assorti ou Roi-5 et mieux, Dame-6 assortie ou Dame-8 et mieux, Valet-8 assorti ou Valet-10.');
 
 /** Paire qui utilise au moins une de tes cartes (paire cachée). */
 function hiddenPair(h, b, noDeuces) {
@@ -26,18 +27,18 @@ function hiddenPair(h, b, noDeuces) {
 /** Au flop : miser 2 fois ? Renvoie [oui/non, raison]. */
 export function uthFlop(h, b) {
   const me = catOf(evalN([...h, ...b])), board = catOf(evalN3(b));
-  if (me >= 2 && me > board) return [true, 'tu as une double paire ou mieux'];
-  if (hiddenPair(h, b, true)) return [true, 'tu as une paire cachée (sauf paire de 2 en main)'];
+  if (me >= 2 && me > board) return [true, t('tu as une double paire ou mieux')];
+  if (hiddenPair(h, b, true)) return [true, t('tu as une paire cachée (sauf paire de 2 en main)')];
   for (let s = 0; s < 4; s++) {
     const n = [...h, ...b].filter(c => su(c) === s).length;
-    if (n === 4 && h.some(c => su(c) === s && rk(c) >= 8)) return [true, 'tu as 4 cartes à la couleur avec un 10 ou mieux en main'];
+    if (n === 4 && h.some(c => su(c) === s && rk(c) >= 8)) return [true, t('tu as 4 cartes à la couleur avec un 10 ou mieux en main')];
   }
-  return [false, 'pas de paire cachée, pas de double paire, pas de tirage couleur avec un 10 ou mieux en main'];
+  return [false, t('pas de paire cachée, pas de double paire, pas de tirage couleur avec un 10 ou mieux en main')];
 }
 function evalN3(b) { // 3 cartes seules : paire ou brelan
   const r = b.map(rk); if (r[0] === r[1] && r[1] === r[2]) return 3 * 16 ** 5; if (r[0] === r[1] || r[1] === r[2] || r[0] === r[2]) return 16 ** 5; return 0;
 }
-export const UTH_FLOP_TXT = 'Mise 2× avec : double paire ou mieux, paire cachée (sauf 2-2 en main), ou 4 cartes à la couleur avec un 10 ou mieux de cette couleur en main.';
+export const UTH_FLOP_TXT = t('Mise 2× avec : double paire ou mieux, paire cachée (sauf 2-2 en main), ou 4 cartes à la couleur avec un 10 ou mieux de cette couleur en main.');
 
 /** Gain net (en antes) d'une main finie. mult = 0 si couché. */
 export function uthSettle(h, d, b, mult) {

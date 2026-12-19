@@ -1,13 +1,14 @@
 // Mains à ouvrir (relancer) quand personne n'a relancé avant toi, table de 6 joueurs.
 // Fourchettes simplifiées pour apprendre, pas une solution exacte.
 import { RS } from './cards.js';
+import { t } from '../i18n.js';
 
 export const POS = [
-  ['utg', 'UTG', 'Premier à parler : 5 joueurs derrière toi, joue serré.'],
-  ['hj', 'Hijack', '4 joueurs derrière toi.'],
-  ['co', 'Cutoff', 'Juste avant le bouton : tu peux ouvrir plus large.'],
-  ['btn', 'Bouton', 'Tu parles en dernier après le flop : la meilleure place, ouvre large.'],
-  ['sb', 'Petite blinde', 'Seule la grosse blinde reste : ouvre assez large, mais tu joueras hors de position.'],
+  ['utg', 'UTG', t('Premier à parler : 5 joueurs derrière toi, joue serré.')],
+  ['hj', 'Hijack', t('4 joueurs derrière toi.')],
+  ['co', 'Cutoff', t('Juste avant le bouton : tu peux ouvrir plus large.')],
+  ['btn', t('Bouton'), t('Tu parles en dernier après le flop : la meilleure place, ouvre large.')],
+  ['sb', t('Petite blinde'), t('Seule la grosse blinde reste : ouvre assez large, mais tu joueras hors de position.')],
 ];
 const RAW = {
   utg: '55+ A9s+ A5s KTs+ QTs+ JTs T9s AJo+ KQo',

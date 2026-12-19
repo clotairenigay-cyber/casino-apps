@@ -1,8 +1,8 @@
-import { loc } from '../i18n.js';
+import { loc, lang } from '../i18n.js';
 export const sleep = ms => new Promise(res => setTimeout(res, ms));
 const fmt = n => Math.abs(n).toLocaleString(loc(), { maximumFractionDigits: 2 });
 export const sgn = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toLocaleString(loc(), { maximumFractionDigits: 1 });
-export const money = n => (n < 0 ? '−' : '') + fmt(n) + ' $';
+export const money = n => (n < 0 ? '−' : '') + (lang() === 'en' ? '$' + fmt(n) : fmt(n) + ' $');
 export const num = n => n.toLocaleString(loc());
 /** Lit un entier tapé, en acceptant le vrai signe moins. */
 export const readInt = s => parseInt(String(s).replace('−', '-').replace(',', '.'), 10);

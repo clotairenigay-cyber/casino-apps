@@ -1,5 +1,6 @@
 // Cartes de poker : 0 à 51, rang = c >> 2 (0 = 2 … 12 = As), couleur = c & 3.
 import { SU, RANKS } from '../bj/cards.js';
+import { t, lang } from '../i18n.js';
 
 export const rk = c => c >> 2, su = c => c & 3;
 export const RN = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'Valet', 'Dame', 'Roi', 'As'];
@@ -63,26 +64,32 @@ export function eval3(cs) {
 }
 export const score3 = (cat, ks) => pack(cat, ks);
 
-/** Nom d'une main en français, ex. « Paire de Rois ». */
+/** Nom d'une main dans la langue choisie, ex. « Paire de Rois ». */
+// Rangs au pluriel : clé « pl.Rois », le français est le texte après « pl. ».
+const PL = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'Valets', 'Dames', 'Rois', 'As'];
+const HI = { 9: 'Hauteur Valet', 10: 'Hauteur Dame', 11: 'Hauteur Roi', 12: 'Hauteur As' };
 export function nameOf(sc, three = false) {
   const cat = catOf(sc), k = []; let v = sc;
   for (let i = 0; i < 5; i++) { k.unshift(v % 16); v = Math.floor(v / 16); }
-  const pl = r => (r === 5 ? '6' : RN[r]) + (r >= 9 ? 's' : '');
+  const pl = r => { const x = t('pl.' + PL[r]); return x === 'pl.' + PL[r] ? PL[r] : x; };
+  const hi = r => HI[r] ? t(HI[r]) : t('Hauteur {r}', { r: RN[r] });
+  // en français : « Paire d’As », pas « Paire de As »
+  const fr = x => lang() === 'fr' ? x.replace(/\bde As\b/, 'd’As') : x;
   const names = three ? CAT3 : CAT;
-  const n = names[cat];
+  const n = t(names[cat]);
   if (three) {
-    if (cat === 1) return 'Paire de ' + pl(k[0]);
-    if (cat === 4) return 'Brelan de ' + pl(k[0]);
-    if (cat === 0) return 'Hauteur ' + RN[k[0]];
+    if (cat === 1) return fr(t('Paire de {r}', { r: pl(k[0]) }));
+    if (cat === 4) return fr(t('Brelan de {r}', { r: pl(k[0]) }));
+    if (cat === 0) return hi(k[0]);
     return n;
   }
-  if (cat === 0) return 'Hauteur ' + RN[k[0]];
-  if (cat === 1) return 'Paire de ' + pl(k[0]);
-  if (cat === 2) return 'Double paire ' + pl(k[0]) + ' et ' + pl(k[1]);
-  if (cat === 3) return 'Brelan de ' + pl(k[0]);
-  if (cat === 6) return 'Full aux ' + pl(k[0]);
-  if (cat === 7) return 'Carré de ' + pl(k[0]);
-  if (cat === 8) return k[0] === 12 ? 'Quinte flush royale' : 'Quinte flush';
+  if (cat === 0) return hi(k[0]);
+  if (cat === 1) return fr(t('Paire de {r}', { r: pl(k[0]) }));
+  if (cat === 2) return t('Double paire {a} et {b}', { a: pl(k[0]), b: pl(k[1]) });
+  if (cat === 3) return fr(t('Brelan de {r}', { r: pl(k[0]) }));
+  if (cat === 6) return t('Full aux {r}', { r: pl(k[0]) });
+  if (cat === 7) return fr(t('Carré de {r}', { r: pl(k[0]) }));
+  if (cat === 8) return k[0] === 12 ? t('Quinte flush royale') : t('Quinte flush');
   return n;
 }
 

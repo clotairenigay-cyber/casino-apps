@@ -129,3 +129,8 @@ table.st{border-collapse:separate;border-spacing:2px;width:100%;table-layout:fix
   .real .dock{padding-top:6px;padding-bottom:6px}.real .dock .acts{margin-top:4px;gap:6px}.real .acts button{min-height:40px;padding:4px}
 }
 #rHands{scroll-margin-bottom:calc(var(--nav) + 180px)}
+table.hist{width:100%;border-collapse:collapse;font:500 12px Outfit,sans-serif;margin-top:6px;table-layout:fixed}
+.hist th,.hist td{padding:4px 0;text-align:center;border-bottom:1px solid var(--line)}
+.hist th:first-child{text-align:start;width:22%;color:var(--mut)}
+details summary{cursor:pointer;list-style:none}details summary::before{content:"▸ ";color:var(--gold)}details[open] summary::before{content:"▾ "}
+.chip:disabled{opacity:.45;cursor:not-allowed}

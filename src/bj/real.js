@@ -4,7 +4,16 @@ import { makeShoe, handValue as val, isBJ, hilo, settle, betUnits } from './card
 import { st, save, rules } from '../state.js';
 import { cardH, actBtns, rulesBox, KEYS } from './render.js';
 import { sleep, sgn, money, num, readInt, chips, onKey } from '../ui/util.js';
-import { record, sfx, tipOnce } from '../progress.js';
+import { record, sfx, tipOnce, levelOf } from '../progress.js';
+import { ppOf, t3Of, edges, PP, T3 } from './side.js';
+
+export const TABLES = [
+  ['deb', 'Débutant', 1, { decks: 6, h17: false, surr: false, min: 5 }, '6 paquets · croupier reste sur 17 souple · mise min. 5 $'],
+  ['vegas', 'Las Vegas', 3, { decks: 6, h17: true, surr: true, min: 10 }, '6 paquets · croupier tire sur 17 souple · abandon · min. 10 $'],
+  ['high', 'Haute mise', 5, { decks: 8, h17: true, surr: true, min: 100 }, '8 paquets · H17 · abandon · min. 100 $'],
+];
+const SIDE = 5;
+const minBet = () => (TABLES.find(t => t[0] === st.tbl) || TABLES[0])[3].min;
 
 const SPEEDS = [['Lente', 700], ['Normale', 420], ['Rapide', 200], ['Éclair', 90]];
 // Le sabot survit au changement d'onglet (même session).
@@ -40,7 +49,11 @@ export function mount(root, setStats) {
         <h3>Me questionner sur le compte</h3><div class="chips" id="oQuiz"></div>
         <p class="small">2 à 6 : +1 · 7, 8, 9 : 0 · 10, figures, As : −1. Le compte se cumule sur tout le sabot, main après main, et repart à 0 seulement au brassage. Compte réel = compte courant ÷ paquets restants. <button class="reset" id="bankReset">Remettre la banque à 1 000 $</button></p>
       </div>
+      <div class="box"><h2>Table</h2><div class="chips" id="oTbl"></div><p class="small" id="tblInfo"></p>
+        <h3>Mises annexes (${SIDE} $ chacune)</h3><div class="chips" id="oSide"></div><p class="small" id="sideInfo"></p></div>
       <div class="box" id="rules"></div>
+      <div class="box"><details id="hist"><summary><h2 style="display:inline">Historique du sabot</h2></summary><div id="histBody"></div></details>
+        <p class="small">Cartes jamais truquées : chaque sabot est mélangé au hasard (mélange de Fisher-Yates) et rien ne dépend de tes mises. Vérifie toi-même ce qui est sorti.</p></div>
     </section>
   </div>`;
   const $ = id => root.querySelector('#' + id);
@@ -91,7 +104,8 @@ export function mount(root, setStats) {
   }
 
   async function playRound() {
-    if (R.busy) return; R.busy = true; R.fb = ''; R.msg = '';
+    if (R.busy) return; R.busy = true; R.fb = ''; R.msg = ''; R.side = '';
+    R.bet = Math.max(R.bet, minBet());
     const my = R.token = (R.token || 0) + 1;
     try {
       if (R.needShuffle || !R.shoe.length) {
@@ -107,6 +121,13 @@ export function mount(root, setStats) {
         await draw(R.dealer, p === 1);
       }
       const up = R.dealer.cards[0], hole = R.dealer.cards[1];
+      const sm = [], [c1, c2] = R.hands[0].cards;
+      for (const [k, f, name] of [['pp', () => ppOf(c1, c2), PP.name], ['t3', () => t3Of(c1, c2, up), T3.name]]) {
+        if (st.side !== k && st.side !== 'both') continue;
+        const r = f(); const net = r ? SIDE * r[1] : -SIDE; st.bank += net;
+        sm.push(r ? `${name} : ${r[0].split(' (')[0].toLowerCase()} +${money(net)} 🎉` : `${name} : perdu (−${SIDE} $)`);
+      }
+      if (sm.length) { R.side = sm.join(' · '); } else R.side = '';
       const dBJ = up.v + hole.v === 21;
       const reveal = () => { hole.hidden = false; R.rc += hilo(hole.v); hole.anim = true; render(); hole.anim = false; };
       if (dBJ) {
@@ -188,11 +209,22 @@ export function mount(root, setStats) {
     $('rActs').innerHTML = actBtns(a => !play || a === 'D' && !o.canD || a === 'P' && !o.canP || a === 'R' && !o.canR);
     $('rActs').classList.toggle('hide', !['play', 'bots', 'deal', 'dealer'].includes(R.phase));
     $('rFb').className = 'rfb ' + (R.fbOk ? 'good' : 'bad'); $('rFb').textContent = R.fb;
-    $('rMsg').textContent = R.msg;
+    $('rMsg').textContent = R.msg + (R.side && ['play', 'bots', 'dealer', 'bet', 'quiz'].includes(R.phase) ? ' · ' + R.side : '');
     $('shoeN').textContent = R.since ? 'Sabot · main ' + R.since : 'Sabot';
     const tc = trueCount();
     $('rCnt').innerHTML = st.help && R.shoe.length ? `<span>Compte du sabot <b>${sgn(R.rc)}</b></span><span>Paquets restants <b>≈ ${num(estDecks())}</b></span><span>Compte réel <b>≈ ${sgn(Math.round(tc * 10) / 10)}</b></span>` : '';
-    renderPanel();
+    renderPanel(); renderHist();
+  }
+  function renderHist() {
+    const el = $('histBody'); if (!el) return;
+    if (!['bet', 'quiz'].includes(R.phase) || !R.shoe.length) { el.innerHTML = '<p class="small">Visible entre deux mains (la carte cachée du croupier ne doit pas apparaître).</p>'; return; }
+    const out = R.shoe.slice(0, R.pos), RK = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+    const seen = Object.fromEntries(RK.map(r => [r, 0])); out.forEach(c => seen[c.r]++);
+    const full = st.decks * 4;
+    el.innerHTML = `<p class="small">${R.pos} cartes sorties depuis le brassage, ${R.shoe.length - R.pos} restantes.</p>
+      <table class="hist"><tr><th>Carte</th>${RK.map(r => `<th>${r}</th>`).join('')}</tr>
+      <tr><th>Sorties</th>${RK.map(r => `<td>${seen[r]}</td>`).join('')}</tr>
+      <tr><th>Restantes</th>${RK.map(r => `<td>${full - seen[r]}</td>`).join('')}</tr></table>`;
   }
   function renderPanel() {
     const p = $('rPanel');
@@ -232,16 +264,35 @@ export function mount(root, setStats) {
   $('rActs').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (b && !b.disabled) act(b.dataset.a); });
   $('rPanel').addEventListener('click', e => {
     const c = e.target.closest('[data-chip]');
-    if (c) { const v = +c.dataset.chip; R.bet = v ? Math.min(1000, R.bet + v) : 10; renderPanel(); return; }
+    if (c) { const v = +c.dataset.chip; R.bet = v ? Math.min(minBet() * 50, R.bet + v) : minBet(); sfx('chip'); renderPanel(); return; }
     if (e.target.closest('#dealBtn')) playRound();
     const q = e.target.closest('[data-q]');
     if (q && !R.quiz.res) { const i = $('qIn'); const v = readInt(i.value) || 0; i.value = v + (+q.dataset.q); R.quiz.val = +i.value; }
     if (e.target.closest('#qBtn')) quizGo();
   });
-  chips($('oDecks'), [[6, '6 paquets'], [8, '8 paquets']], () => st.decks, v => { st.decks = v; save(); R.needShuffle = true; R.msg = 'Le sabot sera refait à la prochaine main.'; render(); });
+  const drawDecks = chips($('oDecks'), [[6, '6 paquets'], [8, '8 paquets']], () => st.decks, v => { st.decks = v; save(); drawSide(); R.needShuffle = true; R.msg = 'Le sabot sera refait à la prochaine main.'; render(); });
   chips($('oBots'), [[0, 'Aucun'], [1, '1'], [2, '2'], [3, '3']], () => st.bots, v => { st.bots = v; save(); });
   chips($('oSpeed'), SPEEDS.map((s, i) => [i, s[0]]), () => st.speed, v => { st.speed = v; save(); });
   chips($('oQuiz'), [[0, 'Jamais'], [1, 'Chaque main'], [3, 'Toutes les 3'], [5, 'Toutes les 5']], () => st.quiz, v => { st.quiz = v; save(); });
+  const lvl = levelOf().n;
+  const drawTbl = () => {
+    $('oTbl').innerHTML = TABLES.map(([id, n, need]) => `<button class="chip" data-tbl="${id}" aria-pressed="${(st.tbl || 'deb') === id}" ${lvl < need ? 'disabled' : ''}>${lvl < need ? '🔒 ' : ''}${n}${lvl < need ? ' · niv. ' + need : ''}</button>`).join('');
+    const t = TABLES.find(x => x[0] === (st.tbl || 'deb')); $('tblInfo').textContent = t[4];
+  };
+  const drawSide = () => {
+    $('oSide').innerHTML = [['none', 'Aucune'], ['pp', PP.name], ['t3', T3.name], ['both', 'Les deux']].map(([v, n]) => `<button class="chip" data-side="${v}" aria-pressed="${(st.side || 'none') === v}">${n}</button>`).join('');
+    const e = edges(st.decks), f = x => x.toLocaleString('fr-CA', { maximumFractionDigits: 1 });
+    $('sideInfo').innerHTML = `Avantage du casino calculé exactement pour ${st.decks} paquets : <b>Perfect Pairs ${f(e.pp)} %</b> (25/12/6), <b>21+3 ${f(e.t3)} %</b> (100/40/30/10/5), contre environ 0,5 % pour la main de base bien jouée. Les mises annexes sont amusantes, mais ce sont de mauvais paris.`;
+  };
+  drawTbl(); drawSide();
+  $('oTbl').addEventListener('click', e => {
+    const b = e.target.closest('[data-tbl]'); if (!b || b.disabled) return;
+    const t = TABLES.find(x => x[0] === b.dataset.tbl); st.tbl = t[0];
+    const changed = st.decks !== t[3].decks; Object.assign(st, { decks: t[3].decks, h17: t[3].h17, surr: t[3].surr }); R.bet = Math.max(t[3].min, Math.min(R.bet, t[3].min * 50));
+    if (changed) { R.needShuffle = true; R.msg = 'Nouvelle table : le sabot sera refait à la prochaine main.'; }
+    save(); drawTbl(); drawSide(); drawDecks(); root.querySelectorAll('[data-r]').forEach(i => { i.checked = !!st[i.dataset.r]; }); render(); sfx('chip');
+  });
+  $('oSide').addEventListener('click', e => { const b = e.target.closest('[data-side]'); if (!b) return; st.side = b.dataset.side; save(); drawSide(); });
   $('help').addEventListener('change', e => { st.help = e.target.checked; save(); render(); });
   $('bankReset').addEventListener('click', () => { st.bank = 1000; save(); stats(); render(); });
   rulesBox($('rules'), () => { stats(); render(); });
@@ -256,5 +307,6 @@ export function mount(root, setStats) {
   st.view = 'real'; save();
   if (R.busy) { R.busy = false; R.phase = 'bet'; R.hands = []; R.bots = []; R.dealer = { cards: [] }; }
   stats(); render();
+  tipOnce('real', 'Ici le sabot n’est brassé qu’à la carte de coupe : garde le compte de tête main après main. L’aide (+1, −1 sur les cartes) se coupe dans « Comptage Hi-Lo ».');
   return () => { alive = false; offKey(); if (pending) { const p = pending; pending = null; p.rej(ABORT); } };
 }

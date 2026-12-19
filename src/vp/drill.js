@@ -7,6 +7,7 @@ import { onKey } from '../ui/util.js';
 import { record, sfx, tipOnce } from '../progress.js';
 
 export function mount(root, setStats) {
+  tipOnce('vp', 'Touche les cartes à garder, puis valide. L’appli calcule les 32 tenues possibles et te dit exactement combien coûte une erreur.');
   root.innerHTML = `<div class="vp">
     <section class="table vtable" aria-live="polite">
       <div class="zone" id="tname"></div>

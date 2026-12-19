@@ -10,6 +10,11 @@ import * as vpDrill from './vp/drill.js';
 import * as vpPlay from './vp/play.js';
 import * as vpMach from './vp/mach.js';
 import * as vpStrat from './vp/strat.js';
+import * as goDaily from './go/daily.js';
+import * as goLearn from './go/learn.js';
+import * as goExam from './go/exam.js';
+import * as goMe from './go/me.js';
+import { checkBadges } from './progress.js';
 
 // [clé, onglet, sous-titre, module, icône]
 export const GAMES = {
@@ -32,6 +37,16 @@ export const GAMES = {
       ['play', 'Partie', 'Joue avec des crédits fictifs. Chaque erreur de tenue est chiffrée.', vpPlay, '♦'],
       ['mach', 'Machines', 'Compare deux tables de paiement et choisis celle qui rend le plus.', vpMach, '⚖'],
       ['strat', 'Stratégie', 'La liste des priorités : garde la première ligne qui correspond à ta main.', vpStrat, '▦'],
+    ],
+  },
+  go: {
+    name: 'Progrès',
+    foot: 'l’XP se gagne en jouant juste, jamais en misant plus.',
+    sections: [
+      ['daily', 'Défi', 'Les mêmes 20 mains pour tout le monde aujourd’hui. Une seule tentative compte.', goDaily, '📅'],
+      ['learn', 'Apprendre', 'Les bases du blackjack en 4 mains guidées.', goLearn, '🎓'],
+      ['exam', 'Examen', '30 questions chronométrées pour savoir si tu es prêt.', goExam, '🎯'],
+      ['me', 'Profil', 'Ton niveau, tes badges et ta régularité.', goMe, '🏅'],
     ],
   },
 };
@@ -77,6 +92,7 @@ function route() {
 }
 
 await initState();
+checkBadges();
 window.addEventListener('hashchange', route);
 route();
 

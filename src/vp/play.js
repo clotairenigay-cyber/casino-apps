@@ -4,6 +4,7 @@ import { solve } from './solver.js';
 import { handH, payH, tableChips, fmtEv } from './ui.js';
 import { st, save } from '../state.js';
 import { onKey, sleep } from '../ui/util.js';
+import { record, sfx, tipOnce } from '../progress.js';
 
 const BET = 5;
 
@@ -55,13 +56,14 @@ export function mount(root, setStats) {
     await sleep(120); if (!alive) return;
     const ev = t().game === 'job' ? evalJob : evalDeuces;
     const cat = ev(...fin), pay = payOf(fin, t()) * BET;
-    win = cat; st.vpBank += pay; st.vpHands = (st.vpHands || 0) + 1;
+    win = cat; if (pay >= 800 * BET && cat === 0) st.royal = 1; st.vpBank += pay; st.vpHands = (st.vpHands || 0) + 1;
     fresh = true; render();
     $('msg').textContent = pay ? `${catName(fin, t())} : +${pay} crédits` : 'Pas de gain.';
     const all = await pend; if (!alive) return;
     const best = all[0], mine = all.find(x => x.mask === mask), cost = best.ev - mine.ev;
     st.vpPlayCost = (st.vpPlayCost || 0) + cost;
     const fb = $('fb');
+    record(cost < EPS, 'dec');
     if (cost < EPS) { fb.className = 'rfb good'; fb.textContent = '✓ Tenue parfaite'; }
     else { fb.className = 'rfb bad'; fb.textContent = `✗ Mieux : ${holdText(h0, best.mask)} (tu perds ${fmtEv(cost)} crédit${cost * 5 >= 2 ? 's' : ''} en moyenne)`; if (tid === st.vpTable) { st.vpErr = st.vpErr || []; st.vpErr.push({ t: tid, h: h0.slice() }); if (st.vpErr.length > 40) st.vpErr.shift(); } }
     save(); stats(); phase = 'bet'; busy = false; render();

@@ -3,6 +3,7 @@ import { makeShoe, hilo } from './cards.js';
 import { st, save } from '../state.js';
 import { cardH } from './render.js';
 import { sgn, readInt, chips, onKey } from '../ui/util.js';
+import { record, sfx, tipOnce } from '../progress.js';
 
 const SPEEDS = [[0, 'À ton rythme', 0], [1, '1,5 s', 1500], [2, '1 s', 1000], [3, '0,6 s', 600], [4, '0,35 s', 350]];
 const fmtT = ms => (ms / 1000).toLocaleString('fr-CA', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' s';
@@ -57,6 +58,7 @@ export function mount(root, setStats) {
     if (isNaN(v)) { S.err = 'Entre un nombre d’abord.'; render(); return; }
     S.ans = v; S.ok = v === S.rc; S.phase = 'done'; S.err = '';
     st.deckN++; if (S.ok) st.deckOk++;
+    record(S.ok, 'count');
     const self = st.deckSpeed === 0;
     S.record = false;
     if (S.ok && self && (!st.deckBest[0] || S.time < st.deckBest[0])) { st.deckBest[0] = Math.round(S.time); S.record = true; }

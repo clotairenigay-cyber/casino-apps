@@ -2,6 +2,7 @@
 import { betUnits } from './cards.js';
 import { st, save } from '../state.js';
 import { sgn, num, readNum, readInt, chips, onKey } from '../ui/util.js';
+import { record, sfx, tipOnce } from '../progress.js';
 
 const half = x => Math.round(x * 2) / 2;
 
@@ -67,6 +68,7 @@ export function mount(root, setStats) {
       Q.res = (Q.ok ? '✓ ' : '✗ ') + `${sgn(Q.rc)} ÷ ${num(Q.left)} = ${sgn(Math.round(tc * 100) / 100)}, donc ${sgn(Math.floor(tc))}. Mise : ${u} unité${u > 1 ? 's' : ''}.`;
     }
     st.tcN++; if (Q.ok) { st.tcOk++; st.tcStreak = (st.tcStreak || 0) + 1; } else st.tcStreak = 0;
+    record(Q.ok, 'count');
     save(); stats(); render();
   }
 

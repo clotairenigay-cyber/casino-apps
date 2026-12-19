@@ -2,6 +2,7 @@
 import { PAYTABLES, CATS } from './engine.js';
 import { st, save } from '../state.js';
 import { onKey } from '../ui/util.js';
+import { record, sfx, tipOnce } from '../progress.js';
 
 const pct = x => x.toLocaleString('fr-CA', { minimumFractionDigits: 2 }) + ' %';
 const TIP = {
@@ -47,7 +48,7 @@ export function mount(root, setStats) {
   function pick(i) {
     if (done >= 0) return;
     done = i; const ok = pair[i].ret > pair[1 - i].ret;
-    st.vmN = (st.vmN || 0) + 1; if (ok) st.vmOk = (st.vmOk || 0) + 1; save(); stats();
+    st.vmN = (st.vmN || 0) + 1; if (ok) st.vmOk = (st.vmOk || 0) + 1; record(ok, 'dec'); stats();
     const g = pair[0].game, diff = Math.abs(pair[0].ret - pair[1].ret);
     $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');
     $('fb').innerHTML = `<h3>${ok ? 'Bon choix' : 'Mauvais choix'}</h3><p>Écart : ${pct(diff)} de retour. Les lignes en couleur sont celles qui diffèrent.</p><p class="small">${TIP[g]}</p>`;

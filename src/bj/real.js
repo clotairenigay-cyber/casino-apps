@@ -4,6 +4,7 @@ import { makeShoe, handValue as val, isBJ, hilo, settle, betUnits } from './card
 import { st, save, rules } from '../state.js';
 import { cardH, actBtns, rulesBox, KEYS } from './render.js';
 import { sleep, sgn, money, num, readInt, chips, onKey } from '../ui/util.js';
+import { record, sfx, tipOnce } from '../progress.js';
 
 const SPEEDS = [['Lente', 700], ['Normale', 420], ['Rapide', 200], ['Éclair', 90]];
 // Le sabot survit au changement d'onglet (même session).
@@ -59,7 +60,7 @@ export function mount(root, setStats) {
   async function draw(h, hidden) {
     if (R.pos >= R.shoe.length) { newShoe(); R.msg = 'Sabot vide : nouveau sabot.'; }
     const c = { ...R.shoe[R.pos++], hidden: !!hidden, anim: true };
-    h.cards.push(c);
+    h.cards.push(c); sfx('card');
     if (!hidden) R.rc += hilo(c.v);
     render(); c.anim = false;
     await wait(SPEEDS[st.speed][1]);
@@ -128,7 +129,7 @@ export function mount(root, setStats) {
             const bf = bestFor(h.cards, up.v, o, rules());
             st.rDec++; if (a === bf.a) st.rOk++;
             R.fbOk = a === bf.a; R.fb = R.fbOk ? '✓ Bonne décision (' + bf.lab + ')' : '✗ La charte dit : ' + ACT[bf.a][0] + ' (' + bf.lab + ')';
-            save(); stats();
+            record(R.fbOk, 'dec'); stats();
             if (a === 'S') break;
             if (a === 'R') { h.surr = true; break; }
             if (a === 'H') { await draw(h); continue; }
@@ -222,7 +223,7 @@ export function mount(root, setStats) {
         q.ok = okv.includes(v); const u = betUnits(Math.floor(tc));
         q.res = (q.ok ? '✓ ' : '✗ ') + sgn(R.rc) + ' ÷ ' + num(estDecks()) + ' paquets ≈ ' + sgn(Math.round(tc * 10) / 10) + '. Mise conseillée : ' + u + ' unité' + (u > 1 ? 's' : '') + '.';
       }
-      if (q.ok) st.cOk++; save(); stats(); renderPanel();
+      if (q.ok) st.cOk++; record(q.ok, 'count'); stats(); renderPanel();
     } else if (q.step === 1) { R.quiz = { step: 2, val: 0, res: '', ok: null }; renderPanel(); }
     else { R.phase = 'bet'; render(); }
   }

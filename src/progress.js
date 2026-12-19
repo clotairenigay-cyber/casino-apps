@@ -1,0 +1,138 @@
+// Progression : XP et niveaux, série de jours, badges, bonus quotidien, sons, astuces uniques.
+import { st, save } from './state.js';
+
+/** Date locale AAAA-MM-JJ. */
+export const today = (d = new Date()) => d.toLocaleDateString('en-CA');
+const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return today(d); };
+
+export const LEVELS = [
+  [0, 'Débutant'], [200, 'Apprenti'], [600, 'Joueur'], [1500, 'Régulier'], [3000, 'Compteur'],
+  [6000, 'Stratège'], [10000, 'Pro'], [16000, 'Expert'], [25000, 'Maître'], [40000, 'Légende'],
+];
+export function levelOf(xp = st.xp || 0) {
+  let i = 0; while (i + 1 < LEVELS.length && xp >= LEVELS[i + 1][0]) i++;
+  const cur = LEVELS[i][0], next = LEVELS[i + 1] ? LEVELS[i + 1][0] : null;
+  return { n: i + 1, name: LEVELS[i][1], cur, next, frac: next ? (xp - cur) / (next - cur) : 1 };
+}
+
+const sum = o => Object.values(o || {}).reduce((a, h) => a + h[1], 0);
+export const BADGES = [
+  ['first', '🎉', 'Premier pas', 'Prendre ta première décision', () => sum(st.hist) > 0],
+  ['learn', '🎓', 'Diplômé', 'Finir le tutoriel', () => !!st.learnDone],
+  ['d100', '💯', 'Centurion', '100 décisions justes à l’exercice', () => (st.ok || 0) >= 100],
+  ['d1000', '🧠', 'Machine', '1 000 décisions justes à l’exercice', () => (st.ok || 0) >= 1000],
+  ['s25', '🔥', 'Sans faute', '25 bonnes réponses d’affilée', () => (st.best || 0) >= 25],
+  ['s100', '☄️', 'Intouchable', '100 bonnes réponses d’affilée', () => (st.best || 0) >= 100],
+  ['day1', '📅', 'Défi relevé', 'Finir un défi du jour', () => Object.keys(st.dailyLog || {}).length > 0],
+  ['dayP', '⭐', 'Défi parfait', '20 sur 20 à un défi du jour', () => Object.values(st.dailyLog || {}).some(d => d.score === 20)],
+  ['str7', '🗓️', 'Une semaine', 'Série de 7 jours', () => (st.dayBest || 0) >= 7],
+  ['str30', '🏆', 'Un mois', 'Série de 30 jours', () => (st.dayBest || 0) >= 30],
+  ['deck', '⏱️', 'Compteur', 'Compter un paquet entier sans erreur', () => (st.deckOk || 0) > 0],
+  ['deck30', '⚡', 'Éclair', 'Compter un paquet juste en moins de 30 s', () => Object.values(st.deckBest || {}).some(t => t > 0 && t < 30000)],
+  ['tc', '➗', 'Diviseur', '20 comptes réels justes', () => (st.tcOk || 0) >= 20],
+  ['bank', '💰', 'Gros joueur', 'Atteindre 2 000 $ fictifs à la table', () => (st.bankMax || 0) >= 2000],
+  ['vp', '🃏', 'Tenue parfaite', '50 tenues parfaites au vidéo poker', () => (st.vpOk || 0) >= 50],
+  ['royal', '👑', 'Royale', 'Obtenir une quinte flush royale', () => !!st.royal],
+  ['exam', '🎯', 'Prêt pour le casino', 'Réussir l’examen (90 % ou plus)', () => (st.examBest || 0) >= 90],
+  ['dev', '📈', 'Compteur avancé', '50 écarts de comptage justes', () => (st.devOk || 0) >= 50],
+  ['lvl5', '🥇', 'Compteur confirmé', 'Atteindre le niveau 5', () => levelOf().n >= 5],
+  ['hist', '📊', 'Assidu', 'S’entraîner 1 000 fois en tout', () => sum(st.hist) >= 1000],
+];
+
+/* ---------- Sons et vibrations ---------- */
+let ac = null;
+function tone(freq, dur, type = 'sine', vol = .06, delay = 0) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur);
+  } catch (e) { /* audio indisponible */ }
+}
+export function sfx(kind) {
+  if (st.sound === false) return;
+  if (kind === 'card') tone(1800, .04, 'triangle', .03);
+  else if (kind === 'ok') { tone(660, .09); tone(990, .12, 'sine', .06, .07); }
+  else if (kind === 'bad') tone(180, .18, 'square', .03);
+  else if (kind === 'level') [523, 659, 784, 1047].forEach((f, i) => tone(f, .18, 'triangle', .06, i * .09));
+  else if (kind === 'chip') tone(1200, .05, 'triangle', .04);
+}
+export function buzz(ms = 30) { if (st.haptic !== false && navigator.vibrate) navigator.vibrate(ms); }
+
+/* ---------- Bulles d'information ---------- */
+export function toast(html, ms = 2600) {
+  let box = document.getElementById('toasts');
+  if (!box) { box = document.createElement('div'); box.id = 'toasts'; box.setAttribute('aria-live', 'polite'); document.body.appendChild(box); }
+  const el = document.createElement('div'); el.className = 'toast'; el.innerHTML = html;
+  box.appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, ms);
+}
+/** Astuce montrée une seule fois, au moment où elle sert. */
+export function tipOnce(id, text) {
+  st.tips = st.tips || {};
+  if (st.tips[id]) return;
+  st.tips[id] = 1; save();
+  toast(`<b>Astuce</b> ${text}`, 5000);
+}
+
+/* ---------- Activité, série, XP, badges ---------- */
+function touchDay() {
+  const d = today();
+  if (st.lastDay === d) return;
+  st.dayStreak = st.lastDay === yesterday() ? (st.dayStreak || 0) + 1 : 1;
+  st.dayBest = Math.max(st.dayBest || 0, st.dayStreak);
+  st.lastDay = d;
+}
+export function checkBadges() {
+  st.badges = st.badges || {};
+  for (const [id, ic, name, , test] of BADGES) {
+    if (!st.badges[id] && test()) { st.badges[id] = today(); toast(`<span class="ti">${ic}</span><b>Badge débloqué</b> ${name}`, 3200); sfx('level'); }
+  }
+}
+export function addXp(n) {
+  const before = levelOf().n;
+  st.xp = (st.xp || 0) + n;
+  const L = levelOf();
+  if (L.n > before) { toast(`<span class="ti">⬆️</span><b>Niveau ${L.n}</b> ${L.name}`, 3200); sfx('level'); buzz(60); }
+}
+/**
+ * À appeler à chaque réponse de l'utilisateur.
+ * kind sert à pondérer l'XP : décision 10, comptage 15, examen et défi gérés à part.
+ */
+export function record(ok, kind = 'dec', key) {
+  touchDay();
+  st.hist = st.hist || {};
+  const d = today(), h = st.hist[d] || (st.hist[d] = [0, 0]);
+  h[1]++; if (ok) h[0]++;
+  const days = Object.keys(st.hist).sort();
+  while (days.length > 90) delete st.hist[days.shift()];
+  if (!ok && key) { st.miss = st.miss || {}; st.miss[key] = (st.miss[key] || 0) + 1; }
+  if (ok) addXp(kind === 'count' ? 15 : 10);
+  sfx(ok ? 'ok' : 'bad'); if (!ok) buzz(30);
+  st.bankMax = Math.max(st.bankMax || 0, st.bank || 0);
+  checkBadges(); save();
+}
+
+/* ---------- Bonus quotidien ---------- */
+export const BONUS = 250;
+export const bonusReady = () => st.bonusDay !== today();
+export function claimBonus() {
+  if (!bonusReady()) return false;
+  st.bonusDay = today();
+  st.bank = (st.bank ?? 1000) + BONUS; st.vpBank = (st.vpBank ?? 1000) + BONUS;
+  touchDay(); save(); sfx('chip'); buzz(20);
+  return true;
+}
+
+/* ---------- Générateur pseudo-aléatoire à graine (défi du jour identique pour tous) ---------- */
+export function seeded(str) {
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+  let a = h >>> 0;
+  return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+
+/** Le contenu Pro est débloqué tant que les paiements ne sont pas en place. */
+export const PRO_FREE = true;
+export const isPro = () => PRO_FREE || !!st.pro;

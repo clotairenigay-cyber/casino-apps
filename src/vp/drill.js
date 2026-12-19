@@ -4,6 +4,7 @@ import { solve } from './solver.js';
 import { handH, payH, tableChips, fmtEv } from './ui.js';
 import { st, save } from '../state.js';
 import { onKey } from '../ui/util.js';
+import { record, sfx, tipOnce } from '../progress.js';
 
 export function mount(root, setStats) {
   root.innerHTML = `<div class="vp">
@@ -58,8 +59,8 @@ export function mount(root, setStats) {
     st.vpN = (st.vpN || 0) + 1; st.vpCost = (st.vpCost || 0) + cost;
     st.vpErr = (st.vpErr || []).filter(x => !(x.t === st.vpTable && x.h.join() === hand.join()));
     if (ok) { st.vpOk = (st.vpOk || 0) + 1; st.vpStreak = (st.vpStreak || 0) + 1; }
-    else { st.vpStreak = 0; st.vpErr.push({ t: st.vpTable, h: hand.slice() }); if (st.vpErr.length > 40) st.vpErr.shift(); if (navigator.vibrate) navigator.vibrate(30); }
-    save();
+    else { st.vpStreak = 0; st.vpErr.push({ t: st.vpTable, h: hand.slice() }); if (st.vpErr.length > 40) st.vpErr.shift(); }
+    record(ok, 'dec');
     done = true;
     const top = holds.slice(0, 3);
     $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');

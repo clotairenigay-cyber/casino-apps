@@ -4,6 +4,7 @@ import { rnd } from './cards.js';
 import { st, save, rules } from '../state.js';
 import { cardV, cardH, actBtns, rulesBox, KEYS } from './render.js';
 import { onKey } from '../ui/util.js';
+import { record, sfx, tipOnce } from '../progress.js';
 
 const MODES = [['all', 'Tout'], ['h', 'Durs'], ['s', 'Souples'], ['p', 'Paires']];
 const randUp = () => [2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10, 11][rnd(13)];
@@ -100,7 +101,7 @@ export function mount(root, setStats) {
       <button class="next" id="next">Main suivante</button>`;
     $('next').onclick = deal;
     $('acts').classList.add('hide');
-    if (navigator.vibrate && !ok) navigator.vibrate(30);
+    record(ok, 'dec', 'bj|' + k);
     stats(); drawModes();
   };
 

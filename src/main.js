@@ -14,6 +14,8 @@ import * as goDaily from './go/daily.js';
 import * as goLearn from './go/learn.js';
 import * as goExam from './go/exam.js';
 import * as goMe from './go/me.js';
+import * as goReview from './go/review.js';
+import * as goCours from './go/cours.js';
 import * as proDev from './pro/dev.js';
 import * as proBank from './pro/bank.js';
 import * as proStats from './pro/stats.js';
@@ -87,9 +89,11 @@ export const GAMES = {
     foot: t('l’XP se gagne en jouant juste, jamais en misant plus.'),
     sections: [
       ['daily', t('Défi'), t('20 questions sur tous les jeux, les mêmes pour tout le monde aujourd’hui. Une seule tentative compte.'), goDaily, 'calendar'],
-      ['learn', t('Apprendre'), t('Les bases du blackjack en 4 mains guidées.'), goLearn, 'cap'],
-      ['exam', t('Examen'), t('30 questions chronométrées pour savoir si tu es prêt.'), goExam, 'target'],
-      ['me', t('Profil'), t('Ton niveau, tes badges et ta régularité.'), goMe, 'medal'],
+      ['cours', t('Cours'), t('De courtes leçons pour chaque jeu, avant de t’entraîner.'), goCours, 'book'],
+      ['review', t('Révision'), t('Les mains où tu te trompes reviennent jusqu’à ce que tu les maîtrises.'), goReview, 'target'],
+      ['learn', t('Apprendre'), t('Les bases du blackjack en 4 mains guidées.'), goLearn, 'cap', null, true],
+      ['exam', t('Examen'), t('Un examen par jeu, chronométré, avec un diplôme à partager.'), goExam, 'medal'],
+      ['me', t('Profil'), t('Ton niveau, tes badges et ta régularité.'), goMe, 'star'],
     ],
   },
   pro: {
@@ -116,7 +120,7 @@ function shell(gk, cur) {
   app.innerHTML = `<div class="shell">
     <nav class="rail" aria-label="${t('Sections : {g}', { g: G.name })}">
       <a class="brand" href="#accueil" aria-label="${t('Accueil')}">BTC</a>
-      ${G.sections.map(([k, n, , , i]) => `<a href="#${gk}-${k}" class="tab" ${k === cur ? 'aria-current="page"' : ''}>${ic(i)}${n}</a>`).join('')}
+      ${G.sections.filter(x => !x[6]).map(([k, n, , , i]) => `<a href="#${gk}-${k}" class="tab" ${k === cur ? 'aria-current="page"' : ''}>${ic(i)}${n}</a>`).join('')}
     </nav>
     <div class="page">
       <header class="hdr"><div class="wrap">

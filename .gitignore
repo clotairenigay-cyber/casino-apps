@@ -1,6 +1,6 @@
-www/
+/www/
 node_modules/
-android/
-ios/
-out/
+/android/
+/ios/
+/out/
 videos-promo/

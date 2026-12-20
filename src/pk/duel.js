@@ -36,7 +36,6 @@ function kind(a, b) {
 }
 
 export function mount(root, setStats) {
-  tipOnce('duel', t('Les deux mains vont jusqu’à la river sans miser. Estime les chances de gagner de ta main, en bas.'));
   root.innerHTML = `<div class="pk">
     <section class="table" aria-live="polite">
       <div class="zone">${t('Adversaire')}</div><div class="cards" id="them"></div>

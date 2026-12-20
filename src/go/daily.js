@@ -1,32 +1,53 @@
-// Défi du jour : 20 mains de stratégie, les mêmes pour tout le monde ce jour-là.
+// Défi du jour : 20 questions sur tous les jeux, les mêmes pour tout le monde ce jour-là.
 import { st, save } from '../state.js';
-import { cardV, cardH, actBtns, KEYS } from '../bj/render.js';
+import { KEYS } from '../bj/render.js';
 import { today, seeded, record, addXp, checkBadges, sfx } from '../progress.js';
-import { stratQ, stratLabel, answerOf, explain, actName, fmtTime, share } from './common.js';
+import { fmtTime, share } from './common.js';
+import { build, prepare, N, GAMES, ORDER } from './dailyq.js';
+import { mark } from '../pk/ui.js';
 import { onKey } from '../ui/util.js';
-import { ic } from '../ui/icons.js';
+import { ic, logo } from '../ui/icons.js';
 import { loc, t } from '../i18n.js';
 
-const N = 20;
+/** Règles affichées, une ligne par jeu. */
+const RULES = () => [
+  ['bj', t('croupier reste sur 17 souple, pas d’abandon')],
+  ['s21', t('croupier tire sur 17 souple (H17), mains de 2 à 5 cartes')],
+  ['vp', t('Jacks or Better 9/6 : choisis la meilleure tenue')],
+  ['tcp', t('jouer ou se coucher')],
+  ['uth', t('avant le flop : miser 4× ou checker')],
+  ['pk', t('table de 6, personne n’a relancé : relancer ou se coucher')],
+];
 
 export function mount(root, setStats) {
-  const d = today(), rnd = seeded('btc-' + d), Q = Array.from({ length: N }, () => stratQ(rnd));
+  const d = today(), Q = build(seeded('btc-' + d));
+  let ready = false, alive = true;
+  const prep = prepare(Q).then(() => { ready = true; if (alive && phase === 'intro') render(); });
   st.dailyLog = st.dailyLog || {};
   const official = () => !st.dailyLog[d];
-  let i = 0, score = 0, t0 = 0, answered = false, phase = st.dailyLog[d] ? 'done' : 'intro', practice = false, msg = '';
+  let i = 0, score = 0, t0 = 0, answered = false, phase = st.dailyLog[d] ? 'done' : 'intro', practice = false, msg = '', res = [];
   const $ = id => root.querySelector('#' + id);
   const stats = () => {
     const days = Object.keys(st.dailyLog).length;
-    setStats([[st.dailyLog[d] ? st.dailyLog[d].score + '/20' : '–', t('aujourd’hui')], [(st.dayStreak || 0) + '', t('série de jours')], [days, t('défis finis')]]);
+    setStats([[st.dailyLog[d] ? st.dailyLog[d].score + '/' + N : '–', t('aujourd’hui')], [(st.dayStreak || 0) + '', t('série de jours')], [days, t('défis finis')]]);
   };
+  async function start(pr) {
+    await prep; if (!alive) return;
+    practice = pr; phase = 'play'; i = 0; score = 0; res = []; t0 = performance.now(); render();
+  }
+  /** Résultat par jeu de la partie qui vient d'être jouée. */
+  const perGame = () => ORDER.map(g => {
+    const r = res.filter(x => x.g === g);
+    return `<span title="${GAMES[g][1]}">${logo(GAMES[g][0], 26)}<b>${r.filter(x => x.ok).length}/${r.length}</b></span>`;
+  }).join('');
   function render() {
     if (phase === 'intro') {
       root.innerHTML = `<div class="daily center"><div class="box big-box">
         <div class="dico">${ic('calendar')}</div><h2>${t('Défi du {d}', { d: new Date().toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long' }) })}</h2>
-        <p>${t('20 mains de stratégie de base, <b>les mêmes pour tout le monde aujourd’hui</b>. Une seule tentative compte : vise 20 sur 20, le plus vite possible.')}</p>
-        <p class="small">${t('Règles du défi : croupier reste sur 17 souple, pas d’abandon.')}</p>
-        <button class="deal" id="start">${t('Commencer le défi')}</button></div></div>`;
-      $('start').onclick = () => { phase = 'play'; i = 0; score = 0; t0 = performance.now(); render(); };
+        <p>${t('20 questions sur tous les jeux, <b>les mêmes pour tout le monde aujourd’hui</b>. Une seule tentative compte : vise 20 sur 20, le plus vite possible.')}</p>
+        <ul class="drules">${RULES().map(([g, x]) => `<li>${logo(GAMES[g][0], 24)}<span><b>${GAMES[g][1]}</b> · ${x}</span></li>`).join('')}</ul>
+        <button class="deal" id="start" ${ready ? '' : 'disabled'}>${ready ? t('Commencer le défi') : t('Préparation…')}</button></div></div>`;
+      $('start').onclick = () => start(false);
       return;
     }
     if (phase === 'done') {
@@ -36,32 +57,36 @@ export function mount(root, setStats) {
       root.innerHTML = `<div class="daily center"><div class="box big-box">
         <div class="dico">${ic(r.score === N ? 'star' : r.score >= 17 ? 'flame' : 'calendar')}</div>
         <h2>${r.score} / ${N}</h2><p>${t('en {t}', { t: fmtTime(r.time) })}${practice ? ' · ' + t('essai pour le plaisir : {s}/{n}', { s: score, n: N }) : ''}</p>
+        ${res.length === N ? `<div class="dgames">${perGame()}</div>` : ''}
         <p>${r.score === N ? t('Parfait !') + ' ' : ''}${(st.dayStreak || 0) > 1 ? t('Série : <b>{n} jours</b>', { n: st.dayStreak }) : t('Série : <b>{n} jour</b>', { n: st.dayStreak || 0 })}</p>
         <p class="small">${t('Prochain défi dans {h} h {m} min.', { h, m })}</p>
         <button class="deal" id="share">${t('Partager mon score')}</button><p class="small" id="shmsg">${msg}</p>
         <button class="ghost wide" id="again">${t('Rejouer pour m’entraîner (ne compte pas)')}</button></div></div>`;
       $('share').onclick = async () => { msg = await share(t('Beat the Casino · défi du {d} : {s}/{n} en {t} · {k} jours de suite', { d, s: r.score, n: N, t: fmtTime(r.time), k: st.dayStreak || 0 })); $('shmsg').textContent = msg; };
-      $('again').onclick = () => { practice = true; phase = 'play'; i = 0; score = 0; t0 = performance.now(); render(); };
+      $('again').onclick = () => start(true);
       return;
     }
     const q = Q[i];
     root.innerHTML = `<div class="drill daily">
       <div class="prog" aria-label="${t('Progression')}"><i style="width:${i / N * 100}%"></i></div>
-      <p class="small center">${t('Main {i} sur {n}', { i: i + 1, n: N })} · ${score > 1 ? t('{n} justes', { n: score }) : t('{n} juste', { n: score })}${practice ? ' · ' + t('entraînement') : ''}</p>
-      <section class="table"><div class="zone">${t('Croupier')}</div><div class="cards">${cardH(cardV(q.up))}<div class="card back"></div></div>
-        <div class="gap"></div><div class="zone">${t('Toi')}</div><div class="cards">${q.cards.map(v => cardH(cardV(v))).join('')}</div>
-        <div class="label">${stratLabel(q)}</div></section>
-      <div class="dock"><div class="acts" id="acts">${actBtns(a => a === 'R' || a === 'P' && q.t !== 'p')}</div><div class="fb" id="fb"></div></div></div>`;
+      <p class="small center">${t('Question {i} / {n}', { i: i + 1, n: N })} · ${score > 1 ? t('{n} justes', { n: score }) : t('{n} juste', { n: score })}${practice ? ' · ' + t('entraînement') : ''}</p>
+      <div class="dgame">${logo(q.logo, 28)}<b>${q.title}</b>${q.sub ? `<small>${q.sub}</small>` : ''}</div>
+      <div class="${q.wrap || ''}"><section class="table" id="tbl" aria-live="polite">${q.table(false)}</section></div>
+      <div class="dock"><div class="acts ${q.cls || ''}" id="acts">${q.acts()}</div><div class="fb" id="fb"></div></div></div>`;
     answered = false;
   }
-  function answer(a) {
+  function answer(v) {
     if (phase !== 'play' || answered) return; answered = true;
-    const q = Q[i], good = answerOf(q), ok = a === good;
+    const q = Q[i], ok = v === q.good;
     if (ok) score++;
-    record(ok, 'dec', 'bj|' + q.t + q.v + '|' + q.up);
-    root.querySelectorAll('#acts button').forEach(b => { b.disabled = true; b.classList.add(b.dataset.a === good ? 'ok' : 'no'); });
+    res.push({ g: q.g, ok });
+    record(ok, 'dec', q.key || undefined);
+    if (q.kind === 'a') root.querySelectorAll('#acts button').forEach(b => { b.disabled = true; b.classList.add(b.dataset.a === q.good ? 'ok' : 'no'); });
+    else mark($('acts'), q.good);
+    if (q.g === 'vp') $('tbl').innerHTML = q.table(true);
     const fb = $('fb'); fb.className = 'fb show ' + (ok ? 'good' : 'bad');
-    fb.innerHTML = `<h3>${ok ? t('✓ Juste') : t('✗ Il fallait {a}', { a: actName(good).toLowerCase() })}</h3><p>${explain(q)}</p><button class="next" id="next">${i + 1 < N ? t('Main suivante') : t('Voir mon score')}</button>`;
+    const why = q.why();
+    fb.innerHTML = `<h3>${ok ? t('✓ Juste') : t('✗ Il fallait {a}', { a: q.verb(q.good) })}</h3>${why.startsWith('<') && !why.startsWith('<b>') ? why : `<p>${why}</p>`}<button class="next" id="next">${i + 1 < N ? t('Question suivante') : t('Voir mon score')}</button>`;
     $('acts').classList.add('hide');
     $('next').onclick = next;
   }
@@ -77,12 +102,18 @@ export function mount(root, setStats) {
     }
     sfx('level'); phase = 'done'; stats(); render();
   }
-  root.addEventListener('click', e => { const b = e.target.closest('#acts button[data-a]'); if (b && !b.disabled) answer(b.dataset.a); });
+  root.addEventListener('click', e => {
+    const b = e.target.closest('#acts button[data-a], #acts button[data-c]');
+    if (b && !b.disabled) answer(b.dataset.a || b.dataset.c);
+  });
   const off = onKey(e => {
     if (phase !== 'play') return;
     if (answered && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); next(); return; }
-    const a = KEYS[e.key.toLowerCase()]; if (a) { const b = root.querySelector(`#acts button[data-a="${a}"]`); if (b && !b.disabled) answer(a); }
+    if (answered) return;
+    const q = Q[i];
+    if (q.kind === 'a') { const a = KEYS[e.key.toLowerCase()]; if (a) { const b = root.querySelector(`#acts button[data-a="${a}"]`); if (b && !b.disabled) answer(a); } }
+    else if (/^[1-3]$/.test(e.key)) { const b = root.querySelectorAll('#acts button[data-c]')[+e.key - 1]; if (b) answer(b.dataset.c); }
   });
   stats(); render();
-  return off;
+  return () => { alive = false; off(); };
 }

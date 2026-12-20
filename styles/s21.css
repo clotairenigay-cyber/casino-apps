@@ -1,0 +1,35 @@
+/* Partie de Spanish 21 (src/s21/play.js) : complète les styles de la partie réelle (.real) */
+.s21p .table{padding-top:12px}
+.s21p .gap{height:8px}
+.s21p .ht small.w{color:var(--goodt,#9eeab4)}.s21p .ht small.l{color:var(--badt,#ffb0a6)}
+.s21p .rfb{min-height:20px}
+.s21p .rfb .ic.sm{width:16px;height:16px;vertical-align:-3px}
+.s21p .tipc{display:block;color:var(--goldt,var(--gold));font-weight:600;margin-top:2px}
+.s21p .acts button.adv{outline:3px solid var(--goldt,var(--gold));outline-offset:2px}
+.s21res{text-align:center;margin:2px 0 6px;font-size:15px}
+.s21res b{display:block;font:600 18px Outfit,sans-serif}
+.s21res.w b{color:var(--goodt,#9eeab4)}.s21res.l b{color:var(--badt,#ffb0a6)}
+.s21res span{display:block;color:var(--goldt,var(--gold));font-size:14px;margin-top:2px}
+.s21res .ic.sm{width:16px;height:16px;vertical-align:-3px}
+.s21p .chipb:disabled{opacity:.4;cursor:not-allowed}
+.s21p .bline .deal{min-height:48px}
+.s21p .s21min{width:auto;height:44px;padding:0 12px;margin-left:6px;vertical-align:middle;color:var(--ink)}
+.s21p .brow{align-items:center}
+.s21p .rfb:empty{display:none}
+.s21bon{margin:4px 0 0;padding-left:18px;font-size:14px;color:var(--mut)}
+.s21bon li{margin:4px 0}
+@media (max-width:520px){
+  .s21p .gap{height:2px}
+  .s21p .bline .deal{min-height:44px}
+  .s21res{margin:0 0 4px;font-size:14px}.s21res b{font-size:16px}
+}
+#pHands{scroll-margin-bottom:calc(var(--nav) + 200px)}
+.s21p .hands.many{gap:6px}
+.s21p .hands.many .hand{padding:4px}
+.s21p .hands.many .card{width:44px;height:62px;margin-left:-22px}
+.s21p .hands.many .card:first-child{margin-left:0}
+.s21p .hands.many .card .mid{font-size:20px}
+.s21p .hands.many .card .tl{font-size:14px;top:4px;left:5px}.s21p .hands.many .card .tl i{font-size:11px}
+.s21p .hands.many .ht{font-size:13px}.s21p .hands.many .ht small{font-size:12px}
+.s21p .hand.long .card{margin-left:-34px}.s21p .hand.long .card:first-child{margin-left:0}
+.s21p .hands.many .hand.long .card{margin-left:-28px}.s21p .hands.many .hand.long .card:first-child{margin-left:0}

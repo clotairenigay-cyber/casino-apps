@@ -15,7 +15,6 @@ const STEPS = [
 ];
 
 export function mount(root, setStats) {
-  tipOnce('uth', t('Tu mises une ante et une blinde. Tu ne peux relancer qu’une fois : 4× avant le flop, 2× au flop ou 1× à la fin. Plus tôt tu mises, plus tu gagnes quand tu as raison.'));
   root.innerHTML = `<div class="pk">
     <section class="table" aria-live="polite">
       <div class="zone">${t('Croupier')}</div><div class="cards" id="dealer"></div>

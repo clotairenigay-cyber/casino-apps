@@ -1,0 +1,19 @@
+/* Mini-tutoriels guidés (src/ui/coach.js) */
+.tour{position:fixed;inset:0;z-index:60}
+.tour-veil{position:absolute;inset:0;background:transparent}
+.tour-spot{position:fixed;border-radius:16px;box-shadow:0 0 0 2px var(--gold),0 0 0 200vmax rgba(0,0,0,.45);pointer-events:none}
+.tour.move .tour-spot{transition:top .2s ease-out,left .2s ease-out,width .2s ease-out,height .2s ease-out}
+.tour-bub{position:fixed;width:min(360px,calc(100vw - 24px));background:var(--bg);color:var(--ink);border:1px solid var(--gold);border-radius:16px;padding:14px 14px 10px;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.tour-bub.in{animation:tourIn .2s ease-out both}
+.tour-x{margin:0 0 10px;font-size:15px;line-height:1.4}
+.tour-row{display:flex;align-items:center;gap:8px}
+.tour-n{flex:1;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.tour-skip{background:transparent;color:var(--mut);padding:0 12px;font-size:15px}
+.tour-go{background:var(--gold);color:var(--dark);font-weight:600;padding:0 18px;font-size:15px}
+.tour button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.tour-arr{position:absolute;width:12px;height:12px;background:var(--bg);border:1px solid var(--gold);transform:translateX(-50%) rotate(45deg);display:none}
+.tour-arr.below{display:block;top:-7px;border-right:0;border-bottom:0}
+.tour-arr.above{display:block;bottom:-7px;border-left:0;border-top:0}
+.tour.out{opacity:0;transition:opacity .15s ease-out}
+@keyframes tourIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tour.move .tour-spot{transition:none}.tour-bub.in{animation:none}.tour.out{transition:none}}

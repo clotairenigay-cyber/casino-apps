@@ -1,0 +1,67 @@
+/* Thème clair et grand texte (classes .light et .big sur <html>, posées par src/ui/look.js).
+   Le tapis (.table) garde ses couleurs sombres : les variables y sont redéfinies. */
+:root{--goldt:var(--gold);--goodt:#9eeab4;--badt:#ffb0a6;--focus:#fff}
+
+html.light{color-scheme:light;--bg:#f4f1e8;--ink:#14241b;--mut:#4d5f55;--line:rgba(20,36,27,.16);--panel:#fff;--goldt:#7a5600;--goodt:#1b6e36;--badt:#a8261b;--focus:#14241b}
+.light .table{--ink:#f3f6f1;--mut:#b9d3c3;--line:rgba(255,255,255,.16);--panel:rgba(0,0,0,.2);--goldt:#f2c14e;--goodt:#9eeab4;--badt:#ffb0a6;--focus:#fff;color:var(--ink);background:radial-gradient(ellipse at 50% 30%,var(--felt),transparent 75%),#0b2e1f;box-shadow:0 6px 18px rgba(11,46,31,.18)}
+.light .vtable{background:radial-gradient(ellipse at 50% 30%,#1c3f6e,transparent 75%),#0d2238}
+
+/* Couleurs de texte qui étaient claires sur fond sombre */
+button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline-color:var(--focus)}
+.light .game em,.light .rail .tab[aria-current],.light .ht small,.light .hint,.light .tip b,.light details summary::before,
+.light .cta>span:first-child .ic,.light .tile>.ic,.light .dico,.light .tag,.light .badge.got span,.light .vcard .hold,
+.light .pay tr.win th,.light .pay tr.win td,.light .tops li.me,.light .mach .ret{color:var(--goldt)}
+/* .pay dans le tapis : couleurs d'origine */
+.light .table .pay tr.win th,.light .table .pay tr.win td{color:var(--goldt)}
+.light .cta.learn>span:first-child .ic{color:#1f63a8}
+.light .rfb.good,.light .qr.good{color:var(--goodt)}
+.light .rfb.bad,.light .qr.bad,.light .kpis .warn,.light .miss b{color:var(--badt)}
+.light .pay tr.diff th,.light .pay tr.diff td{color:#6b4a00;background:rgba(242,193,78,.22)}
+.light .fb.good{background:#e3f4e7;border-color:#58b072}
+.light .fb.bad{background:#fbe6e2;border-color:#d9705f}
+.light .fb.good h3{color:var(--goodt)}.light .fb.bad h3{color:var(--badt)}
+.light .table .fb.good{background:rgba(120,220,150,.18);border-color:rgba(120,220,150,.5)}
+.light .table .fb.bad{background:rgba(240,116,101,.18);border-color:rgba(240,116,101,.6)}
+.light .table .fb h3{color:inherit}
+
+/* Surfaces : panneaux blancs, voiles sombres au lieu de voiles clairs */
+.light .rail{background:#fff;box-shadow:0 -2px 12px rgba(20,36,27,.06)}
+.light .dock{box-shadow:0 -8px 20px rgba(20,36,27,.08)}
+.light .box,.light .game,.light .pcard,.light .tile,.light .stat,.light .gbox,.light .shoe,.light .tip{box-shadow:0 1px 2px rgba(20,36,27,.06)}
+.light .game.off .gi,.light .soon{background:rgba(20,36,27,.08)}
+.light .prog,.light .bar i{background:rgba(20,36,27,.1)}
+.light .table .prog{background:rgba(255,255,255,.12)}
+.light .badge{background:rgba(20,36,27,.03)}
+.light .badge.got{background:rgba(242,193,78,.14);border-color:rgba(160,115,0,.5)}
+.light .mach,.light .kpis div{background:#fff}
+.light .table .mach{background:rgba(0,0,0,.22)}
+.light .table .pay tr.diff th,.light .table .pay tr.diff td{color:#ffd27a;background:rgba(242,193,78,.12)}
+.light .seat{background:rgba(0,0,0,.18)}
+.light .hgrid span{background:rgba(20,36,27,.06)}
+.light .hgrid span.in{background:#f2c14e}
+.light .trk,.light .tray{background:rgba(20,36,27,.14)}
+.light .tray .tk{background:rgba(20,36,27,.35)}
+.light .cta{background:linear-gradient(135deg,rgba(242,193,78,.3),rgba(242,193,78,.1));border-color:rgba(160,115,0,.45)}
+.light .cta.learn{background:linear-gradient(135deg,rgba(90,170,242,.25),rgba(90,170,242,.08));border-color:rgba(31,99,168,.45)}
+.light .cta.done{background:var(--panel);border-color:var(--line)}
+.light .chipb.min{color:var(--ink)}
+/* Boutons « encre » : texte clair sur encre sombre */
+.light .chip[aria-pressed=true],.light .acts.three button,.light .step button{color:#fff}
+.light .step input{background:#fff;border:1px solid var(--line)}
+.light .acts button.ok{box-shadow:0 0 0 3px var(--ink)}
+.light .table .acts button.ok{box-shadow:0 0 0 3px #fff}
+.light .st td.cur,.light .hgrid span.me{outline-color:var(--ink)}
+.light .toast{box-shadow:0 8px 24px rgba(20,36,27,.18),0 0 0 1px rgba(20,36,27,.08)}
+.light .coach{box-shadow:0 0 0 1px rgba(20,36,27,.12)}
+.light .logo{box-shadow:0 2px 8px rgba(20,36,27,.2)}
+.light .tog select{background:#fff}
+.toast .ti{color:#8a6100}
+
+/* Grand texte : le contenu des pages est agrandi d'environ 15 %, la barre du bas reste identique.
+   Le tapis et ses cartes gardent leur taille pour que la partie tienne au-dessus des boutons. */
+html.big .hdr,html.big #view,html.big .foot,html.big .home,html.big .gate,html.big #toasts{zoom:1.15}
+html.big .table{zoom:.87}
+/* zoom agrandit aussi les décalages : la barre d'actions reste collée juste au-dessus de la navigation */
+html.big .dock{bottom:calc((var(--nav) + var(--sb)) / 1.15)}
+@media (min-width:900px){html.big .dock{bottom:0}}
+html.big .rail .tab{font-size:12.5px}

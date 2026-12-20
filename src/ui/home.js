@@ -39,7 +39,7 @@ export function mountHome(root) {
     </a>
     ${!st.learnDone ? `<a class="cta learn" href="#go-learn"><span>${ic('cap')}</span><span><b>${t('Nouveau ? Les bases en 2 minutes')}</b><small>${t('4 mains guidées, tu apprends en jouant.')}</small></span></a>` : ''}
     <div class="dayrow">
-      <a class="cta${daily ? ' done' : ''}" href="#go-daily"><span>${ic('calendar')}</span><span><b>${daily ? t('Défi du jour : {s}/20', { s: daily.score }) : t('Défi du jour')}</b><small>${daily ? t('Reviens demain pour garder ta série.') : t('20 mains, les mêmes pour tout le monde.')}</small></span></a>
+      <a class="cta${daily ? ' done' : ''}" href="#go-daily"><span>${ic('calendar')}</span><span><b>${daily ? t('Défi du jour : {s}/20', { s: daily.score }) : t('Défi du jour')}</b><small>${daily ? t('Reviens demain pour garder ta série.') : t('20 questions sur tous les jeux, les mêmes pour tout le monde.')}</small></span></a>
       <button class="cta bonus${bonusReady() ? '' : ' done'}" id="bonus" ${bonusReady() ? '' : 'disabled'}><span>${ic('gift')}</span><span><b>${bonusReady() ? t('Bonus du jour') : t('Bonus récupéré')}</b><small>${bonusReady() ? t('+{n} $ et {n} crédits fictifs', { n: BONUS }) : t('Nouveau bonus demain.')}</small></span></button>
     </div>
     ${msg ? `<p class="hint center">${msg}</p>` : ''}

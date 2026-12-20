@@ -34,7 +34,6 @@ const low = x => lang() === 'de' ? x : x.toLowerCase();
 const f = x => x.toLocaleString(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' %';
 
 export function mount(root, setStats) {
-  tipOnce('bets', t('Toutes ces mises perdent sur la durée. L’important est de savoir lesquelles coûtent le moins cher.'));
   root.innerHTML = `<div class="pk">
     <section class="table" aria-live="polite">
       <div class="zone">${t('Laquelle coûte le moins cher sur la durée ?')}</div>

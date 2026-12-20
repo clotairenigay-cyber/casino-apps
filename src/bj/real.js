@@ -315,6 +315,5 @@ export function mount(root, setStats) {
   st.view = 'real'; save();
   if (R.busy) { R.busy = false; R.phase = 'bet'; R.hands = []; R.bots = []; R.dealer = { cards: [] }; }
   stats(); render();
-  tipOnce('real', tr('Ici le sabot n’est brassé qu’à la carte de coupe : garde le compte de tête main après main. L’aide (+1, −1 sur les cartes) se coupe dans « Comptage Hi-Lo ».'));
   return () => { alive = false; offKey(); if (pending) { const p = pending; pending = null; p.rej(ABORT); } };
 }

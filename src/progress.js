@@ -68,7 +68,24 @@ export function toast(html, ms = 2600) {
   if (!box) { box = document.createElement('div'); box.id = 'toasts'; box.setAttribute('aria-live', 'polite'); document.body.appendChild(box); }
   const el = document.createElement('div'); el.className = 'toast'; el.innerHTML = html;
   box.appendChild(el);
-  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, ms);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 220); }, ms);
+  return el;
+}
+/** Petit éclat de particules dorées autour d'une bulle (niveau, badge). Purement visuel, < 900 ms. */
+function celebrate(el) {
+  if (!el || !el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const w = el.offsetWidth / 2 + 6, h = el.offsetHeight / 2 + 4, n = 14;
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('i'); p.className = 'spark'; p.setAttribute('aria-hidden', 'true');
+    const a = (i / n) * Math.PI * 2 + Math.random() * .4, r = 1 + Math.random() * .35;
+    const x = Math.cos(a) * w * r, y = Math.sin(a) * h * r + 6, s = .6 + Math.random() * .6;
+    el.appendChild(p);
+    p.animate([
+      { transform: 'translate(0,0) scale(.4)', opacity: 0 },
+      { transform: `translate(${x * .7}px,${y * .7}px) scale(${s})`, opacity: 1, offset: .35 },
+      { transform: `translate(${x}px,${y + 10}px) scale(${s * .5})`, opacity: 0 },
+    ], { duration: 650 + Math.random() * 200, delay: 120 + Math.random() * 40, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'both' }).onfinish = () => p.remove();
+  }
 }
 /** Astuce montrée une seule fois, au moment où elle sert. */
 export function tipOnce(id, text) {
@@ -89,14 +106,14 @@ function touchDay() {
 export function checkBadges() {
   st.badges = st.badges || {};
   for (const [id, ic, name, , test] of BADGES) {
-    if (!st.badges[id] && test()) { st.badges[id] = today(); toast(`<span class="ti">${icon(ic)}</span><b>${t('Badge débloqué')}</b> ${name}`, 3200); sfx('level'); }
+    if (!st.badges[id] && test()) { st.badges[id] = today(); celebrate(toast(`<span class="ti">${icon(ic)}</span><b>${t('Badge débloqué')}</b> ${name}`, 3200)); sfx('level'); }
   }
 }
 export function addXp(n) {
   const before = levelOf().n;
   st.xp = (st.xp || 0) + n;
   const L = levelOf();
-  if (L.n > before) { toast(`<span class="ti">${icon('up')}</span><b>${t('Niveau {n}', { n: L.n })}</b> ${L.name}`, 3200); sfx('level'); buzz(60); }
+  if (L.n > before) { celebrate(toast(`<span class="ti">${icon('up')}</span><b>${t('Niveau {n}', { n: L.n })}</b> ${L.name}`, 3200)); sfx('level'); buzz(60); }
 }
 /**
  * À appeler à chaque réponse de l'utilisateur.

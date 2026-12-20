@@ -8,7 +8,6 @@ import { record, sfx, tipOnce } from '../progress.js';
 import { t } from '../i18n.js';
 
 export function mount(root, setStats) {
-  tipOnce('vp', t('Touche les cartes à garder, puis valide. L’appli calcule les 32 tenues possibles et te dit exactement combien coûte une erreur.'));
   root.innerHTML = `<div class="vp">
     <section class="table vtable" aria-live="polite">
       <div class="zone" id="tname"></div>

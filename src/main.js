@@ -86,7 +86,7 @@ export const GAMES = {
     name: t('Progrès'),
     foot: t('l’XP se gagne en jouant juste, jamais en misant plus.'),
     sections: [
-      ['daily', t('Défi'), t('Les mêmes 20 mains pour tout le monde aujourd’hui. Une seule tentative compte.'), goDaily, 'calendar'],
+      ['daily', t('Défi'), t('20 questions sur tous les jeux, les mêmes pour tout le monde aujourd’hui. Une seule tentative compte.'), goDaily, 'calendar'],
       ['learn', t('Apprendre'), t('Les bases du blackjack en 4 mains guidées.'), goLearn, 'cap'],
       ['exam', t('Examen'), t('30 questions chronométrées pour savoir si tu es prêt.'), goExam, 'target'],
       ['me', t('Profil'), t('Ton niveau, tes badges et ta régularité.'), goMe, 'medal'],

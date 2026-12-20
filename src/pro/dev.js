@@ -70,7 +70,6 @@ export function mount(root, setStats) {
     if (answered && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); deal(); return; }
     const a = KEYS[e.key.toLowerCase()]; if (a && !answered) { const b = root.querySelector(`#acts button[data-a="${a}"]`); if (b && !b.disabled) answer(a); }
   });
-  tipOnce('dev', t('Ces écarts s’appliquent aussi dans « Partie » : active-les dans les options de la table.'));
   drawSets(); stats(); deal();
   return off;
 }

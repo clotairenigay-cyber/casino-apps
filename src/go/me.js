@@ -1,9 +1,11 @@
-// Profil : niveau, série, badges, activité des 14 derniers jours, réglages son et vibration.
+// Profil : niveau, série, badges, activité des 14 derniers jours, réglages langue, thème, taille du texte, son et vibration.
 import { st, save } from '../state.js';
 import { levelOf, BADGES, today } from '../progress.js';
 import { num } from '../ui/util.js';
 import { ic } from '../ui/icons.js';
 import { loc, LANGS, lang, t } from '../i18n.js';
+import { applyLook } from '../ui/look.js';
+import { resetCoach } from '../ui/coach.js';
 
 export function mount(root, setStats) {
   const L = levelOf(), got = st.badges || {};
@@ -21,12 +23,16 @@ export function mount(root, setStats) {
     <section class="box"><h2>${t('Badges')}</h2><div class="badges">${BADGES.map(([id, b, name, desc]) => `<div class="badge${got[id] ? ' got' : ''}"><span aria-hidden="true">${ic(got[id] ? b : 'lock')}</span><b>${name}</b><small>${desc}</small></div>`).join('')}</div></section>
     <section class="box"><h2>${t('Réglages')}</h2>
       <label class="tog">${ic('globe')} ${t('Langue')}<select id="lang">${LANGS.map(([k, n]) => `<option value="${k}" ${k === lang() ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label class="tog">${t('Thème')}<select id="theme">${[['auto', t('Auto (comme le téléphone)')], ['dark', t('Sombre')], ['light', t('Clair')]].map(([k, n]) => `<option value="${k}" ${k === (st.theme || 'auto') ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label class="tog">${t('Taille du texte')}<select id="tsize">${[['n', t('Normale')], ['l', t('Grande')]].map(([k, n]) => `<option value="${k}" ${k === (st.textSize || 'n') ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <label class="tog">${t('Sons')}<input type="checkbox" id="snd" ${st.sound !== false ? 'checked' : ''}></label>
       <label class="tog">${t('Vibrations')}<input type="checkbox" id="hap" ${st.haptic !== false ? 'checked' : ''}></label>
       <button class="reset" id="tips">${t('Revoir les astuces')}</button></section>
   </div>`;
   root.querySelector('#lang').onchange = e => { st.lang = e.target.value; save(); location.reload(); };
+  root.querySelector('#theme').onchange = e => { st.theme = e.target.value; save(); applyLook(); };
+  root.querySelector('#tsize').onchange = e => { st.textSize = e.target.value; save(); applyLook(); };
   root.querySelector('#snd').onchange = e => { st.sound = e.target.checked; save(); };
   root.querySelector('#hap').onchange = e => { st.haptic = e.target.checked; save(); };
-  root.querySelector('#tips').onclick = e => { st.tips = {}; save(); e.target.textContent = t('Les astuces réapparaîtront.'); };
+  root.querySelector('#tips').onclick = e => { st.tips = {}; resetCoach(); e.target.textContent = t('Les astuces réapparaîtront.'); };
 }

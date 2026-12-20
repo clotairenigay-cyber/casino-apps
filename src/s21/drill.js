@@ -44,7 +44,6 @@ function why(h, a, up) {
 }
 
 export function mount(root, setStats) {
-  tipOnce('s21', t('Au Spanish 21, il n’y a pas de 10 dans le paquet. Le 21 gagne toujours, et un 21 à 5 cartes ou plus paie un bonus : avec beaucoup de cartes, on tire plus souvent.'));
   root.innerHTML = `<div class="drill">
     <section class="table" aria-live="polite">
       <div class="zone">${t('Croupier')}</div><div class="cards" id="dealer"></div>

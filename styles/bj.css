@@ -3,13 +3,16 @@
 .zone{font-size:13px;color:var(--mut);margin-bottom:8px}
 .cards{display:flex;justify-content:center;gap:10px;min-height:118px}
 .card{width:80px;height:114px;background:#fbfaf6;color:#1b1b1b;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.35);position:relative;font-family:Outfit,sans-serif;flex:none}
-.card.new{animation:in .25s ease-out both}
+.card.new{animation:in 240ms var(--ease-out) both}
+/* Cartes distribuées ensemble : léger décalage (seulement entre cartes nouvelles voisines) */
+.card.new+.card.new{animation-delay:50ms}.card.new+.card.new+.card.new{animation-delay:95ms}.card.new+.card.new+.card.new+.card.new{animation-delay:135ms}.card.new+.card.new+.card.new+.card.new+.card.new{animation-delay:170ms}
+.flash .card.new,.kbd .card.new{animation:none}
 .card.red{color:#c8242f}
 .card .tl{position:absolute;top:6px;left:8px;font-weight:700;font-size:20px;line-height:1;text-align:center}
 .card .tl i{display:block;font-style:normal;font-size:16px}
 .card .mid{position:absolute;inset:0;display:grid;place-items:center;font-size:40px}
 .card.back{background:repeating-linear-gradient(45deg,#9e2630 0 6px,#b8323d 6px 12px);border:4px solid #fbfaf6}
-@keyframes in{from{transform:translateY(-14px);opacity:0}}
+@keyframes in{from{transform:translateY(-10px) scale(.97);opacity:0}}
 .label{margin:10px 0 0;font:600 20px/1.2 Outfit,sans-serif}
 .gap{height:22px}
 
@@ -28,7 +31,11 @@
 
 /* Retour après une réponse */
 .fb{border-radius:14px;padding:12px 14px;text-align:start;display:none}
-.fb.show{display:block}
+.fb.show{display:block;animation:fbin 200ms var(--ease-out) both}
+.fb.show.bad{animation:fbin 200ms var(--ease-out) both,shake 280ms var(--ease-out) 60ms}
+.kbd .fb.show{animation:none}
+@keyframes fbin{from{opacity:0;transform:translateY(5px)}}
+@keyframes shake{20%{translate:-4px 0}45%{translate:3px 0}70%{translate:-2px 0}}
 .fb.good{background:rgba(120,220,150,.18);border:1px solid rgba(120,220,150,.5)}
 .fb.bad{background:rgba(240,116,101,.18);border:1px solid rgba(240,116,101,.6)}
 .fb h3{font-size:18px;margin-bottom:4px}

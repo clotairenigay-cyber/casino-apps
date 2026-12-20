@@ -30,7 +30,6 @@ function opts(good, pool, gap) {
 }
 
 export function mount(root, setStats) {
-  tipOnce('odds', t('Règle express : au flop, multiplie tes outs par 4 pour connaître tes chances jusqu’à la river. Au turn, multiplie par 2.'));
   root.innerHTML = `<div class="pk">
     <section class="table" aria-live="polite">
       <div class="zone">${t('Flop')}</div><div class="cards board" id="board"></div>

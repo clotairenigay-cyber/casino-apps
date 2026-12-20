@@ -9,7 +9,6 @@ import { t } from '../i18n.js';
 
 const ANTE = 10;
 export function mount(root, setStats) {
-  tipOnce('tcp', t('Une seule règle à retenir : joue dès que ta main vaut Dame-6-4 ou mieux, couche-toi en dessous.'));
   root.innerHTML = `<div class="pk">
     <section class="table" aria-live="polite">
       <div class="zone">${t('Croupier')}</div><div class="cards" id="dealer"></div>

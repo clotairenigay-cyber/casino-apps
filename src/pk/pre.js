@@ -8,7 +8,6 @@ import { record, tipOnce } from '../progress.js';
 import { t } from '../i18n.js';
 
 export function mount(root, setStats) {
-  tipOnce('pre', t('Personne n’a relancé avant toi. Plus tu parles tard, plus tu peux ouvrir de mains.'));
   root.innerHTML = `<div class="pk">
     <section class="table" aria-live="polite">
       <div class="seats" id="seats"></div>

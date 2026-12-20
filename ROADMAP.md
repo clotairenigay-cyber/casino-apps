@@ -11,6 +11,9 @@
 4. Écarté : vente de jetons, tournois et joueurs en direct (il faudrait un serveur et de la modération).
 
 ## Fait (décembre 2026)
+- Cours par jeu (39 leçons), révision intelligente (répétition espacée), objectifs de la semaine, examen par jeu avec diplôme image partageable.
+- Appli Android : workflow « android.yml » (lancé à la main ou par une étiquette v*) qui fabrique l'APK de test et le .aab non signé. Rappel quotidien par notification (src/native.js). Page privacy.html, fiche du store et captures dans store/ (voir store/README.md).
+- Vidéos promo « Tu ferais quoi ici ? » : `node tools/promo/make.mjs fr` (sortie dans out/promo, non publiée).
 - Tests automatiques (`npm test`, dossier `tests/`) : mains de poker, règles, chartes, traductions. Ils tournent avant chaque mise en ligne ; s'ils échouent, rien n'est publié.
 - Défi du jour sur tous les jeux (20 questions), partie de Spanish 21 avec bonus (6-7-8, 7-7-7, 21 à 5 cartes et plus), mini-tutoriels guidés par écran (`src/ui/coach.js`), thème clair/sombre/auto, grand texte, animations plus douces.
 - 5 langues (français, anglais, espagnol, portugais, allemand), choix à l’accueil et dans le profil.

@@ -1,6 +1,7 @@
 // Traductions : parcours guidé et niveaux de l'accueil (src/ui/home.js).
 export default {
   en: {
+    '{n}/6 diplômes': '{n}/6 diplomas',
     'Débutant': 'Beginner', 'Intermédiaire': 'Intermediate', 'Avancé': 'Advanced',
     'Apprends les bases': 'Learn the basics',
     '4 mains guidées, 2 minutes.': '4 guided hands, 2 minutes.',
@@ -23,6 +24,7 @@ export default {
     'Commence ici': 'Start here',
   },
   es: {
+    '{n}/6 diplômes': '{n}/6 diplomas',
     'Débutant': 'Principiante', 'Intermédiaire': 'Intermedio', 'Avancé': 'Avanzado',
     'Apprends les bases': 'Aprende lo básico',
     '4 mains guidées, 2 minutes.': '4 manos guiadas, 2 minutos.',
@@ -45,6 +47,7 @@ export default {
     'Commence ici': 'Empieza aquí',
   },
   pt: {
+    '{n}/6 diplômes': '{n}/6 diplomas',
     'Débutant': 'Iniciante', 'Intermédiaire': 'Intermediário', 'Avancé': 'Avançado',
     'Apprends les bases': 'Aprenda o básico',
     '4 mains guidées, 2 minutes.': '4 mãos guiadas, 2 minutos.',
@@ -67,6 +70,7 @@ export default {
     'Commence ici': 'Comece aqui',
   },
   de: {
+    '{n}/6 diplômes': '{n}/6 Diplome',
     'Débutant': 'Einsteiger', 'Intermédiaire': 'Mittel', 'Avancé': 'Fortgeschritten',
     'Apprends les bases': 'Lerne die Grundlagen',
     '4 mains guidées, 2 minutes.': '4 geführte Hände, 2 Minuten.',

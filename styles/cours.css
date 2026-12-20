@@ -1,0 +1,83 @@
+/* Cours : liste des jeux, leçon (visuel + mini-question), fin de cours. */
+.cours{margin:8px 0 16px}
+.cintro{color:var(--mut);margin:4px 0 12px;font-size:15px}
+.clist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.cgame{display:flex;gap:12px;align-items:flex-start;text-align:start;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:14px;width:100%}
+.cgame .logo{flex:none;border-radius:12px}
+.cgt{flex:1;display:block}
+.cgt b{display:block;font:600 19px/1.2 Outfit,sans-serif}
+.cgt small{display:block;color:var(--mut);font-size:14px;margin-top:2px;line-height:1.35}
+.cgt em{display:flex;align-items:center;gap:4px;font-style:normal;color:var(--gold);font-size:13px;margin-top:6px}
+.cgt em .ic{width:16px;height:16px}
+.cmeter{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:8px}
+.cmeter i{display:block;height:100%;background:var(--gold)}
+.cgame.full{border-color:rgba(242,193,78,.55)}
+@media (hover:hover){.cgame:hover{border-color:var(--gold)}}
+.cgame:active{transform:scale(.98)}
+.cwarn{margin-top:14px}
+
+.chead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+.cback{min-height:44px;font-size:14px}
+.cgname{display:flex;align-items:center;gap:10px;margin:10px 0 8px}
+.cgname b{font:600 20px Outfit,sans-serif}
+.cgname .logo{border-radius:10px}
+.csteps{display:flex;gap:4px;margin:0 0 12px}
+.csteps i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.14)}
+.csteps i.ok{background:var(--gold)}
+.csteps i.cur{outline:2px solid var(--ink);outline-offset:1px}
+
+.clbox h2{font-size:21px;margin-bottom:6px}
+.cbody{margin:10px 0 4px;font-size:16px;line-height:1.5}
+.clbox .btnlink{display:flex;justify-content:center;align-items:center;gap:8px}
+.clbox .btnlink .ic,.ctrain .ic{width:20px;height:20px}
+.cvis{margin:10px 0;padding:12px 8px 14px;border-radius:20px}
+.cvis .zone.gap{margin-top:10px}
+.cvis .cards{gap:6px;min-height:0;flex-wrap:wrap}
+.cvis .card{width:52px;height:74px;border-radius:8px}
+.cvis .card .mid{font-size:26px}
+.cvis .card .tl{font-size:16px;top:4px;left:6px}.cvis .card .tl i{font-size:13px}
+.cvis .ht{margin-top:6px}
+.crow+.crow{margin-top:12px}
+.crow p{margin:6px 0 0;font-size:14px;color:var(--mut)}
+.crank{list-style:none;margin:10px 0;padding:0;display:grid;gap:4px}
+.crank li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+.crank span{font-size:14px;display:flex;align-items:center;gap:8px}
+.crank em{font-style:normal;font:600 13px Outfit,sans-serif;color:var(--gold);width:16px;text-align:end;flex:none}
+.crank .cards{gap:2px;min-height:0;justify-content:flex-end;flex:none}
+.crank .card{width:24px;height:34px;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.crank .card .tl{font-size:11px;top:2px;left:3px}.crank .card .tl i{font-size:9px}
+.crank .card .mid{display:none}
+.cpay{margin:10px 0}
+.cbars{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+.cbars li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:13.5px}
+.cbars span{color:var(--mut);line-height:1.3}
+.cbars b{font:600 15px Outfit,sans-serif}
+.cbars i{grid-column:1/-1;height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
+.cbars em{display:block;height:100%;background:var(--R);border-radius:4px}
+
+.cq{margin-top:10px}
+.cq>h3{display:flex;align-items:center;gap:6px;font:600 14px Inter,sans-serif;color:var(--gold);margin:0 0 4px}
+.cq>h3 .ic{width:18px;height:18px}
+.cqq{margin:0 0 10px;font-weight:600}
+.copts{display:grid;gap:8px}
+.copts button{background:var(--H);color:var(--dark);font-weight:600;padding:8px 14px;text-align:start;line-height:1.3}
+.copts button.good{background:#7ddc96;color:#0d2a17}
+.copts button.bad{background:var(--R);color:#2a0b07}
+.copts button.dim{opacity:.4}
+.copts button:disabled{cursor:default}
+.cq .fb{margin-top:10px}
+.cnav{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px}
+.cnav button{min-height:48px}
+.cnav button:disabled{opacity:.35}
+.ctrain{display:flex;justify-content:center;align-items:center;gap:8px;color:var(--ink)}
+.cend .btnlink{margin-top:12px}
+
+/* Thème clair */
+.light .cmeter,.light .csteps i{background:rgba(20,36,27,.12)}
+.light .csteps i.ok,.light .cmeter i{background:#c99a2e}
+.light .cgt em,.light .cq>h3,.light .crank em{color:var(--goldt)}
+.light .cbars i{background:rgba(20,36,27,.1)}
+.light .copts button{background:#ece7dc;border:1px solid var(--line)}
+.light .copts button.good{background:#bfe8cb}
+.light .copts button.bad{background:#f6c3bb}
+@media (prefers-reduced-motion:reduce){.cgame:active{transform:none}}

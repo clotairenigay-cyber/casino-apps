@@ -23,6 +23,8 @@ jobs:
           node-version: 22
       - name: Tests (les calculs et les traductions doivent être justes)
         run: npm test
+      - name: Retirer ce qui n'a pas à être en ligne
+        run: rm -rf store tools tests out www
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

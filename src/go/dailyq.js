@@ -171,7 +171,7 @@ function pkQ(rnd) {
   };
 }
 
-const MAKE = { bj: bjQ, s21: s21Q, vp: vpQ, tcp: tcpQ, uth: uthQ, pk: pkQ };
+export const MAKE = { bj: bjQ, s21: s21Q, vp: vpQ, tcp: tcpQ, uth: uthQ, pk: pkQ };
 
 /** Les 20 questions du jour, mélangées avec la même graine (deux du même jeu jamais collées si possible). */
 export function build(rnd) {

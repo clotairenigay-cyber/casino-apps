@@ -1,0 +1,73 @@
+/* Révision intelligente (#go-review) et carte « Objectifs de la semaine » */
+.rv .dgame{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 0;font:600 16px/1.2 Outfit,sans-serif}
+.rv .dgame .logo,.rvg .logo{width:28px;height:28px;border-radius:7px;box-shadow:none}
+.rv .dgame small{font:500 13px Inter,sans-serif;color:var(--mut)}
+.rv .btnlink{width:100%;box-sizing:border-box}
+.rv .ghost.btnlink{border:1px solid var(--line)}
+.rvg{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0 14px}
+.rvg>span{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 4px;font-size:13.5px;max-width:100%}
+.rvg>span>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rvg b{font:700 15px Outfit,sans-serif;color:var(--gold)}
+/* File de révision en 5 boîtes */
+.rvbox{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:16px 0 4px}
+.rvbox span{display:flex;flex-direction:column;align-items:center;gap:1px;background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:10px;padding:6px 2px;min-width:0}
+.rvbox b{font:700 18px/1.1 Outfit,sans-serif}
+.rvbox small{font-size:11px;color:var(--mut);line-height:1.2;text-align:center;hyphens:auto;max-width:100%}
+.rvbox .b0 b{color:var(--R)}.rvbox .b4{border-color:rgba(242,193,78,.6);background:rgba(242,193,78,.1)}.rvbox .b4 b{color:var(--gold)}
+.rvhow{margin-top:12px;text-align:start;font-size:14px;border-top:1px solid var(--line);padding-top:8px}
+.rvhow summary{color:var(--mut);font-size:13.5px;padding:8px 0;min-height:28px}
+.rvhow p{margin:4px 0 0;color:var(--mut)}
+/* Bilan de séance */
+.rvsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.rvsum>span{display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:14px;padding:10px 4px;min-width:0}
+.rvsum .ic{width:22px;height:22px;color:var(--mut)}
+.rvsum .ok .ic{color:var(--gold)}.rvsum .rev .ic{color:var(--R)}
+.rvsum b{font:700 20px/1.15 Outfit,sans-serif;overflow-wrap:anywhere;text-align:center}
+.rvsum .when b{font-size:16px;line-height:1.5;hyphens:manual;overflow-wrap:normal;word-break:keep-all}
+.rvsum small{font-size:12px;color:var(--mut);line-height:1.2;text-align:center}
+.rvweek{max-width:480px;margin:0 auto 16px;text-align:start}
+/* Correction : quand la situation revient */
+.rvwhen{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin:8px 0 0}
+.rvwhen .ic{flex:none;width:18px;height:18px;color:var(--gold)}
+.fb.bad .rvwhen .ic{color:var(--R)}
+
+/* Objectifs de la semaine */
+.wk{margin:10px 0}
+.wkh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.wkh h2{margin:0;font-size:18px}
+.wkh .small{margin:0}
+.wkl{list-style:none;margin:8px 0 0;padding:0}
+.wki{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.wki:last-child{border-bottom:0}
+.wkp{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:rgba(242,193,78,.12);color:var(--gold)}
+.wkp .ic{width:22px;height:22px}.wkp .logo{width:30px;height:30px;border-radius:8px;box-shadow:none}
+.wkm{flex:1;min-width:0;display:block}
+.wkm b{display:block;font:600 15px/1.25 Outfit,sans-serif}
+.wkm .prog{margin:6px 0 3px;height:6px}
+.wkm small{display:block;font-size:12px;color:var(--mut);line-height:1.3}
+.wki.done .prog i{background:#58b072}
+.wkgo,.wkc{flex:none;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:4px;border-radius:12px;padding:0 12px;font:600 14px Inter,sans-serif;text-decoration:none;box-sizing:border-box}
+.wkgo{border:1px solid var(--line);color:var(--ink);background:transparent}
+.wkc{background:var(--gold);color:var(--dark);border:0}
+.wkc .ic{width:18px;height:18px}
+.wkok{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--mut)}
+.wkok .ic{width:18px;height:18px;color:#58b072}
+.wki.got{opacity:.75}
+.wk>.small{margin-top:8px}
+@media (hover:hover){.wkgo:hover{border-color:var(--gold)}}
+@media (prefers-reduced-motion:no-preference){.wkc{animation:wkpulse 1.6s var(--ease-out,ease-out) 2}}
+@keyframes wkpulse{50%{box-shadow:0 0 0 6px rgba(242,193,78,.25)}}
+
+/* Thème clair */
+.light .rvg>span,.light .rvbox span,.light .rvsum>span{background:#fff;box-shadow:0 1px 2px rgba(20,36,27,.06)}
+.light .rvg b,.light .rvbox .b4 b,.light .rvsum .ok .ic,.light .rvwhen .ic,.light .wkp{color:var(--goldt)}
+.light .rvbox .b0 b,.light .rvsum .rev .ic,.light .fb.bad .rvwhen .ic{color:var(--badt)}
+.light .rvbox .b4{background:rgba(242,193,78,.18)}
+.light .wkp{background:rgba(242,193,78,.2)}
+.light .wki.done .prog i,.light .wkok .ic{background-color:transparent}
+.light .wki.done .prog i{background:var(--goodt)}.light .wkok .ic{color:var(--goodt)}
+
+/* Grand texte */
+.big .rvbox{grid-template-columns:repeat(3,minmax(0,1fr))}
+.big .rvsum{grid-template-columns:1fr}
+.big .wki{flex-wrap:wrap}.big .wkm{flex-basis:calc(100% - 46px)}.big .wkgo,.big .wkc,.big .wkok{margin-left:46px}

@@ -1,6 +1,7 @@
 // Progression : XP et niveaux, série de jours, badges, bonus quotidien, sons, astuces uniques.
 import { st, save } from './state.js';
 import { ic as icon } from './ui/icons.js';
+import { noteResult } from './go/rev.js';
 import { t } from './i18n.js';
 
 /** Date locale AAAA-MM-JJ. */
@@ -127,6 +128,7 @@ export function record(ok, kind = 'dec', key) {
   const days = Object.keys(st.hist).sort();
   while (days.length > 90) delete st.hist[days.shift()];
   if (!ok && key) { st.miss = st.miss || {}; st.miss[key] = (st.miss[key] || 0) + 1; }
+  noteResult(ok, key);
   if (ok) addXp(kind === 'count' ? 15 : 10);
   sfx(ok ? 'ok' : 'bad'); if (!ok) buzz(30);
   st.bankMax = Math.max(st.bankMax || 0, st.bank || 0);

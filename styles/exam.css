@@ -1,0 +1,60 @@
+/* Examens par jeu et diplômes (src/go/exam.js) */
+.ex2 .exintro{display:flex;gap:14px;align-items:center;margin:14px 0 10px}
+.ex2 .exintro .dico .ic{width:44px;height:44px}
+.ex2 .exintro h2{font-size:clamp(26px,7vw,34px)}
+.ex2 .exintro p{margin:4px 0 0;color:var(--mut);font-size:14.5px;line-height:1.4}
+.ex2 .exsteps{list-style:none;counter-reset:s;margin:0 0 14px;padding:10px 12px;display:grid;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;font-size:14px;line-height:1.35}
+.ex2 .exsteps li{counter-increment:s;display:flex;gap:10px;align-items:center}
+.ex2 .exsteps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--gold);color:var(--dark);font:700 12px Outfit,sans-serif}
+.ex2 .exlist{display:grid;gap:8px}
+.ex2 .exg{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 12px;color:var(--ink);min-height:64px}
+.ex2 .exg .logo{flex:none;width:44px;height:44px;border-radius:11px}
+.ex2 .exg>span{flex:1}
+.ex2 .exg b{display:block;font:600 17px/1.2 Outfit,sans-serif}
+.ex2 .exg small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.ex2 .exg em{flex:none;font-style:normal;font:600 15px/1 Outfit,sans-serif;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.1);display:flex;align-items:center;gap:4px}
+.ex2 .exg em.new{background:var(--gold);color:var(--dark);font-size:13.5px}
+.ex2 .exg em.ok{background:rgba(242,193,78,.18);color:var(--gold)}
+.ex2 .exg em .ic{width:18px;height:18px}
+.ex2 .exg.got{border-color:rgba(242,193,78,.55)}
+@media (hover:hover){.ex2 .exg:hover,.ex2 .dipt:hover{border-color:var(--gold)}}
+.ex2 .exg:active,.ex2 .dipt:active{transform:scale(.98)}
+.ex2 .sect small{font:600 13px Inter,sans-serif;color:var(--gold);margin-left:6px;letter-spacing:0}
+.ex2 .exnone{display:flex;gap:10px;align-items:center;margin:0;padding:12px;border:1px dashed var(--line);border-radius:14px;color:var(--mut);font-size:14px;line-height:1.4}
+.ex2 .exnone .ic{flex:none;width:28px;height:28px;opacity:.6}
+/* Vitrine : petites cartes façon diplôme */
+.ex2 .diplist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ex2 .dipt{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 4px 10px;border-radius:12px;color:var(--ink);text-align:center;
+  background:radial-gradient(circle at 50% 35%,#1a5c3c,#0b2e1f 80%);border:1px solid rgba(242,193,78,.6);box-shadow:inset 0 0 0 3px #0b2e1f,inset 0 0 0 4px rgba(242,193,78,.45)}
+.ex2 .dipt i{font:600 9.5px/1 Outfit,sans-serif;font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.ex2 .dipt .logo{width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 2px var(--gold);margin:4px 0 2px}
+.ex2 .dipt b{font:600 12.5px/1.15 Outfit,sans-serif;min-height:2.3em;display:flex;align-items:center}
+.ex2 .dipt span{font:700 16px/1 Outfit,sans-serif;color:var(--gold)}
+.ex2 .dipt small{font-size:10.5px;color:var(--mut)}
+/* Intro et fin */
+.ex2.daily .dgame{margin-bottom:4px}
+.ex2.daily .big-box .dgame .logo{width:40px;height:40px;border-radius:10px}
+.ex2 .exerrs{margin-top:12px;text-align:start}
+.ex2 .errs{padding-left:0;list-style:none}
+.ex2 .errs>li{padding:6px 0;border-bottom:1px solid var(--line)}
+.ex2 .errs>li:last-child{border-bottom:0}
+.ex2 .exrev .table{margin:4px 0 6px;padding:8px 6px 10px;zoom:.72}
+.ex2 .exrev .acts,.ex2 .exrev .vhand{pointer-events:none}
+.ex2 .exans{margin:0;font-size:14.5px}
+.ex2 .exrev .tops{margin:4px 0 0;padding-left:20px;font-size:13.5px}
+/* Diplôme */
+.ex2 .dipview{max-width:420px;margin:12px auto}
+.ex2 .dipimg{width:min(100%,calc(54svh * .8));margin:0 auto;aspect-ratio:1080/1350;border-radius:10px;overflow:hidden;background:#0b2e1f;display:grid;place-items:center;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.ex2 .dipimg img{width:100%;height:100%;display:block}
+.ex2 .dipname{display:block;text-align:start;margin:14px 0 10px;font-size:14px;color:var(--mut)}
+.ex2 .dipname input{display:block;width:100%;margin-top:4px;min-height:46px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 17px Outfit,sans-serif}
+.ex2 #dshare,.ex2 #dip{display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.ex2 #dshare .ic,.ex2 #dip .ic{width:20px;height:20px}
+/* Thème clair */
+.light .ex2 .exg em:not(.new):not(.ok){background:rgba(20,36,27,.08)}
+.light .ex2 .exg em.ok{background:rgba(201,149,42,.18);color:#7a5600}
+.light .ex2 .exg.got{border-color:rgba(160,110,10,.5)}
+.light .ex2 .sect small{color:#7a5600}
+.light .ex2 .dipt{color:#f3f6f1}
+.light .ex2 .dipt small{color:#b9d3c3}
+@media (max-width:340px){.ex2 .diplist{grid-template-columns:repeat(2,minmax(0,1fr))}}

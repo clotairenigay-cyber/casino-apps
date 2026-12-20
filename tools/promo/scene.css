@@ -1,0 +1,65 @@
+/* Scène vidéo 1080×1920. Zones sûres : rien d'important dans les 170 px du haut, les 250 px du bas,
+   ni dans les 140 px de droite (colonne des boutons TikTok / Reels). Contenu : x 60 → 940. */
+:root{--bg:#0b2e1f;--felt:#11402b;--ink:#f3f6f1;--mut:#b9d3c3;--gold:#f2c14e;--dark:#10221a;--line:rgba(255,255,255,.16)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+body{font-family:Inter,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+#bg{position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 28%,#1c7a4c 0%,#124b31 45%,#0b2e1f 100%)}
+#bg::after{content:"";position:absolute;left:50%;top:880px;width:1500px;height:1500px;margin:-750px 0 0 -750px;border-radius:50%;border:26px dashed rgba(242,193,78,.07)}
+#stage>div,#hdr{position:absolute}
+#hdr{left:60px;width:880px;top:178px;height:100px;display:flex;align-items:center;justify-content:space-between}
+.chip{display:flex;align-items:center;gap:20px;background:rgba(0,0,0,.28);border:2px solid var(--line);border-radius:60px;padding:10px 34px 10px 12px}
+#logo{width:76px;height:76px;border-radius:20px;display:block}
+#gname{font:600 46px/1 Outfit,sans-serif;white-space:nowrap}
+#brand{font:600 32px/1 Outfit,sans-serif;color:var(--mut);letter-spacing:.02em}
+#q{left:60px;width:880px;top:306px;height:250px;display:flex;align-items:center;justify-content:center;text-align:center;font:700 96px/1.06 Outfit,sans-serif;text-wrap:balance;text-shadow:0 4px 24px rgba(0,0,0,.35)}
+#q em{font-style:normal;color:var(--gold)}
+#table{left:60px;width:880px;top:580px;height:690px;border-radius:56px;background:rgba(10,38,26,.62);border:2px solid var(--line);box-shadow:inset 0 0 90px rgba(0,0,0,.28),0 24px 60px rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+#table.bare{background:none;border:0;box-shadow:none}
+.sit{font:700 58px/1.1 Outfit,sans-serif;color:var(--gold);text-align:center}
+.note{font:500 34px/1.2 Inter,sans-serif;color:var(--mut);text-align:center}
+.row{display:flex;flex-direction:column;align-items:center;gap:10px}
+.rlabel{font:600 36px/1 Outfit,sans-serif;color:var(--mut);letter-spacing:.14em;text-transform:uppercase}
+.cards{display:flex;gap:16px;justify-content:center}
+.cwrap{position:relative;flex:none}
+.card{position:relative;background:#fbfaf6;color:#1b1b1b;border-radius:calc(var(--w)*.1);box-shadow:0 10px 26px rgba(0,0,0,.45);font-family:Outfit,sans-serif;width:var(--w);height:calc(var(--w)*1.42)}
+.card.red{color:#c8242f}
+.card .tl{position:absolute;top:calc(var(--w)*.06);left:calc(var(--w)*.1);font-weight:700;font-size:calc(var(--w)*.27);line-height:1;text-align:center}
+.card .tl i{display:block;font-style:normal;font-size:calc(var(--w)*.21)}
+.card .mid{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--w)*.5);padding-top:calc(var(--w)*.1)}
+.card.back{background:repeating-linear-gradient(45deg,#9e2630 0 12px,#b8323d 12px 24px);border:calc(var(--w)*.05) solid #fbfaf6}
+.hold{position:absolute;left:50%;top:100%;margin-top:14px;transform:translateX(-50%);background:var(--gold);color:var(--dark);font:700 22px/1 Outfit,sans-serif;letter-spacing:.05em;padding:9px 14px;border-radius:30px;white-space:nowrap;opacity:0}
+#pills{left:60px;width:880px;top:1292px;height:96px;display:flex;gap:16px;justify-content:center}
+.pill{flex:1;display:flex;align-items:center;justify-content:center;border-radius:28px;font:700 40px/1 Outfit,sans-serif;color:var(--dark);text-align:center;padding:0 8px;box-shadow:0 8px 22px rgba(0,0,0,.35);white-space:nowrap}
+.pill svg{width:44px;height:44px;margin-right:8px;display:none}
+.pill.ok svg{display:block}
+/* options de mise (vidéos « quelle mise coûte le moins ») */
+.opt{width:880px;height:196px;border-radius:40px;background:rgba(10,38,26,.7);border:3px solid var(--line);display:flex;align-items:center;padding:0 40px;gap:20px;box-shadow:0 14px 36px rgba(0,0,0,.3)}
+.opt .l{flex:1;min-width:0}
+.opt .g{font:600 34px/1.1 Outfit,sans-serif;color:var(--gold);letter-spacing:.04em}
+.opt .b{font:700 50px/1.1 Outfit,sans-serif;margin-top:8px}
+.opt .p{font:700 76px/1 Outfit,sans-serif;min-width:230px;text-align:right;opacity:0}
+.opt .p small{display:block;font:500 28px/1.2 Inter,sans-serif;color:var(--mut);margin-top:6px}
+/* mythe */
+.myth{width:800px;text-align:center}
+.myth .tag{display:inline-block;background:var(--gold);color:var(--dark);font:700 34px/1 Outfit,sans-serif;letter-spacing:.14em;padding:12px 28px;border-radius:30px;text-transform:uppercase}
+.myth .st{font:700 76px/1.12 Outfit,sans-serif;margin-top:36px;text-wrap:balance}
+#zone{left:60px;width:880px;top:1396px;height:276px}
+#ring{position:absolute;left:310px;top:8px;width:260px;height:260px;opacity:0}
+#ring svg{position:absolute;inset:0}
+.trk{fill:none;stroke:rgba(255,255,255,.14);stroke-width:16}
+.arc{fill:none;stroke:var(--gold);stroke-width:16;stroke-linecap:round}
+#num{position:absolute;inset:0;display:grid;place-items:center;font:700 170px/1 Outfit,sans-serif;color:var(--ink)}
+#ans{position:absolute;inset:0;opacity:0}
+#atitle{display:flex;align-items:center;justify-content:center;gap:16px;color:var(--gold);font:700 90px/1.05 Outfit,sans-serif;text-align:center}
+#aexp{margin-top:14px;text-align:center;font:500 40px/1.3 Inter,sans-serif;color:var(--ink);text-wrap:balance}
+#flash{left:0;top:0;width:1080px;height:1920px;background:#fff;opacity:0;pointer-events:none}
+#end{left:0;top:0;width:1080px;height:1920px;opacity:0;background:radial-gradient(110% 60% at 50% 40%,#1c7a4c 0%,#0f3f2a 55%,#0b2e1f 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 140px 0 60px;gap:0}
+#end>*{opacity:0}
+#elogo{width:300px;height:300px;border-radius:72px;box-shadow:0 24px 70px rgba(0,0,0,.5),0 0 0 6px rgba(242,193,78,.5)}
+#ename{font:700 110px/1.05 Outfit,sans-serif;margin-top:56px;text-align:center}
+#etag{font:600 62px/1.15 Outfit,sans-serif;color:var(--gold);margin-top:22px;text-align:center}
+#eurl{font:600 38px/1 Outfit,sans-serif;margin-top:48px;background:rgba(0,0,0,.32);border:2px solid var(--line);border-radius:50px;padding:20px 34px;white-space:nowrap}
+#edisc{font:500 38px/1.2 Inter,sans-serif;color:var(--mut);margin-top:44px;text-align:center}
+#emotto{font:600 40px/1.2 Outfit,sans-serif;color:var(--ink);margin-top:18px;text-align:center}

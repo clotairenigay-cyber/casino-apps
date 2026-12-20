@@ -129,3 +129,5 @@ table.dtab{width:100%;border-collapse:collapse;font-size:14px}.dtab td,.dtab th{
 .light .path .pbar i{background:rgba(20,36,27,.12)}.light .path .pbar i.ok{background:#c9952a}
 .light .path ol li.ok a{text-decoration-color:rgba(20,36,27,.3)}
 .light .lv1{background:#dcf3e4;color:#1b6e36}.light .lv2{background:#ddebfb;color:#1c548f}.light .lv3{background:#fbe3df;color:#a8261b}
+.tile{position:relative}.tile small{font-weight:500;font-size:11px;color:var(--mut)}
+.tile .dot{position:absolute;top:6px;right:8px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e2533f;color:#fff;font:700 12px/20px Inter,sans-serif;font-style:normal}

@@ -1,0 +1,10 @@
+{
+  "appId": "com.beatthecasino.trainer",
+  "appName": "Beat the Casino",
+  "webDir": "www",
+  "backgroundColor": "#0b2e1f",
+  "android": { "backgroundColor": "#0b2e1f" },
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_icon", "iconColor": "#f2c14e" }
+  }
+}

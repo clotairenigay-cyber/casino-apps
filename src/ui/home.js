@@ -3,6 +3,8 @@ import { levelOf, bonusReady, claimBonus, BONUS, today, isPro, PRO_FREE } from '
 import { num } from './util.js';
 import { ic, logo } from './icons.js';
 import { t } from '../i18n.js';
+import { weeklyCard, bindWeekly } from '../go/weekly.js';
+import { dueCount } from '../go/rev.js';
 
 const pctOf = (ok, n) => n ? Math.round(ok / n * 100) + ' %' : '–';
 const GAMES = [
@@ -54,6 +56,7 @@ const PRO = [
 export function mountHome(root) {
   const last = st.lastSec || {}, L = levelOf(), d = today(), daily = (st.dailyLog || {})[d], nb = Object.keys(st.badges || {}).length;
   const draw = msg => {
+    const due = dueCount(), dips = Object.values(st.exams || {}).filter(e => e && e.passedAt).length;
     root.innerHTML = `<div class="home wrap">
     <header class="hhead"><img src="icon.svg" alt="" width="52" height="52"><div><h1>Beat the Casino</h1><p class="sub">${t('Entraîne-toi à jouer parfaitement.')}</p></div></header>
     <a class="pcard" href="#go-me" aria-label="${t('Mon profil')}">
@@ -67,6 +70,7 @@ export function mountHome(root) {
       <button class="cta bonus${bonusReady() ? '' : ' done'}" id="bonus" ${bonusReady() ? '' : 'disabled'}><span>${ic('gift')}</span><span><b>${bonusReady() ? t('Bonus du jour') : t('Bonus récupéré')}</b><small>${bonusReady() ? t('+{n} $ et {n} crédits fictifs', { n: BONUS }) : t('Nouveau bonus demain.')}</small></span></button>
     </div>
     ${msg ? `<p class="hint center">${msg}</p>` : ''}
+    ${weeklyCard()}
     <h2 class="sect">${t('Jeux')}</h2>
     <p class="small gintro">${t('Pas sûr ? Commence par le Blackjack : ses règles servent dans presque tous les autres jeux.')}</p>
     <div class="games">
@@ -74,14 +78,17 @@ export function mountHome(root) {
     </div>
     <h2 class="sect">${t('Progresser')}</h2>
     <div class="tiles">
-      <a class="tile" href="#go-learn">${ic('cap')}${t('Apprendre')}</a><a class="tile" href="#go-exam">${ic('target')}${t('Examen')}</a>
-      <a class="tile" href="#go-me">${ic('medal')}${t('Badges')}</a><a class="tile" href="#go-daily">${ic('calendar')}${t('Défi')}</a>
+      <a class="tile" href="#go-cours">${ic('book')}${t('Cours')}</a>
+      <a class="tile" href="#go-review">${ic('target')}${t('Révision')}${due ? `<i class="dot">${due}</i>` : ''}</a>
+      <a class="tile" href="#go-exam">${ic('medal')}${t('Examen')}${dips ? `<small>${t('{n}/6 diplômes', { n: dips })}</small>` : ''}</a>
+      <a class="tile" href="#go-daily">${ic('calendar')}${t('Défi')}</a>
     </div>
     <h2 class="sect">Pro <i class="pro">PRO</i></h2>
     <div class="tiles pro3">${PRO.map(([h, i, n, s]) => `<a class="tile" href="#${h}">${ic(i)}${n}<small>${s}</small></a>`).join('')}</div>
     ${PRO_FREE ? `<p class="small center">${t('Les outils Pro sont gratuits pendant le lancement.')}</p>` : isPro() ? '' : ''}
     <p class="small center">${t('Argent fictif seulement. Cartes vraiment mélangées, jamais truquées. Le jeu doit rester un divertissement.')}</p>
   </div>`;
+    bindWeekly(root, () => draw(''));
     const b = root.querySelector('#bonus');
     if (b) b.onclick = () => { if (claimBonus()) draw(t('+{n} $ ajoutés à ta banque fictive et +{n} crédits au vidéo poker.', { n: BONUS })); };
   };

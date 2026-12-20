@@ -31,6 +31,7 @@ import * as tbUth from './tb/uth.js';
 import * as tbTcp from './tb/tcp.js';
 import * as tbBets from './tb/bets.js';
 import { checkBadges } from './progress.js';
+import { initNative } from './native.js';
 import { ic } from './ui/icons.js';
 import { t } from './i18n.js';
 
@@ -153,6 +154,7 @@ applyLook();
 checkBadges();
 window.addEventListener('hashchange', route);
 route();
+initNative();
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   const hadSW = !!navigator.serviceWorker.controller;

@@ -6,6 +6,8 @@ import { ic } from '../ui/icons.js';
 import { loc, LANGS, lang, t } from '../i18n.js';
 import { applyLook } from '../ui/look.js';
 import { resetCoach } from '../ui/coach.js';
+import { weeklyCard, bindWeekly } from '../go/weekly.js';
+import { isNative, reminderOn, reminderHour, setReminder } from '../native.js';
 
 export function mount(root, setStats) {
   const L = levelOf(), got = st.badges || {};
@@ -20,6 +22,7 @@ export function mount(root, setStats) {
     <section class="box"><h2>${t('Ces 14 derniers jours')}</h2>
       <div class="bars" role="img" aria-label="${t('Nombre d’exercices par jour')}">${days.map(([k, h, d]) => `<div class="bar" title="${t('{d} : {n} réponses, {p} % justes', { d: d.toLocaleDateString(loc()), n: h[1], p: h[1] ? Math.round(h[0] / h[1] * 100) : 0 })}"><i style="height:${h[1] / mx * 100}%"><em style="height:${h[1] ? h[0] / h[1] * 100 : 0}%"></em></i><span>${d.toLocaleDateString(loc(), { weekday: 'narrow' })}</span></div>`).join('')}</div>
       <p class="small">${t('Hauteur = nombre de réponses · partie dorée = réponses justes.')} ${(st.dayBest || 0) > 1 ? t('Meilleure série : {n} jours.', { n: st.dayBest }) : t('Meilleure série : {n} jour.', { n: st.dayBest || 0 })}</p></section>
+    ${weeklyCard()}
     <section class="box"><h2>${t('Badges')}</h2><div class="badges">${BADGES.map(([id, b, name, desc]) => `<div class="badge${got[id] ? ' got' : ''}"><span aria-hidden="true">${ic(got[id] ? b : 'lock')}</span><b>${name}</b><small>${desc}</small></div>`).join('')}</div></section>
     <section class="box"><h2>${t('Réglages')}</h2>
       <label class="tog">${ic('globe')} ${t('Langue')}<select id="lang">${LANGS.map(([k, n]) => `<option value="${k}" ${k === lang() ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
@@ -27,12 +30,22 @@ export function mount(root, setStats) {
       <label class="tog">${t('Taille du texte')}<select id="tsize">${[['n', t('Normale')], ['l', t('Grande')]].map(([k, n]) => `<option value="${k}" ${k === (st.textSize || 'n') ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <label class="tog">${t('Sons')}<input type="checkbox" id="snd" ${st.sound !== false ? 'checked' : ''}></label>
       <label class="tog">${t('Vibrations')}<input type="checkbox" id="hap" ${st.haptic !== false ? 'checked' : ''}></label>
-      <button class="reset" id="tips">${t('Revoir les astuces')}</button></section>
+      ${isNative() ? `<label class="tog">${t('Rappel quotidien')}<input type="checkbox" id="rem" ${reminderOn() ? 'checked' : ''}></label>
+      <label class="tog">${t('Heure du rappel')}<select id="remh">${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === reminderHour() ? 'selected' : ''}>${h} h</option>`).join('')}</select></label>
+      <p class="small" id="remmsg"></p>` : ''}
+      <button class="reset" id="tips">${t('Revoir les astuces')}</button>
+      <p class="small center"><a href="privacy.html" target="_blank" rel="noopener">${t('Politique de confidentialité')}</a></p></section>
   </div>`;
+  bindWeekly(root, () => mount(root, setStats));
   root.querySelector('#lang').onchange = e => { st.lang = e.target.value; save(); location.reload(); };
   root.querySelector('#theme').onchange = e => { st.theme = e.target.value; save(); applyLook(); };
   root.querySelector('#tsize').onchange = e => { st.textSize = e.target.value; save(); applyLook(); };
   root.querySelector('#snd').onchange = e => { st.sound = e.target.checked; save(); };
   root.querySelector('#hap').onchange = e => { st.haptic = e.target.checked; save(); };
+  if (isNative()) {
+    const remMsg = ok => { root.querySelector('#remmsg').textContent = ok === false ? t('Notifications refusées : autorise-les dans les réglages du téléphone.') : ''; };
+    root.querySelector('#rem').onchange = async e => remMsg(await setReminder(e.target.checked, reminderHour()) === false && e.target.checked ? false : true);
+    root.querySelector('#remh').onchange = async e => { root.querySelector('#rem').checked = true; remMsg(await setReminder(true, +e.target.value)); };
+  }
   root.querySelector('#tips').onclick = e => { st.tips = {}; resetCoach(); e.target.textContent = t('Les astuces réapparaîtront.'); };
 }

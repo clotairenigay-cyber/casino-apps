@@ -91,3 +91,41 @@ table.dtab{width:100%;border-collapse:collapse;font-size:14px}.dtab td,.dtab th{
 .daily .vpq .vhand{pointer-events:none}
 .daily .acts.n1 button{min-height:48px;font-size:16px;color:var(--dark)}
 .daily .pk .table .gap{height:12px}
+
+/* Accueil : parcours guidé et niveau de chaque jeu */
+.path{background:linear-gradient(160deg,rgba(242,193,78,.2),rgba(242,193,78,.05));border:1px solid rgba(242,193,78,.55);border-radius:18px;padding:14px;margin-bottom:10px}
+.path .phead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.path .phead span{font:600 13px/1 Outfit,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.path .phead small{color:var(--mut);font-size:12.5px}
+.path .pbar{display:flex;gap:5px;margin:10px 0 12px}
+.path .pbar i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.14)}
+.path .pbar i.ok{background:var(--gold)}
+.pnext{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink)}
+.pico{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:rgba(242,193,78,.18);color:var(--gold)}
+.pico .ic{width:26px;height:26px}
+.pnext>span:nth-child(2){flex:1;min-width:0}
+.pnext b,.path.fin b{display:block;font:600 17px/1.2 Outfit,sans-serif}
+.pnext small,.path.fin small{display:block;color:var(--mut);font-size:13px;line-height:1.35;margin-top:3px}
+.pnext em{flex:none;font-style:normal;font:600 15px/1 Outfit,sans-serif;background:var(--gold);color:var(--dark);padding:11px 14px;border-radius:12px}
+.path details{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.path summary{cursor:pointer;color:var(--mut);font-size:13.5px;padding:4px 0}
+.path ol{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px}
+.path ol a{display:flex;align-items:center;gap:10px;padding:7px 4px;color:var(--ink);text-decoration:none;font-size:14.5px;border-radius:8px}
+.path ol li.ok a{color:var(--mut);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.3)}
+.path ol li.ok .ic{color:var(--gold);width:22px;height:22px}
+.path ol .num{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);font-size:12px;font-weight:700;flex:none}
+.path ol li.cur a{background:rgba(242,193,78,.12);font-weight:600}
+.path ol li.cur .num{border-color:var(--gold);color:var(--gold)}
+.path.fin{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink)}
+.gintro{margin:-4px 0 10px;color:var(--mut)}
+.game .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.game .tags i{font-style:normal;font-size:11.5px;font-weight:700;letter-spacing:.03em;padding:3px 8px;border-radius:999px;line-height:1.2}
+.lv1{background:rgba(110,214,148,.16);color:#8fe0ad}
+.lv2{background:rgba(90,170,242,.18);color:#a9d2fb}
+.lv3{background:rgba(240,116,101,.18);color:#f6a79c}
+.game .tags .start{background:var(--gold);color:var(--dark)}
+.light .path{background:linear-gradient(160deg,rgba(201,149,42,.16),rgba(201,149,42,.04));border-color:rgba(160,110,10,.45)}
+.light .path .phead span,.light .pico,.light .path ol li.ok .ic,.light .path ol li.cur .num{color:#7a5600}
+.light .path .pbar i{background:rgba(20,36,27,.12)}.light .path .pbar i.ok{background:#c9952a}
+.light .path ol li.ok a{text-decoration-color:rgba(20,36,27,.3)}
+.light .lv1{background:#dcf3e4;color:#1b6e36}.light .lv2{background:#ddebfb;color:#1c548f}.light .lv3{background:#fbe3df;color:#a8261b}

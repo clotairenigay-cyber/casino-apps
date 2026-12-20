@@ -8,7 +8,7 @@ let wired = false;
 
 /** Thème réellement affiché : 'auto' suit le réglage du téléphone. */
 export const shownTheme = () => {
-  const th = st.theme || 'auto';
+  const th = st.theme || 'dark';
   return th === 'auto' ? (mq && mq.matches ? 'light' : 'dark') : th;
 };
 

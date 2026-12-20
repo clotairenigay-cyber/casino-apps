@@ -23,7 +23,7 @@ export function mount(root, setStats) {
     <section class="box"><h2>${t('Badges')}</h2><div class="badges">${BADGES.map(([id, b, name, desc]) => `<div class="badge${got[id] ? ' got' : ''}"><span aria-hidden="true">${ic(got[id] ? b : 'lock')}</span><b>${name}</b><small>${desc}</small></div>`).join('')}</div></section>
     <section class="box"><h2>${t('Réglages')}</h2>
       <label class="tog">${ic('globe')} ${t('Langue')}<select id="lang">${LANGS.map(([k, n]) => `<option value="${k}" ${k === lang() ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-      <label class="tog">${t('Thème')}<select id="theme">${[['auto', t('Auto (comme le téléphone)')], ['dark', t('Sombre')], ['light', t('Clair')]].map(([k, n]) => `<option value="${k}" ${k === (st.theme || 'auto') ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label class="tog">${t('Thème')}<select id="theme">${[['dark', t('Sombre')], ['light', t('Clair')], ['auto', t('Auto (comme le téléphone)')]].map(([k, n]) => `<option value="${k}" ${k === (st.theme || 'dark') ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <label class="tog">${t('Taille du texte')}<select id="tsize">${[['n', t('Normale')], ['l', t('Grande')]].map(([k, n]) => `<option value="${k}" ${k === (st.textSize || 'n') ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
       <label class="tog">${t('Sons')}<input type="checkbox" id="snd" ${st.sound !== false ? 'checked' : ''}></label>
       <label class="tog">${t('Vibrations')}<input type="checkbox" id="hap" ${st.haptic !== false ? 'checked' : ''}></label>

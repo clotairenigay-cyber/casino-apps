@@ -19,6 +19,9 @@ import * as proBank from './pro/bank.js';
 import * as proStats from './pro/stats.js';
 import * as s21Drill from './s21/drill.js';
 import * as s21Chart from './s21/chart.js';
+import * as s21Play from './s21/play.js';
+import { coachFor } from './ui/coach.js';
+import { applyLook } from './ui/look.js';
 import * as pkOdds from './pk/odds.js';
 import * as pkDuel from './pk/duel.js';
 import * as pkPre from './pk/pre.js';
@@ -57,6 +60,7 @@ export const GAMES = {
     foot: t('le Spanish 21 se joue sans les 10 : la stratégie change, et elle dépend du nombre de cartes que tu as en main.'),
     sections: [
       ['drill', t('Exercice'), t('Choisis la bonne décision. Attention : avec 3 cartes ou plus, la réponse peut changer.'), s21Drill, 'spade'],
+      ['play', t('Partie'), t('Une vraie table de Spanish 21 avec ses bonus. L’appli te corrige à chaque décision.'), s21Play, 'diamond'],
       ['chart', t('Charte'), t('La stratégie de base calculée pour ces règles. Ligne = ta main, colonne = la carte du croupier.'), s21Chart, 'grid'],
     ],
   },
@@ -137,9 +141,11 @@ function route() {
   st.lastSec = st.lastSec || {}; st.lastSec[m[1]] = m[2]; save();
   shell(m[1], sec[0]);
   unmount = sec[3].mount(document.getElementById('view'), setStats) || null;
+  coachFor(m[1], m[2]);
 }
 
 await initState();
+applyLook();
 checkBadges();
 window.addEventListener('hashchange', route);
 route();

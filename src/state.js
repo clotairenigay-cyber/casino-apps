@@ -1,4 +1,5 @@
 import * as store from './storage.js';
+import { FIREBASE } from './firebase-config.js';
 
 const KEY = 'bjtrainer'; // même clé que l'artefact d'origine
 export const st = {
@@ -13,6 +14,14 @@ export const st = {
   vpBank: 1000, vpHands: 0, vpPlayCost: 0, vpAdvice: false, vmN: 0, vmOk: 0, vpStratGame: 'job',
 };
 
-export async function initState() { Object.assign(st, await store.load(KEY)); }
-export const save = () => store.save(KEY, st);
+export async function initState() {
+  Object.assign(st, await store.load(KEY));
+  // Comptes joueurs (facultatifs) : rien n'est chargé tant que Firebase n'est pas configuré.
+  let emu = false; try { emu = !!localStorage.btcEmu; } catch (e) { /* stockage bloqué */ }
+  if (FIREBASE || emu) import('./sync.js').then(m => m.boot()).catch(() => {});
+}
+const hooks = [];
+/** Fonction appelée après chaque sauvegarde (synchro du compte dans le nuage). */
+export const onSave = f => hooks.push(f);
+export const save = () => { st.savedAt = Date.now(); store.save(KEY, st); hooks.forEach(f => f()); };
 export const rules = () => ({ h17: st.h17, surr: st.surr });

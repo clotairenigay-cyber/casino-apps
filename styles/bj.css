@@ -141,3 +141,10 @@ table.hist{width:100%;border-collapse:collapse;font:500 12px Outfit,sans-serif;m
 .hist th:first-child{text-align:start;width:22%;color:var(--mut)}
 details summary{cursor:pointer;list-style:none}details summary::before{content:"▸ ";color:var(--gold)}details[open] summary::before{content:"▾ "}
 .chip:disabled{opacity:.45;cursor:not-allowed}
+/* Téléphone : la table entière visible au-dessus des boutons, sans faire défiler */
+@media (max-width:600px){
+  .table{margin:8px 0;padding:10px 10px 12px;border-radius:22px}
+  .zone{font-size:12px;margin-bottom:4px}
+  .drill .zone+.cards+.zone,.table .cards+.zone{margin-top:8px}
+  .seg button,.seg a{padding-top:6px;padding-bottom:6px}
+}

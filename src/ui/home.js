@@ -3,8 +3,9 @@ import { levelOf, bonusReady, claimBonus, BONUS, today, isPro, PRO_FREE } from '
 import { num } from './util.js';
 import { ic, logo } from './icons.js';
 import { t } from '../i18n.js';
-import { weeklyCard, bindWeekly } from '../go/weekly.js';
+import { weeklyCard, bindWeekly, weeklyStatus } from '../go/weekly.js';
 import { dueCount } from '../go/rev.js';
+import { inviteHTML, rankLink, bindAccount } from '../account.js';
 
 const pctOf = (ok, n) => n ? Math.round(ok / n * 100) + ' %' : '–';
 const GAMES = [
@@ -64,13 +65,15 @@ export function mountHome(root) {
       <span class="pmid"><b>${L.name}</b><span class="prog"><i style="width:${Math.round(L.frac * 100)}%"></i></span><small>${num(st.xp || 0)} XP · ${nb > 1 ? t('{n} badges', { n: nb }) : t('{n} badge', { n: nb })}</small></span>
       <span class="fire"><b>${st.dayStreak || 0}</b>${ic('flame', 'fl')}<small>${(st.dayStreak || 0) > 1 ? t('jours') : t('jour')}</small></span>
     </a>
+    ${inviteHTML()}
     ${pathCard()}
     <div class="dayrow">
       <a class="cta${daily ? ' done' : ''}" href="#go-daily"><span>${ic('calendar')}</span><span><b>${daily ? t('Défi du jour : {s}/20', { s: daily.score }) : t('Défi du jour')}</b><small>${daily ? t('Reviens demain pour garder ta série.') : t('20 questions sur tous les jeux, les mêmes pour tout le monde.')}</small></span></a>
       <button class="cta bonus${bonusReady() ? '' : ' done'}" id="bonus" ${bonusReady() ? '' : 'disabled'}><span>${ic('gift')}</span><span><b>${bonusReady() ? t('Bonus du jour') : t('Bonus récupéré')}</b><small>${bonusReady() ? t('+{n} $ et {n} crédits fictifs', { n: BONUS }) : t('Nouveau bonus demain.')}</small></span></button>
     </div>
     ${msg ? `<p class="hint center">${msg}</p>` : ''}
-    ${weeklyCard()}
+    ${(() => { const W = weeklyStatus(); return `<details class="wkfold"${W.ready ? ' open' : ''}><summary>${ic('target')}<b>${t('Objectifs de la semaine')}</b><span class="wks">${W.ready ? `<i class="dot">${W.ready}</i>` : ''}${W.got}/${W.total}</span></summary>${weeklyCard()}</details>`; })()}
+    ${rankLink()}
     <h2 class="sect">${t('Jeux')}</h2>
     <p class="small gintro">${t('Pas sûr ? Commence par le Blackjack : ses règles servent dans presque tous les autres jeux.')}</p>
     <div class="games">
@@ -89,6 +92,7 @@ export function mountHome(root) {
     <p class="small center">${t('Argent fictif seulement. Cartes vraiment mélangées, jamais truquées. Le jeu doit rester un divertissement.')}</p>
   </div>`;
     bindWeekly(root, () => draw(''));
+    bindAccount(root, () => draw(''));
     const b = root.querySelector('#bonus');
     if (b) b.onclick = () => { if (claimBonus()) draw(t('+{n} $ ajoutés à ta banque fictive et +{n} crédits au vidéo poker.', { n: BONUS })); };
   };

@@ -129,6 +129,11 @@ export function weeklyCard(S = st, today = dayOf()) {
     }).join('')}</ul>
     <p class="small">${t('Les récompenses sont en argent fictif. Nouveaux objectifs chaque lundi.')}</p></section>`;
 }
+/** Résumé pour une ligne repliée : objectifs remplis, à récupérer, total. */
+export function weeklyStatus(S = st, today = dayOf()) {
+  const G = goals(S, today);
+  return { got: G.filter(g => g.claimed).length, ready: G.filter(g => g.done && !g.claimed).length, total: G.length };
+}
 /** Branche les boutons « Récupérer » d'une carte affichée dans root ; redraw() redessine l'écran. */
 export function bindWeekly(root, redraw) {
   const on = e => {

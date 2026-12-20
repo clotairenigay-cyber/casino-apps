@@ -8,6 +8,7 @@ import { mark } from '../pk/ui.js';
 import { onKey } from '../ui/util.js';
 import { ic, logo } from '../ui/icons.js';
 import { loc, t } from '../i18n.js';
+import { rankLink } from '../account.js';
 
 /** Règles affichées, une ligne par jeu. */
 const RULES = () => [
@@ -61,7 +62,7 @@ export function mount(root, setStats) {
         <p>${r.score === N ? t('Parfait !') + ' ' : ''}${(st.dayStreak || 0) > 1 ? t('Série : <b>{n} jours</b>', { n: st.dayStreak }) : t('Série : <b>{n} jour</b>', { n: st.dayStreak || 0 })}</p>
         <p class="small">${t('Prochain défi dans {h} h {m} min.', { h, m })}</p>
         <button class="deal" id="share">${t('Partager mon score')}</button><p class="small" id="shmsg">${msg}</p>
-        <button class="ghost wide" id="again">${t('Rejouer pour m’entraîner (ne compte pas)')}</button></div></div>`;
+        ${rankLink()}<button class="ghost wide" id="again">${t('Rejouer pour m’entraîner (ne compte pas)')}</button></div></div>`;
       $('share').onclick = async () => { msg = await share(t('Beat the Casino · défi du {d} : {s}/{n} en {t} · {k} jours de suite', { d, s: r.score, n: N, t: fmtTime(r.time), k: st.dayStreak || 0 })); $('shmsg').textContent = msg; };
       $('again').onclick = () => start(true);
       return;

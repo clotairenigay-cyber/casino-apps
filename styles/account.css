@@ -1,0 +1,90 @@
+/* Comptes joueurs (facultatifs) : section du profil, invitation, fenêtre de connexion, classement. */
+.acc h2{display:flex;align-items:center;gap:8px}
+.acc h2 .ic{width:20px;height:20px;color:var(--gold)}
+.acc-main{margin-top:10px}
+.acc-who{display:flex;align-items:center;gap:12px;margin:4px 0 8px}
+.acc-who b{display:block;font:600 19px/1.2 Outfit,sans-serif;overflow-wrap:anywhere}
+.acc-who .small{display:block;margin:2px 0 0}
+.acc-av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:var(--dark);font:700 20px Outfit,sans-serif}
+.acc-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.acc-row .ghost{flex:1}
+.acc-warn{color:var(--gold)}
+.acc-link{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;text-decoration:none;font-size:15px;margin-top:10px}
+.acc-link .ic{width:20px;height:20px;color:var(--gold)}
+a.acc-link.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+
+/* Invitation refermable */
+.acc-inv{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 12px;background:var(--panel);border:1px solid var(--gold);border-radius:16px;padding:12px 6px 12px 14px;margin-bottom:12px}
+.acc-inv>.ic{width:26px;height:26px;color:var(--gold)}
+.acc-inv p{margin:0;font-size:14px;line-height:1.4}
+.acc-inv .acc-go{grid-column:2;justify-self:start;background:var(--gold);color:var(--dark);font-weight:600;padding:0 16px}
+.acc-inv .acc-x{grid-row:1;grid-column:3}
+.acc-x{flex:none;width:44px;height:44px;min-height:44px;display:grid;place-items:center;background:transparent;color:var(--mut);padding:0}
+.acc-x .ic{width:20px;height:20px}
+
+/* Fenêtre (feuille du bas sur téléphone, centrée sur grand écran) */
+.acc-ov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;animation:accFade .18s ease-out}
+.acc-sheet{width:100%;max-width:460px;max-height:92dvh;overflow:auto;overscroll-behavior:contain;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:8px 18px calc(20px + var(--sb));box-shadow:0 -10px 40px rgba(0,0,0,.35);animation:accUp .26s cubic-bezier(.23,1,.32,1)}
+@media (min-width:700px){.acc-ov{align-items:center}.acc-sheet{border-radius:22px;border-bottom:1px solid var(--line)}}
+@keyframes accUp{from{transform:translateY(40px);opacity:.4}}
+@keyframes accFade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.acc-ov,.acc-sheet{animation:none}}
+.acc-hd{display:flex;align-items:center;gap:4px;margin:0 -10px 6px}
+.acc-hd h2{flex:1;font-size:21px;padding:0 8px}
+.acc-hd .acc-x:first-child+h2{padding-left:0}
+.acc-sheet p{margin:8px 0}
+.acc-sheet .deal,.acc-sheet .ghost.wide{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px}
+.acc-sheet .deal .ic{width:20px;height:20px}
+.acc-sheet .reset{display:block;margin:10px auto 0;min-height:44px}
+.acc-sheet a{color:var(--gold)}
+.acc-g{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;font-weight:600;border:1px solid #dadce0;margin-top:12px}
+.acc-g .gg{width:20px;height:20px}
+.acc-or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:12px 0 2px}
+.acc-or::before,.acc-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.acc-f{display:block;margin:12px 0 0}
+.acc-f span{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.acc-f input{width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:16px}
+.acc-f input:focus{border-color:var(--gold);outline:none}
+.acc-f+.small{margin-top:4px}
+.acc-msg{color:var(--badt,#ffb0a6);font-weight:600;min-height:0}
+.acc-msg:empty{display:none}
+.acc-ok{color:var(--goodt,#9eeab4);font-weight:600}
+.acc-big{text-align:center;margin:10px 0 0}
+.acc-big .ic{width:48px;height:48px;color:var(--gold)}
+.acc-danger{background:#c0392b;color:#fff}
+
+/* Classement */
+.rank{max-width:640px;margin:0 auto;padding-bottom:16px}
+.rk-tabs{display:flex;gap:8px;margin:4px 0 6px}
+.rk-tabs .chip{flex:1;min-height:44px;font-size:15px}
+.rk-range{margin:4px 0 12px}
+.rk-range::first-letter{text-transform:uppercase}
+.rk-list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
+.rk-list li{margin:0;display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px;border-top:1px solid var(--line)}
+.rk-list li:first-child{border-top:0}
+.rk-list li.me{background:rgba(242,193,78,.16)}
+.rk-n{flex:none;width:30px;font:700 16px Outfit,sans-serif;color:var(--mut);text-align:center}
+.rk-list li:nth-child(-n+3) .rk-n{color:var(--gold)}
+.rk-mine li:nth-child(-n+3) .rk-n{color:var(--mut)}
+.rk-p{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-p em{font-style:normal;font-weight:500;font-size:12px;color:var(--dark);background:var(--gold);border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+.rk-v{flex:none;text-align:right;line-height:1.15}
+.rk-v b{display:block}
+.rk-v small{color:var(--mut);font-size:12.5px}
+.rk-mine{margin-top:10px}
+.rk-cta{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;text-align:center}
+.rk-cta>.ic{width:30px;height:30px;color:var(--gold)}
+.rk-cta p{margin:6px 0 4px}
+.rk-a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;text-decoration:none;margin-top:8px}
+.rk-empty{color:var(--mut);padding:24px 8px}
+.rk-wait{padding:24px 0}
+.rk-note{margin-top:16px}
+
+/* Thème clair */
+.light .acc h2 .ic,.light .acc-link .ic,.light .acc-inv>.ic,.light .acc-big .ic,.light .rk-cta>.ic,.light .rk-list li:nth-child(-n+3) .rk-n,.light .acc-warn,.light .acc-sheet a{color:var(--goldt)}
+.light .rk-mine li:nth-child(-n+3) .rk-n{color:var(--mut)}
+.light .acc-inv{border-color:#d9b25a}
+.light .acc-ov{background:rgba(20,36,27,.45)}
+.light .acc-sheet{box-shadow:0 -10px 40px rgba(20,36,27,.18)}
+.light .rk-list li.me{background:rgba(242,193,78,.28)}
+.light .acc-f input:focus{border-color:var(--goldt)}

@@ -16,6 +16,7 @@ import * as goExam from './go/exam.js';
 import * as goMe from './go/me.js';
 import * as goReview from './go/review.js';
 import * as goCours from './go/cours.js';
+import * as goRank from './go/rank.js';
 import * as proDev from './pro/dev.js';
 import * as proBank from './pro/bank.js';
 import * as proStats from './pro/stats.js';
@@ -94,6 +95,7 @@ export const GAMES = {
       ['review', t('Révision'), t('Les mains où tu te trompes reviennent jusqu’à ce que tu les maîtrises.'), goReview, 'target'],
       ['learn', t('Apprendre'), t('Les bases du blackjack en 4 mains guidées.'), goLearn, 'cap', null, true],
       ['exam', t('Examen'), t('Un examen par jeu, chronométré, avec un diplôme à partager.'), goExam, 'medal'],
+      ['rank', t('Classement'), t('Les meilleurs joueurs du défi du jour et de la semaine.'), goRank, 'trophy', null, true],
       ['me', t('Profil'), t('Ton niveau, tes badges et ta régularité.'), goMe, 'star'],
     ],
   },

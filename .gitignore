@@ -4,3 +4,9 @@ node_modules/
 /ios/
 /out/
 videos-promo/
+accueil-avant-apres.png
+# Émulateurs Firebase
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.firebase/

@@ -63,11 +63,16 @@ function s21Total(cs) {
 }
 /** Cartes (1 = As) qui font ce total, souple ou non, en n cartes (pas de paire à 2 cartes). */
 export function s21Cards(tot, soft, n) {
-  for (let i = 0; i < 60000; i++) {
-    const cs = []; for (let j = 0; j < n; j++) cs.push(s21Draw());
-    const x = s21Total(cs);
-    if (x.t === tot && x.soft === soft && !(n === 2 && cs[0] === cs[1])) return cs;
-  }
+  // Recherche complète en ordre aléatoire : trouve toujours la main si elle existe, même rare (ex. 4 As).
+  const sum = soft ? tot - 10 : tot, vals = () => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].sort(() => Math.random() - .5);
+  const ok = cs => { const x = s21Total(cs); return x.t === tot && x.soft === soft && !(n === 2 && cs[0] === cs[1]); };
+  const go = (cs, left) => {
+    if (cs.length === n) return left === 0 && ok(cs) ? cs : null;
+    for (const v of vals()) if (v <= left - (n - cs.length - 1)) { const r = go([...cs, v], left - v); if (r) return r; }
+    return null;
+  };
+  const r = sum > 0 && go([], sum);
+  if (r) return r;
   return n > 2 ? s21Cards(tot, soft, n - 1) : (soft ? [1, tot - 11] : [Math.min(10, tot - 2), tot - Math.min(10, tot - 2)]);
 }
 const s21Face = v => ({ r: v === 1 ? 'A' : v === 10 ? pick(['J', 'Q', 'K']) : String(v), s: pick(SU), v: v === 1 ? 11 : v, anim: true });

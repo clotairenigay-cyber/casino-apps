@@ -18,4 +18,11 @@
 //
 // Ces valeurs ne sont pas secrètes : elles identifient le projet, la sécurité vient des règles
 // (firestore.rules) et des domaines autorisés.
-export const FIREBASE = null;
+export const FIREBASE = {
+  apiKey: 'AIzaSyA1daADe5yoqwXVH_kkppHLjh5M4J4pxU0',
+  authDomain: 'beat-the-casino.firebaseapp.com',
+  projectId: 'beat-the-casino',
+  storageBucket: 'beat-the-casino.firebasestorage.app',
+  messagingSenderId: '410646494956',
+  appId: '1:410646494956:web:af9a5e8cbd2e375855efc9',
+};

@@ -3,9 +3,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mergeState, cloudState, dailyKey, weekXp, touchWeek, MAX_MS } from '../src/sync.js';
 import { pseudoError, enabled } from '../src/account.js';
+import { FIREBASE } from '../src/firebase-config.js';
 
-test('sans configuration Firebase, les comptes sont désactivés', () => {
-  assert.equal(enabled(), false);
+test('les comptes sont actifs seulement si la configuration Firebase est remplie', () => {
+  assert.equal(enabled(), !!FIREBASE);
+  if (FIREBASE) for (const k of ['apiKey', 'authDomain', 'projectId', 'appId']) assert.ok(FIREBASE[k], k);
 });
 
 test('fusion : max des XP et compteurs, union des badges, diplômes et défis', () => {

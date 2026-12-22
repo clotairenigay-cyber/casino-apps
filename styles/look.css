@@ -21,7 +21,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{ou
 /* Surfaces : panneaux blancs, voiles sombres au lieu de voiles clairs */
 .light .rail{background:#fff;box-shadow:0 -2px 12px rgba(20,36,27,.06)}
 .light .dock{box-shadow:0 -8px 20px rgba(20,36,27,.08)}
-.light .box,.light .game,.light .tile,.light .stat,.light .gbox,.light .shoe,.light .tip{box-shadow:0 1px 2px rgba(20,36,27,.06)}
+.light .box,.light .game,.light .tile,.light .stat,.light .shoe,.light .tip{box-shadow:0 1px 2px rgba(20,36,27,.06)}
 .light .game.off .gi,.light .soon{background:rgba(20,36,27,.08)}
 .light .prog,.light .bar i{background:rgba(20,36,27,.1)}
 .light .table .prog{background:rgba(255,255,255,.12)}

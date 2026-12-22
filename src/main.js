@@ -158,7 +158,10 @@ function route() {
   guard.fn = null; focusMode(false);
   shown = location.hash;
   window.scrollTo(0, 0);
-  if (!st.ageOk) { unmount = mountGate(app, () => { st.ageOk = true; save(); route(); }); return; }
+  if (!st.ageOk) { unmount = mountGate(app, first => {
+    st.ageOk = true; if (!first) st.learnSkip = 1; save();
+    if (first && location.hash !== '#go-learn') location.hash = 'go-learn'; else route();
+  }); return; }
   const m = location.hash.match(/^#(\w+)-(\w+)$/);
   const sec = m && GAMES[m[1]] && GAMES[m[1]].sections.find(x => x[0] === m[2]);
   if (!sec) {

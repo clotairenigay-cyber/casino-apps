@@ -22,7 +22,7 @@ const LV = { 1: t('Débutant'), 2: t('Intermédiaire'), 3: t('Avancé') };
 
 /** Parcours guidé : chaque étape a un lien et une condition de réussite. S'entraîner valide aussi la 1re étape. */
 const PATH = () => [
-  ['#go-learn', 'cap', t('Apprends les bases'), t('4 mains guidées, 2 minutes.'), !!st.learnDone || (st.n || 0) >= 20],
+  ['#go-learn', 'cap', t('Apprends les bases'), t('4 mains guidées, 2 minutes.'), !!(st.learnDone || st.learnSkip) || (st.n || 0) >= 20],
   ['#bj-drill', 'spade', t('Fais 20 décisions au Blackjack'), t('Une main, une décision : l’appli te corrige tout de suite.'), (st.n || 0) >= 20],
   ['#bj-real', 'cards', t('Joue une vraie partie'), t('Mise en argent fictif sur une vraie table, avec la correction en direct.'), (st.rDec || 0) >= 20],
   ['#go-daily', 'calendar', t('Fais ton premier défi du jour'), t('20 questions sur tous les jeux. Reviens chaque jour pour ta série.'), Object.keys(st.dailyLog || {}).length > 0],
@@ -54,17 +54,20 @@ export function mountHome(root) {
   const last = st.lastSec || {};
   const draw = () => {
     const L = levelOf(), xp = st.xp || 0, streak = st.dayStreak || 0, daily = (st.dailyLog || {})[today()];
+    const fresh = (st.n || 0) < 20 && !Object.keys(st.dailyLog || {}).length; // au début, une seule chose à faire en haut : l'étape du parcours
+    const cta = `<a class="cta${daily ? ' done' : ''}" href="#go-daily"><span>${ic('calendar')}</span><span><b>${daily ? t('Défi du jour : {s}/20', { s: daily.score }) : t('Défi du jour')}</b><small>${daily ? t('Reviens demain pour garder ta série.') : t('20 questions, les mêmes pour tout le monde.')}</small></span></a>`;
     root.innerHTML = `<div class="home wrap">
     <header class="hhead"><img src="icon.svg" alt="" width="44" height="44"><div><h1>Beat the Casino</h1><p class="sub">${t('Entraîne-toi à jouer parfaitement.')}</p></div></header>
-    ${xp ? `<a class="hstat" href="#go-me"><b>${t('Niveau {n}', { n: L.n })}</b><span>${num(xp)} XP</span><span>${ic('flame', 'fl')} ${streak > 1 ? t('{n} jours', { n: streak }) : t('{n} jour', { n: streak })}</span></a>` : ''}
+    ${xp ? `<a class="hstat" href="#go-me"><b>${t('Niveau {n}', { n: L.n })}</b><span>${num(xp)} XP</span>${streak ? `<span>${ic('flame', 'fl')} ${streak > 1 ? t('{n} jours', { n: streak }) : t('{n} jour', { n: streak })}</span>` : ''}</a>` : ''}
     ${pathCard()}
-    <a class="cta${daily ? ' done' : ''}" href="#go-daily"><span>${ic('calendar')}</span><span><b>${daily ? t('Défi du jour : {s}/20', { s: daily.score }) : t('Défi du jour')}</b><small>${daily ? t('Reviens demain pour garder ta série.') : t('20 questions, les mêmes pour tout le monde.')}</small></span></a>
-    ${xp >= 200 ? inviteHTML() : ''}
+    ${fresh ? '' : cta}
     <h2 class="sect">${t('Jeux')}</h2>
     ${(st.n || 0) < 20 ? `<p class="small gintro">${t('Pas sûr ? Commence par le Blackjack : ses règles servent dans presque tous les autres jeux.')}</p>` : ''}
     <div class="games">
       ${GAMES.map(g => { const p = g.info(); return `<a class="game" href="#${g.id}-${g.sec || last[g.id] || g.first}">${logo(g.logo)}<span><b>${g.name}</b><small>${g.line}</small><small><i class="lvt l${g.lv}">${LV[g.lv]}</i>${p ? ' · ' + p : ''}</small></span></a>`; }).join('')}
     </div>
+    ${fresh ? cta : ''}
+    ${xp >= 200 ? inviteHTML() : ''}
     ${proOpen() ? `<h2 class="sect">${t('Aller plus loin')} <i class="pro">PRO</i></h2>
     <div class="tiles pro3">${PRO.map(([h, i, n]) => `<a class="tile" href="#${h}">${ic(i)}${n}</a>`).join('')}</div>
     ${PRO_FREE ? `<p class="small center">${t('Les outils Pro sont gratuits pendant le lancement.')}</p>` : ''}` : ''}

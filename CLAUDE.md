@@ -10,6 +10,7 @@ Des applis d'**entraînement** aux jeux de casino, en **argent fictif uniquement
 
 ## Navigation et règles d'interface
 - Barre du bas : Accueil, Apprendre (cours, révision, examen), Défi (défi, classement), Profil (profil, réglages) : `src/ui/nav.js`. Les jeux s'ouvrent depuis l'accueil, avec leurs onglets en haut et un bouton « ? » (vocabulaire, `src/ui/gloss.js`).
+- Nouveau joueur : entrée (`src/ui/gate.js`) → leçon de 4 mains (`src/go/learn.js`) → exercice. Pas de comptage dans ce parcours ; passer la leçon (`st.learnSkip`) ne donne ni XP ni badge.
 - Récompenses en **XP seulement**, jamais en argent fictif. La banque se recharge avec un bouton neutre.
 - Deux examens au Blackjack : stratégie de base (`bj`) et comptage (`cnt`, rangé sous Pro).
 - Texte ≥ 12 px, zones tactiles ≥ 44 px, contraste ≥ 4,5:1, boutons de décision tous du même poids.

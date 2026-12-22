@@ -24,7 +24,7 @@
 - Mise à jour automatique : `sw.js` va d’abord chercher la version en ligne, l’appli se recharge quand une nouvelle version arrive.
 - **Contenu Pro** (débloqué pendant le lancement) : écarts de comptage Illustrious 18 et Fab 4 (exercice + application dans la partie), simulateur de bankroll (comptes réels tirés de 1 500 sabots simulés), statistiques détaillées (erreurs fréquentes, précision par exercice, 30 jours), Bonus Poker 8/5 et Double Bonus 10/7.
 - **Ambiance de table** : 3 tables débloquées par niveau, mises annexes Perfect Pairs et 21+3 avec avantage du casino calculé exactement (vérifié par simulation), historique du sabot, sons et vibrations, astuces montrées une seule fois.
-- **Progression** : XP gagnée en jouant juste, 10 niveaux, 20 badges, série de jours, +50 XP après 10 bonnes réponses dans la journée, défi du jour identique pour tous, examens chronométrés avec pause (stratégie de base et comptage séparés), tutoriel de 4 mains guidées (bouton Passer toujours visible), écran Profil.
+- **Progression** : XP gagnée en jouant juste, 10 niveaux, 20 badges, série de jours, +50 XP après 10 bonnes réponses dans la journée, défi du jour identique pour tous, examens chronométrés avec pause (stratégie de base et comptage séparés), entrée qui montre une vraie main, puis leçon de 4 mains (3 guidées, 1 sans aide ; « Passer » ne rapporte rien), écran Profil.
 - **Affichage mobile** : partie compacte (main du joueur visible au-dessus des boutons), bouton d'accueil « Commencer » (la classification d'âge reste à déclarer sur les stores).
 - Fusion en une seule appli Beat the Casino à la racine, déploiement automatique par GitHub Actions.
 - PWA installable qui marche hors ligne.

@@ -15,12 +15,17 @@ input{font-size:16px}
 @media (hover:hover){.chip:hover,.ghost:hover{border-color:var(--ink)}}
 
 /* Écran d'âge */
-.gate{min-height:100dvh;display:grid;place-items:center;padding:calc(24px + var(--st)) 16px calc(24px + var(--sb))}
-.gbox{max-width:460px;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:28px 22px;text-align:center}
-.gbox h1{font-size:34px;margin:12px 0 6px}
-.gbox p{color:var(--mut);margin:0 0 12px}.gbox .deal+.small{margin:12px 0 0}
-.gbox ul{text-align:start;padding-left:20px;margin:0 0 20px;font-size:15px}
-.gbox li{margin:6px 0}
+/* Entrée : la table d'abord, l'action sous le pouce */
+.gate{min-height:100dvh;display:grid;place-items:center;padding:calc(12px + var(--st)) 16px calc(12px + var(--sb))}
+.gin{width:100%;max-width:440px;text-align:center}
+.gtop{display:flex;align-items:center;gap:10px;font:600 18px Outfit,sans-serif;text-align:start}.gtop b{flex:1}
+.gtop select{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 8px;font:500 15px Inter,sans-serif}
+.gtop option{background:var(--panel)}
+.gfelt{margin:10px 0 14px;padding:12px 14px 16px}.gfelt .cards{min-height:0;margin-bottom:10px}.gfelt .cards:last-child{margin:0}
+.gfelt .card{width:62px;height:88px}.gfelt .card .mid{font-size:28px}
+.gate h1{font-size:clamp(26px,7.4vw,34px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+.gin>p{margin:0;font-size:16px;line-height:1.4;color:var(--mut);text-wrap:balance}
+.gact{margin-top:14px}.gact .gage{margin:0 0 8px;font-size:15px}.gact .deal{width:100%}.gact .ghost{margin-top:8px}.gact .small{margin:8px 0 0;line-height:1.4;text-wrap:pretty}
 
 /* Accueil */
 .home{padding-top:calc(24px + var(--st));padding-bottom:calc(24px + var(--sb))}
@@ -110,7 +115,6 @@ a.game:active{transform:scale(.98)}
 :root{--ease-out:cubic-bezier(.23,1,.32,1)}
 button,.tile,.cta,.game{transition:transform 160ms var(--ease-out)}
 button:active:not(:disabled),.tile:active,.cta:active,.game:active:active{transform:scale(.97)}
-.langs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 14px}.langs .chip{min-height:44px;padding:0 12px;font-size:14px}
 .tog select{font:inherit;font-size:15px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 8px;min-height:44px;max-width:60%;margin-left:auto}
 /* Accueil : les jeux arrivent en cascade à la première ouverture seulement (classe .intro posée par src/ui/look.js) */
 .intro .games .game{animation:gin 320ms var(--ease-out) both}
@@ -118,10 +122,7 @@ button:active:not(:disabled),.tile:active,.cta:active,.game:active:active{transf
 @keyframes gin{from{opacity:0;transform:translateY(8px)}}
 
 @media (max-width:600px){
-  .gate{padding:calc(10px + var(--st)) 12px calc(10px + var(--sb))}
-  .gbox{padding:16px 16px 14px}.gbox h1{font-size:28px;margin:6px 0 4px}
-  .gbox ul{font-size:14px;line-height:1.4;margin-bottom:12px}.gbox p{font-size:14.5px;line-height:1.4;margin-bottom:8px}
-  .langs{margin-bottom:10px}.langs .chip{padding:0 10px}
+  .gate{padding:calc(8px + var(--st)) 16px calc(8px + var(--sb))}
 }
 /* Blocs repliables : réglages de table, règles, badges */
 .fold{align-self:start}

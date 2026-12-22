@@ -19,6 +19,7 @@ export function mount(root, setStats) {
         <h3>${t('Cartes par affichage')}</h3><div class="chips" id="oPer"></div>
         <h3>${t('Cartes mises de côté avant de commencer')}</h3><div class="chips" id="oAside"></div>
         <p class="small">${t('Un paquet complet donne toujours 0. En mettant des cartes de côté, le compte final n’est plus 0 : tu ne peux pas deviner, il faut vraiment compter.')}</p>
+        <p class="small">${t('À une vraie table, laisse ton téléphone dans ta poche : s’en servir pour compter est interdit, parfois illégal.')}</p>
       </div>
       <div class="box"><h2>${t('Comment s’entraîner')}</h2>
         <p class="small" style="margin-top:0">${t('Commence à ton rythme, chronomètre en main. Les bons compteurs passent un paquet en moins de 25 secondes. Ensuite, passe à 2 cartes par affichage : apprends à voir qu’un 5 et un roi s’annulent sans additionner.')}</p>

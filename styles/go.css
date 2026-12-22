@@ -50,7 +50,13 @@
 .badge span{font-size:28px;display:block}.badge b{display:block;font:600 14px/1.2 Outfit,sans-serif;margin-top:4px}.badge small{display:block;font-size:12px;color:var(--mut);line-height:1.3;margin-top:2px}
 
 /* Tutoriel */
-.lhead{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.lhead{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:10px}
+.lprog{flex:1}.learn .lprog .pbar{margin:0 0 8px}.learn .lprog .pbar .on{background:var(--ink)}
+.lhead h1{font-size:20px;line-height:1.2}.lhead h1 small{font:500 14px Inter,sans-serif;color:var(--mut);margin-left:4px}
+.lend{max-width:440px;margin:0 auto;padding-top:20px;text-align:center}.lend h2{font-size:30px;margin:4px 0}.lend p{color:var(--mut)}
+.lrules{list-style:none;margin:10px 0 20px;padding:0;text-align:start}.lrules li{display:flex;align-items:center;gap:16px;padding:12px 4px;border-bottom:1px solid var(--line);font-size:16px;line-height:1.35}
+.lrules b{flex:0 0 52px;font:600 22px Outfit,sans-serif;color:var(--goldt,var(--gold));text-align:center}
+.learn .fb{margin:2px 0 8px}
 .tag{font:600 14px Inter,sans-serif;color:var(--gold)}
 .skip{min-height:44px;font-size:14px}
 .coach{background:#fbfaf6;color:#1b1b1b;border-radius:16px;padding:12px 14px;font-size:16px;line-height:1.4;margin:2px 0 8px;position:relative}
@@ -89,9 +95,9 @@ table.dtab{width:100%;border-collapse:collapse;font-size:14px}.dtab td,.dtab th{
 .path .phead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .path .phead h2{font-size:17px;color:var(--gold)}
 .path .phead small{color:var(--mut);font-size:12.5px}
-.path .pbar{display:flex;gap:5px;margin:10px 0 12px}
-.path .pbar i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.14)}
-.path .pbar i.ok{background:var(--gold)}
+.pbar{display:flex;gap:5px;margin:10px 0 12px}
+.pbar i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.14)}
+.pbar i.ok{background:var(--gold)}
 .pnext{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink)}
 .pico{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:rgba(242,193,78,.18);color:var(--gold)}
 .pico .ic{width:26px;height:26px}
@@ -112,7 +118,7 @@ table.dtab{width:100%;border-collapse:collapse;font-size:14px}.dtab td,.dtab th{
 .gintro{margin:-4px 0 10px;color:var(--mut)}
 .light .path{background:linear-gradient(160deg,rgba(201,149,42,.16),rgba(201,149,42,.04));border-color:rgba(160,110,10,.45)}
 .light .path .phead h2,.light .pico,.light .path ol li.ok .ic,.light .path ol li.cur .num{color:#7a5600}
-.light .path .pbar i{background:rgba(20,36,27,.12)}.light .path .pbar i.ok{background:#c9952a}
+.light .pbar i{background:rgba(20,36,27,.12)}.light .pbar i.ok{background:#c9952a}
 .light .path ol li.ok a{text-decoration-color:rgba(20,36,27,.3)}
 .light .tile{position:relative}.tile small{font-weight:500;font-size:12px;color:var(--mut)}
 .tile .dot{position:absolute;top:6px;right:8px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e2533f;color:#fff;font:700 12px/20px Inter,sans-serif;font-style:normal}
@@ -142,3 +148,14 @@ table.dtab{width:100%;border-collapse:collapse;font-size:14px}.dtab td,.dtab th{
 .lvt{font-style:normal;font-weight:600}.l1{color:#8fe0ad}.l2{color:#a9d2fb}.l3{color:#f6a79c}
 .light .l1{color:#1b6e36}.light .l2{color:#1c548f}.light .l3{color:#a8261b}
 .me .tog{margin-top:6px}
+
+/* Leçon : la table prend la place libre, les boutons restent sous le pouce */
+.learn.real{display:flex;flex-direction:column;min-height:calc(100dvh - var(--st))}
+.learn.real .table{flex:1;display:flex;flex-direction:column;justify-content:center;max-height:520px}
+.learn.real .dock{margin-top:auto}
+.learn.real .card{width:62px;height:88px}.learn.real .card .mid{font-size:28px}.learn.real .card .tl{font-size:18px}.learn.real .card .tl i{font-size:14px}
+.learn.real .ht{font-size:18px}
+.lend .lgain{color:var(--goldt,var(--gold));font-weight:600;margin:4px 0 8px}
+html.big .learn.real{min-height:calc((100dvh - var(--st))/1.15)}
+html.big .learn.real .table{padding:8px 14px}
+html.big .learn.real .card{width:54px;height:77px}html.big .learn.real .hand{padding:0 4px}

@@ -42,7 +42,8 @@ export function pseudoError(p) {
 export const A = { state: 'out', user: null, pseudo: null, doc: null };
 const subs = new Set();
 export const onAccount = f => { subs.add(f); return () => subs.delete(f); };
-const emit = () => subs.forEach(f => { try { f(A); } catch (e) { /* écran fermé */ } });
+// Copie de la liste : un écran qui se redessine se désabonne et se réabonne ; sur la liste vivante, la boucle ne finirait jamais.
+export const emit = () => [...subs].forEach(f => { try { f(A); } catch (e) { /* écran fermé */ } });
 let F = null, ready = null, lastChange = Promise.resolve();
 const fail = c => Object.assign(new Error(c), { code: c });
 

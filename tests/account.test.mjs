@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mergeState, cloudState, dailyKey, weekXp, touchWeek, MAX_MS } from '../src/sync.js';
-import { pseudoError, enabled } from '../src/account.js';
+import { pseudoError, enabled, onAccount, emit } from '../src/account.js';
 import { FIREBASE } from '../src/firebase-config.js';
 
 test('les comptes sont actifs seulement si la configuration Firebase est remplie', () => {
@@ -84,4 +84,12 @@ test('XP de la semaine', () => {
   assert.equal(touchWeek(S, '2026-12-14'), true); assert.equal(weekXp(S, '2026-12-14'), 0);
   S.xp = 1350; assert.equal(touchWeek(S, '2026-12-14'), false); assert.equal(weekXp(S, '2026-12-14'), 350);
   assert.equal(weekXp(S, '2026-12-21'), 0);
+});
+
+test('un écran qui se redessine pendant un changement de compte ne bloque pas l’appli', () => {
+  let n = 0, off;
+  const redraw = () => { if (++n > 50) throw new Error('boucle'); off(); off = onAccount(redraw); };
+  off = onAccount(redraw);
+  emit(); emit(); off();
+  assert.equal(n, 2);
 });

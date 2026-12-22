@@ -52,11 +52,13 @@ function rangeTxt(list) {
   return out.join(', ');
 }
 
-/** Règle en une phrase pour une ligne de la charte. */
-export function rule(t, v, rules = {}) {
+/** Règle en une phrase : byUp(i) donne l'action contre la carte du croupier n° i (2 à 10, puis As). */
+export function ruleBy(byUp) {
   const g = {};
-  UP.forEach((u, i) => { const a = best(t, v, i, rules); (g[a] = g[a] || []).push(i); });
+  UP.forEach((u, i) => { const a = byUp(i); (g[a] = g[a] || []).push(i); });
   const ks = Object.keys(g);
   if (ks.length === 1) return tr('{a} contre tout.', { a: ACT[ks[0]][0] });
   return ks.map(a => tr('{a} contre {r}', { a: ACT[a][0], r: rangeTxt(g[a]) })).join(' · ') + '.';
 }
+/** Règle en une phrase pour une ligne de la charte. */
+export const rule = (t, v, rules = {}) => ruleBy(i => best(t, v, i, rules));

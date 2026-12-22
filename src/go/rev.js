@@ -31,6 +31,10 @@ const OK_KEY = [
   /^dev\|\w+$/, /^tcp$/, /^bets$/, /^uth\|(?:pre|flop|river)$/, /^pk\|(?:pre\|\w+|outs|pct|call)$/,
 ];
 export const canReview = key => !!key && OK_KEY.some(r => r.test(key));
+let focusKey = null;
+/** Situation à revoir tout de suite (touchée dans les statistiques) ; lue une seule fois par l'écran Révision. */
+export const setFocus = k => { focusKey = k; };
+export const takeFocus = () => { const k = focusKey; focusKey = null; return k; };
 /** Jeu d'une clé : bj, s21, dev, tcp, uth, pk, bets. */
 export const gameOf = key => key.split('|')[0];
 

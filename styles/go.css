@@ -71,7 +71,7 @@
 .acts.two{grid-template-columns:1fr 1fr!important}.acts.two button{grid-column:auto!important}
 table.dtab{width:100%;border-collapse:collapse;font-size:14px}.dtab td,.dtab th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:start}.dtab th{color:var(--mut);font-weight:500;font-size:13px}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.kpis div{background:rgba(0,0,0,.2);border-radius:12px;padding:10px}.kpis b{display:block;font:600 22px Outfit,sans-serif}.kpis span{font-size:12.5px;color:var(--mut)}.kpis .warn{color:#ffb0a6}
-.miss{margin:0;padding-left:22px}.miss li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.miss small{display:block;color:var(--mut);font-size:12px}.miss b{color:#ffb0a6;flex:none}
+.miss{margin:0 0 14px;padding:0;list-style:none}.miss li{border-bottom:1px solid var(--line)}.miss a{display:flex;align-items:center;gap:12px;padding:10px 0;min-height:44px;color:inherit;text-decoration:none}.miss a>span{flex:1;min-width:0}.miss em{display:block;font-style:normal;color:var(--mut);font-size:12px}.miss .logo{width:28px;height:28px;border-radius:7px;flex:none}.miss small{display:block;color:var(--mut);font-size:12px}.miss b{color:#ffb0a6;flex:none}
 .bars.b30{gap:2px;height:90px}
 .badge span .ic{width:30px;height:30px}.badge.got span{color:var(--gold)}
 
@@ -159,3 +159,14 @@ table.dtab{width:100%;border-collapse:collapse;font-size:14px}.dtab td,.dtab th{
 html.big .learn.real{min-height:calc((100dvh - var(--st))/1.15)}
 html.big .learn.real .table{padding:8px 14px}
 html.big .learn.real .card{width:54px;height:77px}html.big .learn.real .hand{padding:0 4px}
+
+/* Bilan des 20 mains (exercice de blackjack) */
+.bilan{display:none}.drill.ended>*{display:none}.drill.ended>.bilan{display:block}
+.bilan .big-box{text-align:center}.bilan h2:focus{outline:none}.bilan h3{margin:16px 0 4px;font-size:15px;text-align:start}
+.bilan .dtab{margin-top:12px}.bilan .dtab td:nth-child(2){font-weight:600;white-space:nowrap}.bilan .weak td{color:var(--goldt,var(--gold));font-weight:600}
+.bmiss{list-style:none;margin:0 0 16px;padding:0;text-align:start}.bmiss li{padding:8px 0;border-bottom:1px solid var(--line)}.bmiss b{font-weight:600}.bmiss small{display:block;color:var(--mut);font-size:13px}
+.bilan .dtab+.deal{margin-top:16px}.bilan .ghost.wide{margin-top:8px}
+.next small{font-weight:500;opacity:.75;margin-inline-start:4px}
+/* Échauffement : la règle du jeu en une ligne, avant la main */
+.whint{margin:0 0 8px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;font-size:14px;line-height:1.4;text-align:start}
+.whint b{display:block;font-size:12px;color:var(--goldt,var(--gold))}

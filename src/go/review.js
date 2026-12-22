@@ -6,7 +6,8 @@ import { UP, UPL, ACT, best, rule } from '../bj/strategy.js';
 import { cardV, cardH, actBtns, KEYS } from '../bj/render.js';
 import { SU } from '../bj/cards.js';
 import { stratLabel } from './common.js';
-import { s21Best, UPV, UPN } from '../s21/strat.js';
+import { s21Best } from '../s21/strat.js';
+import { s21Why } from '../s21/why.js';
 import { label as s21Label } from '../s21/drill.js';
 import { DEVS, devAction } from '../pro/devdata.js';
 import { shuffled, classOf, eval3, evalN, nameOf, catOf, rk, su } from '../pk/cards.js';
@@ -14,7 +15,7 @@ import { cardsH, choiceH, mark, pct } from '../pk/ui.js';
 import { tcpPlay, uthPre, uthFlop, uthRiver, UTH_PRE_TXT, UTH_FLOP_TXT } from '../tb/rules.js';
 import { POS, inRange } from '../pk/ranges.js';
 import { BETS } from '../tb/bets.js';
-import { noteResult, logReview, sessionKeys, summary, dueList, gameOf, ensure, dayOf, MASTER, GAPS } from './rev.js';
+import { noteResult, logReview, sessionKeys, summary, dueList, gameOf, ensure, dayOf, takeFocus, MASTER, GAPS } from './rev.js';
 import { weeklyCard, bindWeekly } from './weekly.js';
 import { onKey, money, sgn, num, chose } from '../ui/util.js';
 import { ic, logo } from '../ui/icons.js';
@@ -83,23 +84,14 @@ function s21Q(key) {
     const [tot, n] = h.slice(1).split('/').map(Number), cs = s21Cards(tot, h[0] === 's', n);
     hand = { cs, ...s21Total(cs), n: cs.length, pair: null };
   }
-  const good = s21Best(hand.t, hand.soft, hand.n, up, hand.pair), faces = hand.cs.map(s21Face), upF = s21Face(up), U = UPN[UPV.indexOf(up)];
-  const extra = () => {
-    if (hand.n >= 3) {
-      const two = s21Best(hand.t, hand.soft, 2, up, null), b2 = two === 'R' ? 'H' : two;
-      if (b2 !== good) return t('Avec 2 cartes, il faudrait {a2}. Avec {n} cartes, le bonus du 21 à 5 cartes et plus pousse à tirer.', { a2: ACT[b2][0].toLowerCase(), n: hand.n });
-    }
-    if (good === 'R') return t('Abandonner rend la moitié de la mise : c’est mieux que de jouer cette main.');
-    if (good === 'D' && hand.n >= 3) return t('Au Spanish 21, tu peux doubler avec n’importe quel nombre de cartes.');
-    return t('Au Spanish 21, il n’y a pas de 10 dans le paquet : le croupier saute moins souvent qu’au blackjack.');
-  };
+  const good = s21Best(hand.t, hand.soft, hand.n, up, hand.pair), faces = hand.cs.map(s21Face), upF = s21Face(up);
   return {
     kind: 'a', good,
     table: () => `<div class="zone">${t('Croupier')}</div><div class="cards">${cardH(upF)}<div class="card back"></div></div>
       <div class="gap"></div><div class="zone">${t('Toi')} <b>${s21Label(hand)}</b></div><div class="cards s21h">${faces.map(c => cardH(c)).join('')}</div>`,
     acts: () => actBtns(a => (a === 'P' && !hand.pair) || (a === 'R' && hand.n > 2)),
     name: a => ACT[a][0],
-    why: () => `<b>${t('{h} contre {u} :', { h: s21Label(hand), u: U })}</b> ${t('il faut {a}.', { a: low(ACT[good][0]) })} ${extra()}`,
+    why: () => s21Why(hand, good, up, s21Label(hand)),
   };
 }
 
@@ -370,8 +362,9 @@ export function mount(root, setStats) {
       <div class="dock"><div class="acts ${q.cls || ''}${q.two ? ' two' : ''}" id="acts">${q.acts()}</div><div class="fb" id="fb"></div></div></div>`;
     answered = false;
   }
-  function start() {
-    Q = sessionKeys(st, dayOf()).map(makeQ).filter(Boolean);
+  /** only : une seule situation, choisie dans les statistiques. */
+  function start(only) {
+    Q = (typeof only === 'string' ? [only] : sessionKeys(st, dayOf())).map(makeQ).filter(Boolean);
     if (!Q.length) { phase = 'intro'; render(); return; }
     phase = 'play'; i = 0; score = 0; res = []; retried = new Set(); render();
   }
@@ -418,6 +411,8 @@ export function mount(root, setStats) {
     if (q.kind === 'a') { const a = KEYS[e.key.toLowerCase()]; if (a) { const b = root.querySelector(`#acts button[data-a="${a}"]`); if (b && !b.disabled) answer(a); } }
     else if (/^[1-4]$/.test(e.key)) { const b = root.querySelectorAll('#acts button[data-c]')[+e.key - 1]; if (b) answer(b.dataset.c); }
   });
-  save(); render();
+  save();
+  const one = takeFocus();
+  if (one) start(one); else render();
   return () => { off(); if (offW) offW(); };
 }

@@ -20,7 +20,7 @@ table.pay{width:100%;border-collapse:collapse;font-size:14px}
 .pay tr.diff th,.pay tr.diff td{color:#ffd27a;background:rgba(242,193,78,.12)}
 .tops{margin:4px 0 0;padding-left:22px;font-size:15px}
 .tops li{margin:2px 0}.tops li b{font-family:Outfit,sans-serif;margin-left:6px}
-.tops li.me{color:var(--gold)}
+.tops li.mine{color:var(--gold)}
 .dock .fb.show{margin-bottom:8px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mach{background:rgba(0,0,0,.22);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:10px;text-align:start;display:flex;flex-direction:column;gap:4px}
@@ -33,4 +33,4 @@ table.pay{width:100%;border-collapse:collapse;font-size:14px}
 .sgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px;align-items:start}
 @media (max-width:700px){.sgrid{grid-template-columns:1fr}}
 .prio{margin:0;padding-left:24px}.prio li{margin:4px 0;font-size:15px}
-.fb .tops li.me{color:#ffe2a0}
+.fb .tops li.mine{color:#ffe2a0}

@@ -1,5 +1,6 @@
 // Spanish 21 : exercice de stratégie de base, avec des mains de 2 à 5 cartes.
-import { s21Best, UPV, UPN } from './strat.js';
+import { s21Best, UPV } from './strat.js';
+import { s21Why } from './why.js';
 import { ACT } from '../bj/strategy.js';
 import { cardH, actBtns, KEYS } from '../bj/render.js';
 import { SU } from '../bj/cards.js';
@@ -33,16 +34,6 @@ export function label(h) {
   const kind = h.soft ? t('{t} souple', { t: h.t }) : t('{t} dur', { t: h.t });
   return t('{kind} · {n} cartes', { kind, n: h.n });
 }
-function why(h, a, up) {
-  if (h.n >= 3) {
-    const two = s21Best(h.t, h.soft, 2, up, null), b2 = two === 'R' ? 'H' : two;
-    if (b2 !== a) return t('Avec 2 cartes, il faudrait {a2}. Avec {n} cartes, le bonus du 21 à 5 cartes et plus pousse à tirer.', { a2: ACT[b2][0].toLowerCase(), n: h.n });
-  }
-  if (a === 'R') return t('Abandonner rend la moitié de la mise : c’est mieux que de jouer cette main.');
-  if (a === 'D' && h.n >= 3) return t('Au Spanish 21, tu peux doubler avec n’importe quel nombre de cartes.');
-  return t('Au Spanish 21, il n’y a pas de 10 dans le paquet : le croupier saute moins souvent qu’au blackjack.');
-}
-
 export function mount(root, setStats) {
   root.innerHTML = `<div class="drill">
     <section class="table" aria-live="polite">
@@ -78,7 +69,7 @@ export function mount(root, setStats) {
     if (ok) { st.s21Ok = (st.s21Ok || 0) + 1; st.s21Streak = (st.s21Streak || 0) + 1; st.s21Best = Math.max(st.s21Best || 0, st.s21Streak); } else st.s21Streak = 0;
     save(); record(ok, 'dec', 's21|' + (h.pair ? 'p' + h.pair : (h.soft ? 's' : 'h') + h.t + '/' + Math.min(h.n, 5)) + '|' + up);
     root.querySelectorAll('#acts button').forEach(b => { b.disabled = true; b.classList.add(b.dataset.a === good ? 'ok' : 'no'); });
-    const w = why(h, good, up);
+    const w = s21Why(h, good, up, label(h));
     $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');
     $('fb').innerHTML = `<h2>${ok ? t('Bonne réponse : {a}', { a: ACT[good][0].toLowerCase() }) : t('Non, il fallait {a}', { a: ACT[good][0].toLowerCase() })}</h2>${ok ? '' : chose(ACT[a][0].toLowerCase())}${w ? `<p>${w}</p>` : ''}
       <button class="next" id="next">${t('Main suivante')}</button>`;

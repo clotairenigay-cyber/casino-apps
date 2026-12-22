@@ -5,6 +5,8 @@ import { st, save, rules } from '../state.js';
 import { cardV, cardH, actBtns, rulesBox, KEYS } from './render.js';
 import { onKey, chose } from '../ui/util.js';
 import { record, sfx, tipOnce } from '../progress.js';
+import { curSet, addHand, newSet, weakest, SET } from './set.js';
+import { missLabel } from '../go/label.js';
 import { t as tr } from '../i18n.js';
 
 const MODES = [['all', tr('Tout')], ['h', tr('Durs')], ['s', tr('Souples')], ['p', tr('Paires')]];
@@ -33,7 +35,8 @@ function why(c, a) {
 }
 
 export function mount(root, setStats) {
-  root.innerHTML = `<div class="drill">
+  root.innerHTML = `<div class="drill" id="drill">
+    <div class="bilan" id="bilan"></div>
     <div class="seg dtabs" id="modes" role="group" aria-label="${tr('Type de main')}"></div>
     <section class="table" aria-live="polite">
       <div class="zone">${tr('Croupier')}</div><div class="cards" id="dealer"></div>
@@ -53,7 +56,7 @@ export function mount(root, setStats) {
   let cur = null, answered = false;
 
   const stats = () => {
-    setStats([[st.n ? Math.round(st.ok / st.n * 100) + ' %' : '–', tr('précision')], [st.streak, tr('série')], [st.best, tr('record')]]);
+    setStats([[st.n ? Math.round(st.ok / st.n * 100) + ' %' : '–', tr('précision')], [st.streak, tr('série')], [curSet().n + '/' + SET, tr('mains')]]);
     const e = Object.keys(st.err).length; $('errN').textContent = e ? tr('({n} à revoir)', { n: e }) : '';
   };
   const drawModes = () => {
@@ -91,6 +94,7 @@ export function mount(root, setStats) {
     st.n++; st.cat = st.cat || {}; const cc = st.cat[c.t] = st.cat[c.t] || [0, 0]; cc[1]++; if (ok) cc[0]++;
     if (ok) { st.ok++; st.streak++; st.best = Math.max(st.best, st.streak); if (st.err[k] && --st.err[k] <= 0) delete st.err[k]; }
     else { st.streak = 0; st.err[k] = 2; }
+    addHand(c.t, 'bj|' + k, ok);
     st.lastHl = { t: c.t, v: c.v, ui: c.ui }; st.tab = c.t;
     save();
     root.querySelectorAll('#acts button').forEach(b => { b.disabled = true; b.classList.add(b.dataset.a === good ? 'ok' : 'no'); });
@@ -98,12 +102,35 @@ export function mount(root, setStats) {
     $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');
     $('fb').innerHTML = `<h2>${tr(ok ? 'Bonne réponse : {a}' : 'Non, il fallait {a}', { a: ACT[good][0].toLowerCase() })}</h2>${ok ? '' : chose(ACT[a][0].toLowerCase())}
       <p><b>${tr('{h} contre {u} :', { h: label(c), u: UPL[c.ui] })}</b> ${rule(c.t, c.v, rules())}</p>${w ? `<p>${w}</p>` : ''}
-      <button class="next" id="next">${tr('Main suivante')}</button>`;
-    $('next').onclick = deal;
+      <button class="next" id="next">${curSet().n >= SET ? tr('Voir mon bilan') : tr('Main suivante')} <small>${curSet().n}/${SET}</small></button>`;
+    $('next').onclick = next;
     $('acts').classList.add('hide');
     record(ok, 'dec', 'bj|' + k);
     stats(); drawModes();
   };
+
+  /** Fin des 20 mains : score, point faible, mains à retenir et suite logique. */
+  const bilan = () => {
+    const s = curSet(), w = weakest(s), good = s.ok >= 16, real = (st.rDec || 0) < 20, exam = (st.examBest || 0) < 90;
+    const NAME = { h: tr('Totaux durs'), s: tr('Mains souples'), p: tr('Paires') };
+    const main = !good && w ? ['cat', tr('20 mains : {x}', { x: NAME[w] })] : good && real ? ['#bj-real', tr('Jouer une vraie partie')] : good && exam ? ['#go-exam', tr('Passer l’examen')] : ['again', tr('Encore 20 mains')];
+    const btn = ([k, n], cls) => (k[0] === '#' ? `<a class="${cls} btnlink" href="${k}" data-end>${n}</a>` : `<button class="${cls}" data-end="${k}">${n}</button>`);
+    const miss = s.m.slice(-3).map(missLabel).filter(Boolean);
+    $('bilan').innerHTML = `<div class="box big-box"><h2 tabindex="-1">${s.ok} / ${SET}</h2>
+      <p>${s.ok >= 18 ? tr('Excellent : tu suis presque toujours la bonne stratégie.') : good ? tr('Très bien : encore quelques réflexes à fixer.') : tr('C’est normal au début : chaque erreur t’apprend une règle.')}</p>
+      <table class="dtab">${['h', 's', 'p'].filter(k => s.c[k]).map(k => `<tr class="${k === w ? 'weak' : ''}"><td>${NAME[k]}</td><td>${s.c[k][0]}/${s.c[k][1]}</td><td>${k === w ? tr('à travailler') : ''}</td></tr>`).join('')}</table>
+      ${miss.length ? `<h3>${tr('À retenir')}</h3><ul class="bmiss">${miss.map(l => `<li><b>${l.name}</b><small>${l.tip}</small></li>`).join('')}</ul>` : ''}
+      ${btn(main, 'deal')}${main[0] === 'again' ? '' : btn(['again', tr('Encore 20 mains')], 'ghost wide')}<a class="ghost wide btnlink" href="#accueil" data-end>${tr('Retour à l’accueil')}</a></div>`;
+    $('drill').classList.add('ended'); scrollTo(0, 0); $('bilan').querySelector('h2').focus({ preventScroll: true });
+    $('bilan').onclick = e => {
+      const b = e.target.closest('[data-end]'); if (!b) return;
+      newSet();
+      if (b.dataset.end) st.mode = b.dataset.end === 'cat' ? w : 'all';
+      save();
+      if (b.dataset.end) { $('drill').classList.remove('ended'); drawModes(); stats(); deal(); scrollTo(0, 0); }
+    };
+  };
+  const next = () => { if (curSet().n >= SET) { sfx('level'); bilan(); } else deal(); };
 
   $('acts').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (b && !b.disabled) answer(b.dataset.a); });
   $('modes').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; st.mode = b.dataset.m; save(); drawModes(); deal(); });
@@ -111,11 +138,12 @@ export function mount(root, setStats) {
   rulesBox($('rules'), () => { stats(); drawModes(); if (!answered) render(); });
   const off = onKey(e => {
     if (e.target.tagName === 'INPUT') return;
-    if (answered && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); deal(); return; }
+    if (answered && (e.key === 'Enter' || e.key === ' ')) { if ($('drill').classList.contains('ended')) return; e.preventDefault(); next(); return; }
     const a = KEYS[e.key.toLowerCase()];
     if (a && !answered) { const b = root.querySelector(`#acts button[data-a="${a}"]`); if (b && !b.disabled) answer(a); }
   });
   st.view = 'drill'; save();
   drawModes(); stats(); deal();
+  if (curSet().n >= SET) { answered = true; bilan(); } // série finie puis page quittée : le bilan attend
   return off;
 }

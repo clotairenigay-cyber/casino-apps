@@ -10,7 +10,7 @@ html.light{color-scheme:light;--bg:#f4f1e8;--ink:#14241b;--mut:#4d5f55;--line:rg
 button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline-color:var(--focus)}
 .light .game em,.light .rail .tab[aria-current],.light .ht small,.light .hint,.light .tip b,.light details summary::before,
 .light .cta>span:first-child .ic,.light .tile>.ic,.light .dico,.light .tag,.light .badge.got span,.light .vcard .hold,
-.light .pay tr.win th,.light .pay tr.win td,.light .tops li.me,.light .mach .ret{color:var(--goldt)}
+.light .pay tr.win th,.light .pay tr.win td,.light .mach .ret{color:var(--goldt)}
 /* .pay dans le tapis : couleurs d'origine */
 .light .table .pay tr.win th,.light .table .pay tr.win td{color:var(--goldt)}
 .light .cta.learn>span:first-child .ic{color:#1f63a8}

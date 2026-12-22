@@ -38,3 +38,9 @@ Adresse : https://clotairenigay-cyber.github.io/casino-apps/
 - Fenêtres (aide, compte) : passer par `src/ui/layer.js` pour que Retour les ferme. Bulles (`toast`) : une à la fois, en haut.
 - Défi du jour : la partie en cours est dans `st.dailyRun`, effacée à la fin.
 - Nouveaux joueurs : comptage éteint dans la Partie (`help:false, quiz:0`) ; il s'allume sous la table.
+
+## Corrections et progression
+- `src/go/label.js` donne le nom lisible de chaque situation ratée. Nouvelle clé dans `record()` = nouveau libellé ici, sinon elle n'apparaît pas dans les statistiques (`tests/corrections.test.mjs`).
+- Spanish 21 : une seule explication partagée, `src/s21/why.js` (exercice, défi, révision). La raison doit rester vraie pour chaque main.
+- Exercice de blackjack par séries de 20 (`src/bj/set.js`, `st.bjSet`), puis bilan.
+- Tout premier défi du jour : échauffement de 12 questions qui ne compte pas (`st.warmDone`, `st.warmRun`), avec d'autres questions que le vrai défi.

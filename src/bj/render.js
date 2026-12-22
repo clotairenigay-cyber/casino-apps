@@ -41,7 +41,7 @@ export function rulesBox(el, onChange) {
     if (!btn) return;
     // Confirmation dans la page : les fenêtres système sont bloquées dans certains contextes.
     if (!btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = t('Toucher encore pour tout effacer'); setTimeout(() => { delete btn.dataset.armed; btn.textContent = t('Remettre les stats à zéro'); }, 4000); return; }
-    Object.assign(st, { cat: {}, ok: 0, n: 0, streak: 0, best: 0, err: {}, rDec: 0, rOk: 0, cQ: 0, cOk: 0, deckBest: {}, deckN: 0, deckOk: 0, tcN: 0, tcOk: 0, tcStreak: 0 });
+    Object.assign(st, { cat: {}, ok: 0, n: 0, streak: 0, best: 0, err: {}, rDec: 0, rOk: 0, cQ: 0, cOk: 0, deckBest: {}, deckN: 0, deckOk: 0, tcN: 0, tcOk: 0, tcStreak: 0, bjSet: null });
     save(); onChange && onChange();
   });
 }

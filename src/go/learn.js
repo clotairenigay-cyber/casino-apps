@@ -14,7 +14,7 @@ const total = cs => { let t = 0, a = 0; for (const c of cs) { if (c.hidden) cont
 // Chaque étape : cartes du croupier, mains du joueur, phrase, action attendue, et ce qui se passe après.
 const STEPS = [
   { tag: t('Le but'), d: [C('7', '♣'), { ...C('K', '♦'), hidden: true }], p: [[C('10', '♠'), C('6', '♥')]],
-    say: t('Fais plus que le croupier <b>sans dépasser 21</b>. Tu as 16, il montre un 7 : il a sûrement 17. <b>Tire une carte.</b>'), act: 'H',
+    say: t('Fais plus que le croupier <b>sans dépasser 21</b>. Tu as 16, il montre un 7. Imagine un 10 sous sa carte cachée : il aurait 17 et tu perdrais. <b>Tire une carte.</b>'), act: 'H',
     then: [{ hit: C('4', '♦'), say: t('20 ! Maintenant <b>reste</b> : une carte de plus te ferait sûrement dépasser.'), act: 'S' },
       { reveal: true, say: t('Le croupier retourne sa carte : 17. Ton 20 gagne.') }] },
   { tag: t('Doubler'), d: [C('6', '♠'), { ...C('10', '♥'), hidden: true }], p: [[C('6', '♦'), C('5', '♣')]],

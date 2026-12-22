@@ -68,7 +68,7 @@ export function mount(root, setStats) {
     $('fb').innerHTML = `<h2>${ok ? t('Tenue parfaite') : t('Pas la meilleure tenue')}</h2>
       <p>${ok ? holdText(hand, held) : t(cost * 5 >= 2 ? 'Toi : {h} → {ev} crédits en moyenne. Tu perds {c} crédits par main.' : 'Toi : {h} → {ev} crédits en moyenne. Tu perds {c} crédit par main.', { h: holdText(hand, held), ev: fmtEv(mine.ev), c: fmtEv(cost) })}</p>
       <p class="small" style="margin-top:6px">${t('Meilleures tenues (gain moyen pour 5 crédits misés) :')}</p>
-      <ol class="tops">${top.map(x => `<li class="${x.mask === held ? 'me' : ''}">${holdText(hand, x.mask)} <b>${fmtEv(x.ev)}</b></li>`).join('')}</ol>`;
+      <ol class="tops">${top.map(x => `<li class="${x.mask === held ? 'mine' : ''}">${holdText(hand, x.mask)} <b>${fmtEv(x.ev)}</b></li>`).join('')}</ol>`;
     stats(); render();
   }
   const toggle = i => { if (done) return; held ^= 1 << i; render(); };

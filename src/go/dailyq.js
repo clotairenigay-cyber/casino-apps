@@ -5,7 +5,8 @@ import { SU } from '../bj/cards.js';
 import { ACT } from '../bj/strategy.js';
 import { stratQ, stratLabel, answerOf, explain, actName } from './common.js';
 import { S21 } from '../s21/data.js';
-import { UPV, UPN } from '../s21/strat.js';
+import { UPV } from '../s21/strat.js';
+import { s21Why } from '../s21/why.js';
 import { label as s21Label } from '../s21/drill.js';
 import { solve } from '../vp/solver.js';
 import { handH, holdText, fmtEv } from '../vp/ui.js';
@@ -67,15 +68,6 @@ function s21Hand(rnd) {
   }
 }
 const s21Face = (v, rnd) => ({ r: v === 1 ? 'A' : v === 10 ? pick(['J', 'Q', 'K'], rnd) : String(v), s: pick(SU, rnd), v: v === 1 ? 11 : v, anim: true });
-function s21Why(h, a, up) {
-  if (h.n >= 3) {
-    const two = s21H17(h.t, h.soft, 2, up, null), b2 = two === 'R' ? 'H' : two;
-    if (b2 !== a) return t('Avec 2 cartes, il faudrait {a2}. Avec {n} cartes, le bonus du 21 à 5 cartes et plus pousse à tirer.', { a2: ACT[b2][0].toLowerCase(), n: h.n });
-  }
-  if (a === 'R') return t('Abandonner rend la moitié de la mise : c’est mieux que de jouer cette main.');
-  if (a === 'D' && h.n >= 3) return t('Au Spanish 21, tu peux doubler avec n’importe quel nombre de cartes.');
-  return t('Au Spanish 21, il n’y a pas de 10 dans le paquet : le croupier saute moins souvent qu’au blackjack.');
-}
 function s21Q(rnd) {
   const h = s21Hand(rnd), up = UPV[rnd() < .25 ? 8 : Math.floor(rnd() * 10)];
   const faces = h.cs.map(v => s21Face(v, rnd)), upF = s21Face(up, rnd);
@@ -86,7 +78,7 @@ function s21Q(rnd) {
       <div class="gap"></div><div class="zone">${t('Toi')} <b>${s21Label(h)}</b></div><div class="cards s21h">${faces.map(c => cardH(c)).join('')}</div>`,
     acts: () => actBtns(a => (a === 'P' && !h.pair) || (a === 'R' && h.n > 2)),
     name: a => ACT[a][0],
-    why: () => s21Why(h, good, up),
+    why: () => s21Why(h, good, up, s21Label(h), s21H17),
   };
 }
 
@@ -171,10 +163,12 @@ function pkQ(rnd) {
 
 export const MAKE = { bj: bjQ, s21: s21Q, vp: vpQ, tcp: tcpQ, uth: uthQ, pk: pkQ };
 
+/** Échauffement du premier défi : 2 questions par jeu. */
+export const WARM = MIX.map(([g]) => [g, 2]);
 /** Les 20 questions du jour, mélangées avec la même graine (deux du même jeu jamais collées si possible). */
-export function build(rnd) {
+export function build(rnd, mix = MIX) {
   const qs = [];
-  for (const [g, n] of MIX) for (let i = 0; i < n; i++) qs.push(MAKE[g](rnd));
+  for (const [g, n] of mix) for (let i = 0; i < n; i++) qs.push(MAKE[g](rnd));
   for (let i = qs.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [qs[i], qs[j]] = [qs[j], qs[i]]; }
   // jamais deux questions du même jeu à la suite : on prend, dans l'ordre mélangé, la première qui garde
   // une suite possible jusqu'au bout (sans nouveau hasard : identique pour tous)

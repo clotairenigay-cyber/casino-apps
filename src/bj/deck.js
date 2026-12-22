@@ -84,7 +84,7 @@ export function mount(root, setStats) {
         ${S.aside.length ? `<p class="small">${S.aside.length > 1 ? t('{n} cartes mises de côté.', { n: S.aside.length }) : t('{n} carte mise de côté.', { n: S.aside.length })}</p>` : ''}
         <div class="step"><button data-q="-1" aria-label="${t('Moins un')}" ${done ? 'disabled' : ''}>−</button><input id="dIn" inputmode="numeric" value="${done ? S.ans : S.val}" aria-label="${t('Ton compte')}" ${done ? 'disabled' : ''}><button data-q="1" aria-label="${t('Plus un')}" ${done ? 'disabled' : ''}>+</button></div>
         ${S.err ? `<div class="qr bad">${S.err}</div>` : ''}
-        ${done ? `<div class="qr ${S.ok ? 'good' : 'bad'}">${S.ok ? '✓ ' + t('Exact : {n}', { n: sgn(S.rc) }) : '✗ ' + t('Le compte était {n}', { n: sgn(S.rc) })}${S.aside.length ? ' ' + t('(les cartes de côté : {c})', { c: S.aside.map(c => c.r).join(', ') }) : ''}.</div>
+        ${done ? `<div class="qr ${S.ok ? 'good' : 'bad'}">${S.ok ? t('Exact : {n}', { n: sgn(S.rc) }) : t('Le compte était {n}', { n: sgn(S.rc) })}${S.aside.length ? ' ' + t('(les cartes de côté : {c})', { c: S.aside.map(c => c.r).join(', ') }) : ''}.</div>
           <p class="small">${t('Temps : {t}', { t: fmtT(S.time) })}${S.record ? ' · ' + t('nouveau record !') : ''}</p>` : ''}
       </div></div>`;
       ctl.innerHTML = done ? `<button class="deal" id="again">${t('Recommencer')}</button>` : `<button class="deal" id="ok">${t('Valider')}</button>`;

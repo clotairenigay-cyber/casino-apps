@@ -46,6 +46,9 @@ const emit = () => subs.forEach(f => { try { f(A); } catch (e) { /* écran ferm�
 let F = null, ready = null, lastChange = Promise.resolve();
 const fail = c => Object.assign(new Error(c), { code: c });
 
+/** Sans réseau, une réponse peut ne jamais venir : au bout de ms, on rend une erreur claire. */
+const soon = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(fail('auth/network-request-failed')), ms))]);
+
 /** Charge le SDK Firebase (une seule fois) et attend l'état de connexion. */
 export function load() {
   if (!enabled()) return Promise.reject(fail('off'));
@@ -56,11 +59,11 @@ export function load() {
     const db = m.initializeFirestore(app, {});
     if (config() === EMU) { const h = location.hostname; m.connectAuthEmulator(auth, `http://${h}:9099`, { disableWarnings: true }); m.connectFirestoreEmulator(db, h, 8080); }
     F = Object.assign({}, m, { auth, db });
-    try { localStorage.removeItem('btcRedir'); await m.getRedirectResult(auth); } catch (e) { /* retour de Google annulé */ }
-    await new Promise(res => {
+    try { localStorage.removeItem('btcRedir'); await soon(m.getRedirectResult(auth), 4000); } catch (e) { /* retour de Google annulé */ }
+    await soon(new Promise(res => {
       let first = true;
       m.onAuthStateChanged(auth, u => { lastChange = changed(u).finally(() => { if (first) { first = false; res(); } }); });
-    });
+    }), 10000);
     return F;
   })().catch(e => { ready = null; throw e; });
   return ready;

@@ -5,7 +5,7 @@ import { today, seeded, record, addXp, checkBadges, sfx } from '../progress.js';
 import { fmtTime, share } from './common.js';
 import { build, prepare, N, GAMES, ORDER } from './dailyq.js';
 import { mark } from '../pk/ui.js';
-import { onKey } from '../ui/util.js';
+import { onKey, chose } from '../ui/util.js';
 import { ic, logo } from '../ui/icons.js';
 import { loc, t } from '../i18n.js';
 import { rankLink } from '../account.js';
@@ -46,8 +46,8 @@ export function mount(root, setStats) {
       root.innerHTML = `<div class="daily center"><div class="box big-box">
         <div class="dico">${ic('calendar')}</div><h2>${t('Défi du {d}', { d: new Date().toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long' }) })}</h2>
         <p>${t('20 questions sur tous les jeux, <b>les mêmes pour tout le monde aujourd’hui</b>. Une seule tentative compte : vise 20 sur 20, le plus vite possible.')}</p>
-        <ul class="drules">${RULES().map(([g, x]) => `<li>${logo(GAMES[g][0], 24)}<span><b>${GAMES[g][1]}</b> · ${x}</span></li>`).join('')}</ul>
-        <button class="deal" id="start" ${ready ? '' : 'disabled'}>${ready ? t('Commencer le défi') : t('Préparation…')}</button></div></div>`;
+        <button class="deal" id="start" ${ready ? '' : 'disabled'}>${ready ? t('Commencer le défi') : t('Préparation…')}</button>
+        <details class="more"><summary>${t('Règles par jeu')}</summary><ul class="drules">${RULES().map(([g, x]) => `<li>${logo(GAMES[g][0], 24)}<span><b>${GAMES[g][1]}</b> · ${x}</span></li>`).join('')}</ul></details></div></div>`;
       $('start').onclick = () => start(false);
       return;
     }
@@ -87,7 +87,7 @@ export function mount(root, setStats) {
     if (q.g === 'vp') $('tbl').innerHTML = q.table(true);
     const fb = $('fb'); fb.className = 'fb show ' + (ok ? 'good' : 'bad');
     const why = q.why();
-    fb.innerHTML = `<h3>${ok ? t('✓ Juste') : t('✗ Il fallait {a}', { a: q.verb(q.good) })}</h3>${why.startsWith('<') && !why.startsWith('<b>') ? why : `<p>${why}</p>`}<button class="next" id="next">${i + 1 < N ? t('Question suivante') : t('Voir mon score')}</button>`;
+    fb.innerHTML = `<h3>${ok ? t('Juste') : t('Il fallait {a}', { a: q.verb(q.good) })}</h3>${ok ? '' : chose(q.verb(v))}${why.startsWith('<') && !why.startsWith('<b>') ? why : `<p>${why}</p>`}<button class="next" id="next">${i + 1 < N ? t('Question suivante') : t('Voir mon score')}</button>`;
     $('acts').classList.add('hide');
     $('next').onclick = next;
   }

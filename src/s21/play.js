@@ -5,13 +5,13 @@ import * as G from './game.js';
 import { ACT } from '../bj/strategy.js';
 import { cardH, actBtns, KEYS } from '../bj/render.js';
 import { st, save } from '../state.js';
-import { sleep, money, onKey } from '../ui/util.js';
+import { sleep, money, onKey, bankBtn } from '../ui/util.js';
 import { record, sfx, tipOnce } from '../progress.js';
 import { ic } from '../ui/icons.js';
 import { t } from '../i18n.js';
 
 const START = 1000, MIN = 5, MAX = 500;
-const CHIPS = [[5, '#c0392b'], [10, '#2f6fd6'], [25, '#1e9e57'], [100, '#222']];
+const CHIPS = [[5, '#c0392b'], [10, '#285fb8'], [25, '#167a43'], [100, '#222']];
 const BNAME = () => ({
   c5: t('21 à 5 cartes (3 pour 2)'), c6: t('21 à 6 cartes (2 pour 1)'), c7: t('21 à 7 cartes ou plus (3 pour 1)'),
   m678: t('6-7-8 dépareillé (3 pour 2)'), s678: t('6-7-8 de même couleur (2 pour 1)'), p678: t('6-7-8 en pique (3 pour 1)'),
@@ -47,7 +47,7 @@ export function mount(root, setStats) {
           <li>${t('Un seul bonus par main : le plus gros.')}</li>
         </ul></div>
       <div class="box"><h2>${t('Banque fictive')}</h2>
-        <p class="small">${t('Argent fictif uniquement. La stratégie réduit les pertes, elle ne garantit pas de gagner.')} <button class="reset" id="pReset">${t('Remettre la banque à 1 000 $')}</button></p></div>
+        <p class="small">${t('Argent fictif uniquement. La stratégie réduit les pertes, elle ne garantit pas de gagner.')} ${bankBtn('pReset')}</p></div>
     </section>
   </div>`;
   const $ = id => root.querySelector('#' + id);
@@ -188,7 +188,7 @@ export function mount(root, setStats) {
     const s = R.sum;
     const sum = s ? `<div class="s21res ${s.net > 0 ? 'w' : s.net < 0 ? 'l' : ''}"><b>${s.net > 0 ? t('Tu gagnes {m}.', { m: money(s.net) }) : s.net < 0 ? t('Tu perds {m}.', { m: money(-s.net) }) : t('Égalité.')}</b>${s.bon.length ? `<span>${ic('star', 'sm')} ${t('Bonus : {b}', { b: s.bon.join(' · ') })}</span>` : ''}</div>` : '';
     if (st.s21Bank < MIN) {
-      p.innerHTML = `${sum}<div class="betp"><p class="small">${t('Ta banque fictive est vide. Recharge-la pour continuer (argent fictif).')}</p><button class="deal" id="pRefill">${t('Recharger 1 000 $')}</button></div>`;
+      p.innerHTML = `${sum}<div class="betp"><p class="small">${t('Ta banque fictive est vide. Recharge-la pour continuer (argent fictif).')}</p><button class="deal" id="pRefill">${t('Recharger la banque')}</button></div>`;
       return;
     }
     R.bet = Math.max(MIN, Math.min(R.bet, Math.floor(st.s21Bank), MAX));
@@ -208,7 +208,7 @@ export function mount(root, setStats) {
   $('pReset').addEventListener('click', () => { if (R.busy) return; st.s21Bank = START; save(); stats(); render(); });
   const offKey = onKey(e => {
     if (e.target.tagName === 'INPUT') return;
-    if (R.phase === 'bet' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); playRound(); return; }
+    if (R.phase === 'bet' && st.s21Bank >= MIN && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); playRound(); return; }
     const a = KEYS[e.key.toLowerCase()];
     if (a && pending) { const b = root.querySelector(`#pActs button[data-a="${a}"]`); if (b && !b.disabled) act(a); }
   });

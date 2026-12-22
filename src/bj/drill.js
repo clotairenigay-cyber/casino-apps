@@ -3,7 +3,7 @@ import { UP, UPL, ACT, code, best, rule } from './strategy.js';
 import { rnd } from './cards.js';
 import { st, save, rules } from '../state.js';
 import { cardV, cardH, actBtns, rulesBox, KEYS } from './render.js';
-import { onKey } from '../ui/util.js';
+import { onKey, chose } from '../ui/util.js';
 import { record, sfx, tipOnce } from '../progress.js';
 import { t as tr } from '../i18n.js';
 
@@ -34,18 +34,17 @@ function why(c, a) {
 
 export function mount(root, setStats) {
   root.innerHTML = `<div class="drill">
-    <div class="seg dtabs" id="modes" role="tablist"></div>
+    <div class="seg dtabs" id="modes" role="group" aria-label="${tr('Type de main')}"></div>
     <section class="table" aria-live="polite">
       <div class="zone">${tr('Croupier')}</div><div class="cards" id="dealer"></div>
       <div class="gap"></div>
-      <div class="zone">${tr('Toi')}</div><div class="cards" id="player"></div>
-      <div class="label" id="hlabel"></div>
+      <div class="zone">${tr('Toi')} <b id="hlabel"></b></div><div class="cards" id="player"></div>
     </section>
     <div class="dock" aria-live="polite"><div class="acts" id="acts"></div><div class="fb" id="fb"></div></div>
     <section class="opts">
       <div class="box"><h2>${tr('Révision')}</h2>
         <label class="tog">${tr('Revoir surtout mes erreurs')} <span id="errN" class="small" style="margin:0 auto 0 0"></span><input type="checkbox" id="review" ${st.review ? 'checked' : ''}></label>
-        <p class="small">${tr('Touches : T tirer · R rester · D doubler · S séparer · A abandonner · Entrée pour continuer.')}</p>
+        <p class="small keys">${tr('Touches : T tirer · R rester · D doubler · S séparer · A abandonner · Entrée pour continuer.')}</p>
       </div>
       <div class="box" id="rules"></div>
     </section>
@@ -59,14 +58,14 @@ export function mount(root, setStats) {
   };
   const drawModes = () => {
     const c = st.cat || {};
-    $('modes').innerHTML = MODES.map(([k, n]) => { const x = k === 'all' ? [st.ok, st.n] : (c[k] || [0, 0]); return `<button role="tab" data-m="${k}" aria-pressed="${st.mode === k}" aria-selected="${st.mode === k}">${n}<small>${x[1] ? Math.round(x[0] / x[1] * 100) + ' %' : '–'}</small></button>`; }).join('');
+    $('modes').innerHTML = MODES.map(([k, n]) => { const x = k === 'all' ? [st.ok, st.n] : (c[k] || [0, 0]); return `<button data-m="${k}" aria-pressed="${st.mode === k}">${n}<small>${x[1] ? Math.round(x[0] / x[1] * 100) + ' %' : '–'}</small></button>`; }).join('');
   };
   const render = () => {
     const c = cur;
     $('dealer').innerHTML = cardH(cardV(c.up)) + '<div class="card back new"></div>';
     $('player').innerHTML = c.cards.map(v => cardH(cardV(v))).join('');
     $('hlabel').textContent = label(c);
-    $('acts').innerHTML = actBtns(a => a === 'P' && c.t !== 'p' || a === 'R' && !st.surr);
+    $('acts').innerHTML = actBtns(a => a === 'R' ? !st.surr && 'hide' : a === 'P' && c.t !== 'p');
     $('fb').className = 'fb'; $('fb').innerHTML = '';
     $('acts').classList.remove('hide');
   };
@@ -97,7 +96,7 @@ export function mount(root, setStats) {
     root.querySelectorAll('#acts button').forEach(b => { b.disabled = true; b.classList.add(b.dataset.a === good ? 'ok' : 'no'); });
     const w = why(c, good);
     $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');
-    $('fb').innerHTML = `<h3>${tr(ok ? 'Bonne réponse : {a}' : 'Non, il fallait {a}', { a: ACT[good][0].toLowerCase() })}</h3>
+    $('fb').innerHTML = `<h3>${tr(ok ? 'Bonne réponse : {a}' : 'Non, il fallait {a}', { a: ACT[good][0].toLowerCase() })}</h3>${ok ? '' : chose(ACT[a][0].toLowerCase())}
       <p><b>${tr('{h} contre {u} :', { h: label(c), u: UPL[c.ui] })}</b> ${rule(c.t, c.v, rules())}</p>${w ? `<p>${w}</p>` : ''}
       <button class="next" id="next">${tr('Main suivante')}</button>`;
     $('next').onclick = deal;

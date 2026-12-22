@@ -12,10 +12,10 @@
 .rvbox{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:16px 0 4px}
 .rvbox span{display:flex;flex-direction:column;align-items:center;gap:1px;background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:10px;padding:6px 2px;min-width:0}
 .rvbox b{font:700 18px/1.1 Outfit,sans-serif}
-.rvbox small{font-size:11px;color:var(--mut);line-height:1.2;text-align:center;hyphens:auto;max-width:100%}
+.rvbox small{font-size:12px;color:var(--mut);line-height:1.2;text-align:center;hyphens:auto;max-width:100%}
 .rvbox .b0 b{color:var(--R)}.rvbox .b4{border-color:rgba(242,193,78,.6);background:rgba(242,193,78,.1)}.rvbox .b4 b{color:var(--gold)}
 .rvhow{margin-top:12px;text-align:start;font-size:14px;border-top:1px solid var(--line);padding-top:8px}
-.rvhow summary{color:var(--mut);font-size:13.5px;padding:8px 0;min-height:28px}
+.rvhow summary{color:var(--mut);font-size:13.5px;padding:12px 0;min-height:44px}
 .rvhow p{margin:4px 0 0;color:var(--mut)}
 /* Bilan de séance */
 .rvsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}

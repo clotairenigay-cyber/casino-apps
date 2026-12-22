@@ -17,17 +17,11 @@ button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{ou
 .light .rfb.good,.light .qr.good{color:var(--goodt)}
 .light .rfb.bad,.light .qr.bad,.light .kpis .warn,.light .miss b{color:var(--badt)}
 .light .pay tr.diff th,.light .pay tr.diff td{color:#6b4a00;background:rgba(242,193,78,.22)}
-.light .fb.good{background:#e3f4e7;border-color:#58b072}
-.light .fb.bad{background:#fbe6e2;border-color:#d9705f}
-.light .fb.good h3{color:var(--goodt)}.light .fb.bad h3{color:var(--badt)}
-.light .table .fb.good{background:rgba(120,220,150,.18);border-color:rgba(120,220,150,.5)}
-.light .table .fb.bad{background:rgba(240,116,101,.18);border-color:rgba(240,116,101,.6)}
-.light .table .fb h3{color:inherit}
 
 /* Surfaces : panneaux blancs, voiles sombres au lieu de voiles clairs */
 .light .rail{background:#fff;box-shadow:0 -2px 12px rgba(20,36,27,.06)}
 .light .dock{box-shadow:0 -8px 20px rgba(20,36,27,.08)}
-.light .box,.light .game,.light .pcard,.light .tile,.light .stat,.light .gbox,.light .shoe,.light .tip{box-shadow:0 1px 2px rgba(20,36,27,.06)}
+.light .box,.light .game,.light .tile,.light .stat,.light .gbox,.light .shoe,.light .tip{box-shadow:0 1px 2px rgba(20,36,27,.06)}
 .light .game.off .gi,.light .soon{background:rgba(20,36,27,.08)}
 .light .prog,.light .bar i{background:rgba(20,36,27,.1)}
 .light .table .prog{background:rgba(255,255,255,.12)}
@@ -46,10 +40,9 @@ button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{ou
 .light .cta.done{background:var(--panel);border-color:var(--line)}
 .light .chipb.min{color:var(--ink)}
 /* Boutons « encre » : texte clair sur encre sombre */
-.light .chip[aria-pressed=true],.light .acts.three button,.light .step button{color:#fff}
+.light .chip[aria-pressed=true]{color:#fff}
+.light .step button{background:#fff;color:#14241b;box-shadow:inset 0 0 0 1px rgba(20,36,27,.35)}
 .light .step input{background:#fff;border:1px solid var(--line)}
-.light .acts button.ok{box-shadow:0 0 0 3px var(--ink)}
-.light .table .acts button.ok{box-shadow:0 0 0 3px #fff}
 .light .st td.cur,.light .hgrid span.me{outline-color:var(--ink)}
 .light .toast{box-shadow:0 8px 24px rgba(20,36,27,.18),0 0 0 1px rgba(20,36,27,.08)}
 .light .coach{box-shadow:0 0 0 1px rgba(20,36,27,.12)}
@@ -65,3 +58,5 @@ html.big .table{zoom:.87}
 html.big .dock{bottom:calc((var(--nav) + var(--sb)) / 1.15)}
 @media (min-width:900px){html.big .dock{bottom:0}}
 html.big .rail .tab{font-size:12.5px}
+html.big.focus .dock{bottom:0}
+.light .acts button:not(:disabled):not(.three *){background:#fff;box-shadow:inset 0 0 0 1px rgba(20,36,27,.35)}

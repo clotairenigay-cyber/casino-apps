@@ -17,7 +17,7 @@ const today = new Date().toLocaleDateString('en-CA');
 
 const routes = ['bj-drill', 'bj-real', 'bj-deck', 'bj-tc', 'bj-chart', 'vp-drill', 'vp-play', 'vp-mach', 'vp-strat', 's21-drill', 's21-play', 's21-chart', 'pk-odds', 'pk-pre', 'pk-duel', 'tb-uth', 'tb-tcp', 'tb-bets', 'go-daily', 'go-cours', 'go-review', 'go-learn', 'go-exam', 'go-me', 'pro-dev', 'pro-bank', 'pro-stats'];
 const state = () => ({
-  ageOk: true, lang: LANG, speed: 3, help: true, sound: false, vib: false,
+  ageOk: true, lang: LANG, noTips: 1, learnDone: true, speed: 3, help: true, sound: false, vib: false,
   coach: Object.fromEntries(routes.map(r => [r, 1])),
   xp: 640, dayStreak: 6, dayBest: 6, lastDay: today, bonusDay: today,
   bank: 1240, vpBank: 1000, s21Bank: 1000,

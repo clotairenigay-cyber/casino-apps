@@ -96,4 +96,8 @@ die = f'<g transform="translate(68 69) rotate(14)"><rect x="-14" y="-12" width="
       ''.join(f'<circle cx="{x}" cy="{y}" r="3.3" fill="#d1312f"/>' for x, y in [(-7.5, -7.5), (0, 0), (7.5, 7.5)]) + '</g>'
 tile('bets', '#2f8a6e', '#0c2c23', wheel + die)
 
+# Comptage : deux cartes et le +1 du Hi-Lo
+tile('counting', '#3f7a2a', '#16330f',
+     card(33, 46, -14, '5', 's') + card(61, 46, 12, '6', 'h') + chip(68, 72, 15, GOLD, GOLD2, '+1'))
+
 print('logos :', sorted(p.name for p in OUT.glob('*.svg')))

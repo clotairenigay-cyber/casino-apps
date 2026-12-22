@@ -27,7 +27,6 @@ const STEPS = [
 ];
 
 export function mount(root, setStats) {
-  setStats([[st.learnDone ? '✓' : '–', t('tutoriel')], [STEPS.length, t('étapes')], [t('2 min'), t('durée')]]);
   let k = 0, sub = -1, d = [], p = [], say = '', act = null, busy = false, done = false, cur = 0;
   const load = () => { const s = STEPS[k]; d = s.d ? s.d.map(c => ({ ...c })) : []; p = s.p ? s.p.map(h => h.map(c => ({ ...c }))) : []; say = s.say; act = s.act || null; sub = -1; cur = 0; };
   const hand = (cs, on) => `<div class="hand${on ? ' on' : ''}"><div class="cards">${cs.map(c => cardH(c)).join('')}</div><div class="ht">${cs.some(c => c.hidden) ? '&nbsp;' : total(cs)}</div></div>`;
@@ -47,10 +46,9 @@ export function mount(root, setStats) {
         ${isCount ? `<div class="zone">${t('Cartes vues')}</div><div class="hands"><div class="hand"><div class="cards">${s.count.map(c => cardH(c)).join('')}</div></div></div>`
           : `<div class="zone">${t('Croupier')}</div><div class="hands">${hand(d)}</div><div class="zone" style="margin-top:8px">${t('Toi')}</div><div class="hands">${p.map((h, i) => hand(h, p.length > 1 && i === cur)).join('')}</div>`}
       </section>
-      <div class="coach" aria-live="polite">${say}</div>
-      <div class="dock">${isCount
+      <div class="dock"><div class="coach" aria-live="polite">${say}</div><div id="lact">${isCount
         ? `<div class="acts three">${[-1, 0, 1].map(v => `<button class="cnt-b" data-c="${v}">${v > 0 ? '+1' : v < 0 ? '−1' : '0'}</button>`).join('')}</div>`
-        : act ? `<div class="acts guide">${actBtns(a => a !== act)}</div>` : `<button class="deal" id="nx">${k + 1 < STEPS.length ? t('Main suivante') : t('Terminer')}</button>`}</div></div>`;
+        : act ? `<div class="acts guide">${actBtns(a => (a === 'R' ? 'hide' : a !== act))}</div>` : `<button class="deal" id="nx">${k + 1 < STEPS.length ? t('Main suivante') : t('Terminer')}</button>`}</div></div></div>`;
     if (act) root.querySelector(`[data-a="${act}"]`).classList.add('pulse');
   }
   async function step() {
@@ -81,11 +79,11 @@ export function mount(root, setStats) {
     const c = e.target.closest('[data-c]');
     if (c) {
       const ok = +c.dataset.c === STEPS[k].ans;
-      say = ok ? t('✓ Exact : +1 −1 +1 0 −1 = <b>0</b>. Au casino, tu gardes ce total en tête pendant tout le sabot.') : t('Presque : +1 (le 2) −1 (le K) +1 (le 5) 0 (le 9) −1 (l’As) = <b>0</b>.');
+      say = ok ? t('Exact : +1 −1 +1 0 −1 = <b>0</b>. Au casino, tu gardes ce total en tête pendant tout le sabot.') : t('Presque : +1 (le 2) −1 (le K) +1 (le 5) 0 (le 9) −1 (l’As) = <b>0</b>.');
       sfx(ok ? 'ok' : 'bad');
       act = null;
       root.querySelector('.coach').innerHTML = say;
-      root.querySelector('.dock').innerHTML = `<button class="deal" id="nx">${t('Terminer')}</button>`;
+      root.querySelector('#lact').innerHTML = `<button class="deal" id="nx">${t('Terminer')}</button>`;
       return;
     }
     if (e.target.closest('#nx')) next();

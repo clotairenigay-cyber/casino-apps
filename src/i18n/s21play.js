@@ -28,8 +28,6 @@ export default {
     'Sabot : {n} cartes restantes avant la carte de coupe': 'Shoe: {n} cards left before the cut card',
     'Bonus : {b}': 'Bonus: {b}',
     'Ta banque fictive est vide. Recharge-la pour continuer (argent fictif).': 'Your play bankroll is empty. Refill it to keep going (play money).',
-    'Recharger 1 000 $': 'Refill $1,000',
-    'Ici, chaque décision est comparée à la charte du Spanish 21. Avec 3 cartes ou plus, la bonne action peut changer : vise les bonus du 21 à 5 cartes.': 'Here every decision is checked against the Spanish 21 chart. With 3 or more cards the right play can change: go for the 5-card 21 bonuses.',
   },
   es: {
     'Une vraie table de Spanish 21 avec ses bonus. L’appli te corrige à chaque décision.': 'Una mesa real de Spanish 21 con sus bonos. La app te corrige en cada decisión.',
@@ -59,8 +57,6 @@ export default {
     'Sabot : {n} cartes restantes avant la carte de coupe': 'Zapato: quedan {n} cartas antes de la carta de corte',
     'Bonus : {b}': 'Bono: {b}',
     'Ta banque fictive est vide. Recharge-la pour continuer (argent fictif).': 'Tu banca ficticia está vacía. Recárgala para seguir (dinero ficticio).',
-    'Recharger 1 000 $': 'Recargar 1000 $',
-    'Ici, chaque décision est comparée à la charte du Spanish 21. Avec 3 cartes ou plus, la bonne action peut changer : vise les bonus du 21 à 5 cartes.': 'Aquí cada decisión se compara con la tabla del Spanish 21. Con 3 cartas o más, la jugada correcta puede cambiar: busca los bonos del 21 con 5 cartas.',
   },
   pt: {
     'Une vraie table de Spanish 21 avec ses bonus. L’appli te corrige à chaque décision.': 'Uma mesa de verdade de Spanish 21 com seus bônus. O app te corrige a cada decisão.',
@@ -90,8 +86,6 @@ export default {
     'Sabot : {n} cartes restantes avant la carte de coupe': 'Sapato: faltam {n} cartas até a carta de corte',
     'Bonus : {b}': 'Bônus: {b}',
     'Ta banque fictive est vide. Recharge-la pour continuer (argent fictif).': 'Sua banca fictícia está vazia. Recarregue para continuar (dinheiro fictício).',
-    'Recharger 1 000 $': 'Recarregar 1.000 $',
-    'Ici, chaque décision est comparée à la charte du Spanish 21. Avec 3 cartes ou plus, la bonne action peut changer : vise les bonus du 21 à 5 cartes.': 'Aqui cada decisão é comparada com a tabela do Spanish 21. Com 3 cartas ou mais, a jogada certa pode mudar: mire nos bônus do 21 com 5 cartas.',
   },
   de: {
     'Une vraie table de Spanish 21 avec ses bonus. L’appli te corrige à chaque décision.': 'Ein echter Spanish-21-Tisch mit seinen Boni. Die App korrigiert jede deiner Entscheidungen.',
@@ -121,7 +115,5 @@ export default {
     'Sabot : {n} cartes restantes avant la carte de coupe': 'Shoe: noch {n} Karten bis zur Schnittkarte',
     'Bonus : {b}': 'Bonus: {b}',
     'Ta banque fictive est vide. Recharge-la pour continuer (argent fictif).': 'Deine Spielgeld-Bankroll ist leer. Lade sie auf, um weiterzuspielen (Spielgeld).',
-    'Recharger 1 000 $': '1.000 $ aufladen',
-    'Ici, chaque décision est comparée à la charte du Spanish 21. Avec 3 cartes ou plus, la bonne action peut changer : vise les bonus du 21 à 5 cartes.': 'Hier wird jede Entscheidung mit der Spanish-21-Tabelle verglichen. Mit 3 oder mehr Karten kann sich der richtige Zug ändern: Ziel auf die Boni für 21 mit 5 Karten.',
   },
 };

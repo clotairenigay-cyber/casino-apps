@@ -1,8 +1,4 @@
 /* Examens par jeu et diplômes (src/go/exam.js) */
-.ex2 .exintro{display:flex;gap:14px;align-items:center;margin:14px 0 10px}
-.ex2 .exintro .dico .ic{width:44px;height:44px}
-.ex2 .exintro h2{font-size:clamp(26px,7vw,34px)}
-.ex2 .exintro p{margin:4px 0 0;color:var(--mut);font-size:14.5px;line-height:1.4}
 .ex2 .exsteps{list-style:none;counter-reset:s;margin:0 0 14px;padding:10px 12px;display:grid;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;font-size:14px;line-height:1.35}
 .ex2 .exsteps li{counter-increment:s;display:flex;gap:10px;align-items:center}
 .ex2 .exsteps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--gold);color:var(--dark);font:700 12px Outfit,sans-serif}
@@ -26,11 +22,11 @@
 .ex2 .diplist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ex2 .dipt{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 4px 10px;border-radius:12px;color:var(--ink);text-align:center;
   background:radial-gradient(circle at 50% 35%,#1a5c3c,#0b2e1f 80%);border:1px solid rgba(242,193,78,.6);box-shadow:inset 0 0 0 3px #0b2e1f,inset 0 0 0 4px rgba(242,193,78,.45)}
-.ex2 .dipt i{font:600 9.5px/1 Outfit,sans-serif;font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.ex2 .dipt i{font:600 12px/1 Outfit,sans-serif;font-style:normal;letter-spacing:.04em;text-transform:uppercase;color:var(--gold)}
 .ex2 .dipt .logo{width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 2px var(--gold);margin:4px 0 2px}
 .ex2 .dipt b{font:600 12.5px/1.15 Outfit,sans-serif;min-height:2.3em;display:flex;align-items:center}
 .ex2 .dipt span{font:700 16px/1 Outfit,sans-serif;color:var(--gold)}
-.ex2 .dipt small{font-size:10.5px;color:var(--mut)}
+.ex2 .dipt small{font-size:12px;color:var(--mut)}
 /* Intro et fin */
 .ex2.daily .dgame{margin-bottom:4px}
 .ex2.daily .big-box .dgame .logo{width:40px;height:40px;border-radius:10px}

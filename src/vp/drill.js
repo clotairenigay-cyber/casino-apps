@@ -17,9 +17,10 @@ export function mount(root, setStats) {
     </section>
     <div class="dock"><button class="deal" id="go">${t('Valider')}</button></div>
     <section class="opts">
-      <div class="box"><h2>${t('Machine')}</h2><div id="tables"></div>
+      <details class="box fold"><summary>${t('Changer de machine')}</summary><div id="tables"></div></details>
+      <div class="box">
         <label class="tog">${t('Revoir surtout mes erreurs')} <span id="errN" class="small" style="margin:0 auto 0 0"></span><input type="checkbox" id="review" ${st.vpReview ? 'checked' : ''}></label>
-        <p class="small">${t('Touches : 1 à 5 pour garder une carte, Entrée pour valider.')}</p></div>
+        <p class="small keys">${t('Touches : 1 à 5 pour garder une carte, Entrée pour valider.')}</p></div>
       <div class="box" id="pay"></div>
     </section>
   </div>`;

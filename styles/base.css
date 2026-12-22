@@ -1,4 +1,4 @@
-:root{color-scheme:dark;--bg:#0b2e1f;--felt:#11402b;--ink:#f3f6f1;--mut:#b9d3c3;--line:rgba(255,255,255,.16);--panel:rgba(0,0,0,.2);--gold:#f2c14e;--H:#ece7dc;--S:#f2c14e;--D:#5aaaf2;--P:#b994f2;--R:#f07465;--dark:#10221a;--nav:64px;--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top)}
+:root{color-scheme:dark;--bg:#0b2e1f;--felt:#11402b;--ink:#f3f6f1;--mut:#b9d3c3;--line:rgba(255,255,255,.16);--panel:rgba(0,0,0,.2);--gold:#f2c14e;--H:#ece7dc;--S:#f2c14e;--D:#5aaaf2;--P:#b994f2;--R:#f07465;--dark:#10221a;--btn:#ece7dc;--nav:64px;--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;overscroll-behavior-y:none}
@@ -18,7 +18,7 @@ input{font-size:16px}
 .gate{min-height:100dvh;display:grid;place-items:center;padding:calc(24px + var(--st)) 16px calc(24px + var(--sb))}
 .gbox{max-width:460px;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:28px 22px;text-align:center}
 .gbox h1{font-size:34px;margin:12px 0 6px}
-.gbox p{color:var(--mut);margin:0 0 12px}
+.gbox p{color:var(--mut);margin:0 0 12px}.gbox .deal+.small{margin:12px 0 0}
 .gbox ul{text-align:start;padding-left:20px;margin:0 0 20px;font-size:15px}
 .gbox li{margin:6px 0}
 
@@ -42,8 +42,9 @@ a.game:active{transform:scale(.98)}
 .page{padding-bottom:calc(var(--nav) + var(--sb))}
 .rail{position:fixed;z-index:20;left:0;right:0;bottom:0;display:flex;background:#07231a;border-top:1px solid var(--line);padding-bottom:var(--sb)}
 .rail .brand{display:none}
-.rail .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:var(--nav);text-decoration:none;font-size:11.5px;color:var(--mut);font-weight:500}
-.rail .tab i{font-style:normal;font-size:20px;line-height:1}
+.rail .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:var(--nav);text-decoration:none;font-size:12px;color:var(--mut);font-weight:500;position:relative}
+.rail .dot{position:absolute;top:6px;left:calc(50% + 8px)}
+.dot{display:inline-block;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#c93a28;color:#fff;font:700 12px/18px Inter,sans-serif;font-style:normal;text-align:center}
 .rail .tab[aria-current]{color:var(--gold)}
 @media (min-width:900px){
   .page{padding-bottom:0;margin-left:96px}
@@ -52,8 +53,25 @@ a.game:active{transform:scale(.98)}
   .rail .tab{flex:none;height:72px;font-size:12.5px}
 }
 .hdr{padding:calc(14px + var(--st)) 0 6px}
-.top{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
-.back{display:inline-block;color:var(--mut);text-decoration:none;font-size:14px;margin-bottom:4px;padding:6px 0}
+.top{margin-top:8px;display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+.htop{display:flex;align-items:center;gap:4px;min-height:44px}
+.htop h1{flex:1}
+.back,.help{flex:none;display:grid;place-items:center;width:44px;height:44px;color:var(--mut);background:transparent;border-radius:12px;padding:0}
+.back{margin-left:-12px}.help{margin-right:-10px}
+.back .ic,.help .ic{width:24px;height:24px}
+@media (hover:hover){.back:hover,.help:hover{color:var(--ink)}}
+/* Sections d'un jeu : une seule ligne, qui glisse si elle dépasse */
+.subnav{display:flex;gap:4px;margin:4px -16px 0;padding:0 16px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.subnav::-webkit-scrollbar{display:none}
+.subnav a{flex:none;display:grid;place-items:center;min-height:44px;padding:0 12px;color:var(--mut);text-decoration:none;font-weight:600;font-size:15px;border-bottom:3px solid transparent}
+.subnav a:first-child{margin-left:-12px}
+.subnav a[aria-current]{color:var(--ink);border-color:var(--gold)}
+@media (hover:hover){.subnav a:hover{color:var(--ink)}}
+/* Examen en cours : plus rien autour de la question */
+.focus .rail,.focus .hdr,.focus .foot{display:none}
+.focus .page{padding-bottom:0;margin-left:0}
+.focus #view{padding-top:var(--st)}
+.focus .dock{bottom:0;padding-bottom:calc(12px + var(--sb))}
 .hdr h1{font-size:clamp(26px,5.5vw,40px)}
 .stats{display:flex;gap:8px;flex-wrap:wrap}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 12px;text-align:center;min-width:86px}
@@ -76,12 +94,12 @@ a.game:active{transform:scale(.98)}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin:18px 0}
 .tog{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-size:15px;cursor:pointer}
 .tog input{width:22px;height:22px;accent-color:var(--gold);flex:none}
-.reset{background:transparent;color:var(--mut);text-decoration:underline;padding:0;min-height:32px;font-size:13px}
+.reset{background:transparent;color:var(--mut);text-decoration:underline;text-underline-offset:3px;padding:0 4px;min-height:44px;font-size:14px}
 @media (max-width:520px){
-.hdr{padding-top:calc(6px + var(--st))}.back{padding:2px 0;margin:0}
+.hdr{padding-top:calc(2px + var(--st))}
 .hdr h1{font-size:22px}.hdr .sub{display:none}
-.top{gap:8px}.stats{width:100%;flex-wrap:nowrap;gap:6px}
-.stat{flex:1;min-width:0;padding:4px 6px}.stat b{font-size:17px}.stat span{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.top{gap:0;margin:0}.stats{width:100%;flex-wrap:nowrap;gap:8px;align-items:flex-start}.stats:not(:empty){margin-top:8px}
+.stat{flex:1;min-width:0;padding:0;border:0;background:none;box-shadow:none!important}.stat b{display:block;font-size:16px;line-height:1.2}.stat span{display:block;font-size:12px;line-height:1.2;white-space:normal;overflow:visible}
 }
 /* Icônes et logos */
 .ic{width:1.25em;height:1.25em;flex:none;vertical-align:-.25em}
@@ -90,11 +108,31 @@ a.game:active{transform:scale(.98)}
 .rail .tab .ic{width:22px;height:22px}
 /* Retour tactile : les boutons répondent à la pression */
 :root{--ease-out:cubic-bezier(.23,1,.32,1)}
-button,.tile,.cta,.game,.pcard{transition:transform 160ms var(--ease-out)}
-button:active:not(:disabled),.tile:active,.cta:active,.game:active,.pcard:active{transform:scale(.97)}
-.langs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 14px}.langs .chip{min-height:36px;padding:0 12px;font-size:14px}
-.tog select{font:inherit;font-size:15px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin-left:auto}
+button,.tile,.cta,.game{transition:transform 160ms var(--ease-out)}
+button:active:not(:disabled),.tile:active,.cta:active,.game:active:active{transform:scale(.97)}
+.langs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 14px}.langs .chip{min-height:44px;padding:0 12px;font-size:14px}
+.tog select{font:inherit;font-size:15px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 8px;min-height:44px;max-width:60%;margin-left:auto}
 /* Accueil : les jeux arrivent en cascade à la première ouverture seulement (classe .intro posée par src/ui/look.js) */
 .intro .games .game{animation:gin 320ms var(--ease-out) both}
 .intro .games .game:nth-child(1){animation-delay:0ms}.intro .games .game:nth-child(2){animation-delay:45ms}.intro .games .game:nth-child(3){animation-delay:85ms}.intro .games .game:nth-child(4){animation-delay:120ms}.intro .games .game:nth-child(5){animation-delay:150ms}.intro .games .game:nth-child(6){animation-delay:175ms}.intro .games .game:nth-child(7){animation-delay:195ms}.intro .games .game:nth-child(8){animation-delay:210ms}
 @keyframes gin{from{opacity:0;transform:translateY(8px)}}
+
+@media (max-width:600px){
+  .gate{padding:calc(10px + var(--st)) 12px calc(10px + var(--sb))}
+  .gbox{padding:16px 16px 14px}.gbox h1{font-size:28px;margin:6px 0 4px}
+  .gbox ul{font-size:14px;line-height:1.4;margin-bottom:12px}.gbox p{font-size:14.5px;line-height:1.4;margin-bottom:8px}
+  .langs{margin-bottom:10px}.langs .chip{padding:0 10px}
+}
+/* Blocs repliables : réglages de table, règles, badges */
+.fold{align-self:start}
+.fold>summary,.more>summary{display:flex;align-items:center;gap:8px;min-height:44px;font:600 16px/1.3 Outfit,sans-serif}
+.fold{padding-top:6px;padding-bottom:6px}.fold[open]{padding-bottom:14px}
+.more>summary{color:var(--mut);font-size:15px}
+.mch{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.25;padding:6px 12px;min-height:48px}
+.mch small{font-size:12.5px;font-weight:500;opacity:.85}
+.gloss{margin:4px 0 0}.gloss div{padding:10px 0;border-bottom:1px solid var(--line)}.gloss div:last-child{border:0}
+.gloss dt{font:600 16px/1.3 Outfit,sans-serif}.gloss dd{margin:2px 0 0;color:var(--mut);font-size:15px;line-height:1.45}
+.call{display:flex;align-items:center;min-height:44px;color:var(--goldt,var(--gold));text-underline-offset:3px}
+/* Touches du clavier : seulement s'il y a une souris, donc un clavier */
+.keys,.acts button .k{display:none!important}
+@media (hover:hover) and (pointer:fine){.keys{display:block!important}.acts button .k{display:block!important}}

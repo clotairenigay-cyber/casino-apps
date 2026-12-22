@@ -1,4 +1,4 @@
-import { loc, lang } from '../i18n.js';
+import { loc, lang, t } from '../i18n.js';
 export const sleep = ms => new Promise(res => setTimeout(res, ms));
 const fmt = n => Math.abs(n).toLocaleString(loc(), { maximumFractionDigits: 2 });
 export const sgn = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toLocaleString(loc(), { maximumFractionDigits: 1 });
@@ -24,4 +24,34 @@ export function onKey(fn) {
   const h = e => { if (e.metaKey || e.ctrlKey || e.altKey) return; fn(e); };
   document.addEventListener('keydown', h);
   return () => document.removeEventListener('keydown', h);
+}
+
+/** « Tu as choisi : … », sous le titre d'une correction. */
+export const chose = name => `<p class="chose">${t('Tu as choisi : {b}', { b: name })}</p>`;
+
+/** Remet la banque fictive à zéro de départ (bouton neutre, sans gain mis en avant). */
+export const bankBtn = (id = 'bankReset') => `<button class="reset" id="${id}">${t('Recharger la banque')}</button>`;
+
+/**
+ * Quand une correction s'affiche, fait défiler juste assez pour garder les cartes au-dessus d'elle,
+ * puis revient où on était à la main suivante. Renvoie la fonction pour arrêter.
+ */
+export function watchFb(view) {
+  let y0 = null;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const go = y => scrollTo({ top: y, behavior: still ? 'auto' : 'smooth' });
+  const look = () => {
+    const fb = view.querySelector('.dock .fb.show');
+    if (!fb) { if (y0 !== null) { go(y0); y0 = null; } return; }
+    if (y0 !== null) return;
+    const dk = fb.closest('.dock'), tb = view.querySelector('.table'), rail = document.querySelector('.rail');
+    const low = rail && innerWidth < 900 ? rail.getBoundingClientRect().top : innerHeight;
+    const over = getComputedStyle(dk).position === 'sticky'
+      ? (tb ? tb.getBoundingClientRect().bottom + 6 - dk.getBoundingClientRect().top : 0)
+      : dk.getBoundingClientRect().bottom + 8 - low;
+    if (over > 1) { y0 = scrollY; go(y0 + over); }
+  };
+  const mo = new MutationObserver(look);
+  mo.observe(view, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+  return () => mo.disconnect();
 }

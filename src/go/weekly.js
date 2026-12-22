@@ -5,7 +5,7 @@ import { st, save } from '../state.js';
 import { addXp, seeded, sfx, buzz, toast, checkBadges } from '../progress.js';
 import { dayOf, addDays, reviewsBetween, masteredBetween, ensure } from './rev.js';
 import { ic, logo } from '../ui/icons.js';
-import { money, num } from '../ui/util.js';
+import { num } from '../ui/util.js';
 import { t } from '../i18n.js';
 
 /** Compteurs cumulés de chaque jeu (une décision ou une main = 1). */
@@ -23,7 +23,7 @@ export function weekOf(today = dayOf()) {
 }
 
 /**
- * Objectifs possibles : [id, famille, cible, récompense XP, argent fictif, icône, lien, progression(S, semaine), dispo(S)?].
+ * Objectifs possibles : [id, famille, cible, récompense XP, icône, lien, progression(S, semaine), dispo(S)?].
  * Une seule par famille dans la semaine.
  */
 const inWeek = (d, w) => d >= w.id && d <= w.end;
@@ -31,22 +31,22 @@ const hist = (S, w, f) => Object.entries(S.hist || {}).reduce((a, [d, h]) => a +
 const delta = (S, g) => Math.max(0, count(S, g) - ((S.week && S.week.base && S.week.base[g]) || 0));
 const hasRev = n => S => Object.keys(ensure(S)).length >= n;
 export const POOL = [
-  ['ok100', 'ok', 100, 150, 200, 'check', '#bj-drill', (S, w) => hist(S, w, h => h[0])],
-  ['ok250', 'ok', 250, 300, 400, 'check', '#bj-drill', (S, w) => hist(S, w, h => h[0])],
-  ['daily3', 'daily', 3, 200, 250, 'calendar', '#go-daily', (S, w) => Object.keys(S.dailyLog || {}).filter(d => inWeek(d, w)).length],
-  ['daily5', 'daily', 5, 300, 400, 'calendar', '#go-daily', (S, w) => Object.keys(S.dailyLog || {}).filter(d => inWeek(d, w)).length],
-  ['perfect', 'daily', 1, 250, 300, 'star', '#go-daily', (S, w) => Object.entries(S.dailyLog || {}).filter(([d, r]) => inWeek(d, w) && r.score >= 18).length],
-  ['rev20', 'rev', 20, 200, 250, 'target', '#go-review', (S, w) => reviewsBetween(S, w.id, w.end), hasRev(5)],
-  ['rev40', 'rev', 40, 300, 400, 'target', '#go-review', (S, w) => reviewsBetween(S, w.id, w.end), hasRev(10)],
-  ['master5', 'rev', 5, 300, 400, 'shield', '#go-review', (S, w) => masteredBetween(S, w.id, w.end), hasRev(8)],
-  ['vp50', 'game', 50, 200, 250, 'cards', '#vp-play', S => delta(S, 'vp')],
-  ['bj60', 'game', 60, 200, 250, 'spade', '#bj-real', S => delta(S, 'bj')],
-  ['s21_30', 'game', 30, 200, 250, 'diamond', '#s21-play', S => delta(S, 's21')],
-  ['pk30', 'game', 30, 200, 250, 'club', '#pk-pre', S => delta(S, 'pk') + delta(S, 'uth') + delta(S, 'tcp')],
-  ['games3', 'games', 3, 150, 200, 'grid', '#accueil', S => Object.keys(GROUPS).filter(g => delta(S, g) > 0 || (S.week && S.week.seen && S.week.seen[g])).length],
-  ['games5', 'games', 5, 300, 400, 'grid', '#accueil', S => Object.keys(GROUPS).filter(g => delta(S, g) > 0 || (S.week && S.week.seen && S.week.seen[g])).length],
-  ['days4', 'days', 4, 200, 250, 'flame', '#go-daily', (S, w) => hist(S, w, h => (h[1] > 0 ? 1 : 0))],
-  ['days6', 'days', 6, 350, 500, 'flame', '#go-daily', (S, w) => hist(S, w, h => (h[1] > 0 ? 1 : 0))],
+  ['ok100', 'ok', 100, 150, 'check', '#bj-drill', (S, w) => hist(S, w, h => h[0])],
+  ['ok250', 'ok', 250, 300, 'check', '#bj-drill', (S, w) => hist(S, w, h => h[0])],
+  ['daily3', 'daily', 3, 200, 'calendar', '#go-daily', (S, w) => Object.keys(S.dailyLog || {}).filter(d => inWeek(d, w)).length],
+  ['daily5', 'daily', 5, 300, 'calendar', '#go-daily', (S, w) => Object.keys(S.dailyLog || {}).filter(d => inWeek(d, w)).length],
+  ['perfect', 'daily', 1, 250, 'star', '#go-daily', (S, w) => Object.entries(S.dailyLog || {}).filter(([d, r]) => inWeek(d, w) && r.score >= 18).length],
+  ['rev20', 'rev', 20, 200, 'target', '#go-review', (S, w) => reviewsBetween(S, w.id, w.end), hasRev(5)],
+  ['rev40', 'rev', 40, 300, 'target', '#go-review', (S, w) => reviewsBetween(S, w.id, w.end), hasRev(10)],
+  ['master5', 'rev', 5, 300, 'shield', '#go-review', (S, w) => masteredBetween(S, w.id, w.end), hasRev(8)],
+  ['vp50', 'game', 50, 200, 'cards', '#vp-play', S => delta(S, 'vp')],
+  ['bj60', 'game', 60, 200, 'spade', '#bj-real', S => delta(S, 'bj')],
+  ['s21_30', 'game', 30, 200, 'diamond', '#s21-play', S => delta(S, 's21')],
+  ['pk30', 'game', 30, 200, 'club', '#pk-pre', S => delta(S, 'pk') + delta(S, 'uth') + delta(S, 'tcp')],
+  ['games3', 'games', 3, 150, 'grid', '#accueil', S => Object.keys(GROUPS).filter(g => delta(S, g) > 0 || (S.week && S.week.seen && S.week.seen[g])).length],
+  ['games5', 'games', 5, 300, 'grid', '#accueil', S => Object.keys(GROUPS).filter(g => delta(S, g) > 0 || (S.week && S.week.seen && S.week.seen[g])).length],
+  ['days4', 'days', 4, 200, 'flame', '#go-daily', (S, w) => hist(S, w, h => (h[1] > 0 ? 1 : 0))],
+  ['days6', 'days', 6, 350, 'flame', '#go-daily', (S, w) => hist(S, w, h => (h[1] > 0 ? 1 : 0))],
 ];
 const BY = Object.fromEntries(POOL.map(p => [p[0], p]));
 /** Logo de jeu affiché à la place d'une icône pour les objectifs liés à un jeu. */
@@ -70,7 +70,7 @@ export function label(id, n) {
 
 /** Choix des 3 objectifs d'une semaine : même graine pour tout le monde, une famille chacun. */
 export function pick(weekId, S = st) {
-  const rnd = seeded('btc-week-' + weekId), pool = POOL.filter(p => !p[8] || p[8](S));
+  const rnd = seeded('btc-week-' + weekId), pool = POOL.filter(p => !p[7] || p[7](S));
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   const out = [], fam = new Set();
   for (const p of pool) if (!fam.has(p[1]) && out.length < 3) { fam.add(p[1]); out.push(p[0]); }
@@ -95,9 +95,9 @@ export function track(key, S = st, today = dayOf()) {
 export function goals(S = st, today = dayOf()) {
   const W = ensureWeek(S, today), w = weekOf(today);
   return W.goals.filter(id => BY[id]).map(id => {
-    const [, , target, xp, chips, icon, href, prog] = BY[id];
+    const [, , target, xp, icon, href, prog] = BY[id];
     const cur = Math.min(target, prog(S, w));
-    return { id, target, cur, done: cur >= target, claimed: !!W.claimed[id], xp, chips, icon, href, label: label(id, target) };
+    return { id, target, cur, done: cur >= target, claimed: !!W.claimed[id], xp, icon, href, label: label(id, target) };
   });
 }
 /** Récupère la récompense d'un objectif rempli. Renvoie la récompense, ou null. */
@@ -105,13 +105,12 @@ export function claim(id, S = st, today = dayOf()) {
   const g = goals(S, today).find(x => x.id === id);
   if (!g || !g.done || g.claimed) return null;
   S.week.claimed[id] = today;
-  S.bank = (S.bank ?? 1000) + g.chips; S.vpBank = (S.vpBank ?? 1000) + g.chips;
-  return { xp: g.xp, chips: g.chips };
+  return { xp: g.xp };
 }
 /** Nombre d'objectifs remplis dont la récompense attend (pour un badge). */
 export const claimable = (S = st, today = dayOf()) => goals(S, today).filter(g => g.done && !g.claimed).length;
 
-/** Carte HTML des objectifs de la semaine (accueil, profil). */
+/** Carte HTML des objectifs de la semaine (profil, bilan de révision). */
 export function weeklyCard(S = st, today = dayOf()) {
   const G = goals(S, today), w = weekOf(today), done = G.filter(g => g.claimed).length;
   const left = w.left === 0 ? t('Dernier jour pour les finir') : w.left === 1 ? t('Encore 1 jour') : t('Encore {n} jours', { n: w.left });
@@ -119,7 +118,7 @@ export function weeklyCard(S = st, today = dayOf()) {
     <div class="wkh"><h2>${t('Objectifs de la semaine')}</h2><span class="small">${done}/${G.length} · ${left}</span></div>
     <ul class="wkl">${G.map(g => {
       const pct = Math.round(g.cur / g.target * 100), pic = LOGO[g.id] ? logo(LOGO[g.id], 30) : ic(g.icon);
-      const reward = `+${num(g.xp)} XP · +${money(g.chips)}`;
+      const reward = `+${num(g.xp)} XP`;
       const act = g.claimed ? `<span class="wkok">${ic('check')}<span>${t('Récupéré')}</span></span>`
         : g.done ? `<button class="wkc" data-wclaim="${g.id}">${ic('gift')}${t('Récupérer')}</button>`
           : `<a class="wkgo" href="${g.href}" aria-label="${t('Y aller')} : ${g.label}">${t('Y aller')}</a>`;
@@ -127,12 +126,7 @@ export function weeklyCard(S = st, today = dayOf()) {
         <span class="wkm"><b>${g.label}</b><span class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${g.target}" aria-valuenow="${g.cur}"><i style="width:${pct}%"></i></span>
         <small>${num(g.cur)} / ${num(g.target)} · ${reward}</small></span>${act}</li>`;
     }).join('')}</ul>
-    <p class="small">${t('Les récompenses sont en argent fictif. Nouveaux objectifs chaque lundi.')}</p></section>`;
-}
-/** Résumé pour une ligne repliée : objectifs remplis, à récupérer, total. */
-export function weeklyStatus(S = st, today = dayOf()) {
-  const G = goals(S, today);
-  return { got: G.filter(g => g.claimed).length, ready: G.filter(g => g.done && !g.claimed).length, total: G.length };
+    <p class="small">${t('Nouveaux objectifs chaque lundi.')}</p></section>`;
 }
 /** Branche les boutons « Récupérer » d'une carte affichée dans root ; redraw() redessine l'écran. */
 export function bindWeekly(root, redraw) {
@@ -141,8 +135,8 @@ export function bindWeekly(root, redraw) {
     if (!b) return;
     const r = claim(b.dataset.wclaim);
     if (!r) return;
-    addXp(r.xp); checkBadges(); save(); sfx('chip'); buzz(20);
-    toast(`<span class="ti">${ic('gift')}</span><b>${t('Objectif rempli')}</b> +${num(r.xp)} XP · +${money(r.chips)} ${t('fictifs')}`, 3200);
+    addXp(r.xp); checkBadges(); save(); sfx('level'); buzz(20);
+    toast(`<span class="ti">${ic('gift')}</span><b>${t('Objectif rempli')}</b> +${num(r.xp)} XP`, 3200);
     if (redraw) redraw();
   };
   if (root.__wk) root.removeEventListener('click', root.__wk); // un seul écouteur, même si l'écran est redessiné

@@ -3,7 +3,7 @@ import { shuffled, eval3, nameOf } from '../pk/cards.js';
 import { cardsH, choiceH, mark } from '../pk/ui.js';
 import { tcpPlay, tcpSettle } from './rules.js';
 import { st, save } from '../state.js';
-import { money, onKey } from '../ui/util.js';
+import { money, onKey, bankBtn } from '../ui/util.js';
 import { record, tipOnce, sfx } from '../progress.js';
 import { t } from '../i18n.js';
 
@@ -26,6 +26,7 @@ export function mount(root, setStats) {
         <p>${t('Le croupier se qualifie avec Dame ou mieux. S’il ne se qualifie pas : ante payée 1 pour 1, mise Jouer rendue. Sinon, la meilleure main gagne l’ante et la mise Jouer.')}</p>
         <table class="pay"><caption>${t('Bonus d’ante (toujours payé si tu joues)')}</caption><tr><th>${t('Quinte flush')}</th><td>${t('{a} pour {b}', { a: 5, b: 1 })}</td></tr><tr><th>${t('Brelan')}</th><td>${t('{a} pour {b}', { a: 4, b: 1 })}</td></tr><tr><th>${t('Quinte')}</th><td>${t('{a} pour {b}', { a: 1, b: 1 })}</td></tr></table>
         <p class="small">${t('La mise annexe « Pair Plus » (1, 3, 6, 30, 40 pour 1) coûte 7,3 % : à éviter.')}</p></div>
+      <p class="small">${t('Banque fictive')} : ${bankBtn()}</p>
     </section>
   </div>`;
   const $ = id => root.querySelector('#' + id);
@@ -64,6 +65,7 @@ export function mount(root, setStats) {
     if (done && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); deal(); }
     else if (!done && e.key === '1') answer('1'); else if (!done && e.key === '2') answer('0');
   });
+  $('bankReset').onclick = () => { st.tcpBank = 1000; save(); stats(); };
   stats(); deal();
   return off;
 }

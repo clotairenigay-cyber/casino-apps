@@ -83,10 +83,9 @@ export function mount(root, setStats) {
       ? `<div class="rk-cta">${st.dailyLog && st.dailyLog[dayOf()] ? `<p class="small">${t('Ton score arrive dans quelques secondes.')}</p>` : `<p>${t('Fais le défi du jour pour entrer au classement : seule la première tentative compte.')}</p><a class="deal rk-a" href="#go-daily">${t('Faire le défi du jour')}</a>`}</div>`
       : `<div class="rk-cta"><p class="small">${t('Joue juste pour gagner de l’XP : tu entres au classement de la semaine à la prochaine sauvegarde.')}</p></div>`;
     root.innerHTML = `<div class="rank">
-      <div class="rk-tabs" role="tablist">${[['day', t('Défi du jour')], ['week', t('Semaine')]].map(([k, n]) => `<button class="chip" role="tab" data-tab="${k}" aria-selected="${tab === k}" aria-pressed="${tab === k}">${n}</button>`).join('')}</div>
+      <div class="rk-tabs" role="group" aria-label="${t('Classement')}">${[['day', t('Défi du jour')], ['week', t('Semaine')]].map(([k, n]) => `<button class="chip" data-tab="${k}" aria-pressed="${tab === k}">${n}</button>`).join('')}</div>
       <p class="small center rk-range">${range}${tab === 'day' ? ' · ' + t('score, puis le temps le plus court') : ' · ' + t('XP gagné cette semaine')}</p>
-      ${call}${body}
-      <p class="small center rk-note">${t('Classement pour le plaisir : aucun prix, argent fictif.')}</p></div>`;
+      ${call}${body}</div>`;
     const rb = root.querySelector('#rkRetry'); if (rb) rb.onclick = get;
   }
   root.addEventListener('click', e => {

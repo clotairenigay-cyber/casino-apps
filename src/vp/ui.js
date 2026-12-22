@@ -31,9 +31,14 @@ export function payH(tableId, win = -1) {
   return `<table class="pay"><caption>${t('{name} · mise de 5', { name: tName(tb) })}</caption><tbody>${cats.map((n, i) => `<tr class="${i === win ? 'win' : ''}"><th>${t(n)}</th><td>${(tb.pay[i] * 5).toLocaleString(loc())}</td></tr>`).join('')}</tbody></table>`;
 }
 
-/** Choix de la table de paiement, regroupées par jeu. */
+/** Une machine jugée en deux mots, par rapport aux autres du même jeu. */
+const verdict = tb => {
+  const best = Math.max(...PAYTABLES.filter(x => x.game === tb.game).map(x => x.ret));
+  return tb.ret === best ? t('la meilleure') : tb.ret < 98 ? t('à éviter') : t('correcte');
+};
+/** Choix de la machine, regroupées par jeu. */
 export function tableChips(current) {
-  return ['job', 'bonus', 'deuces'].map(g => `<div class="chips" style="margin-bottom:6px">${PAYTABLES.filter(tb => tb.game === g).map(tb => `<button class="chip" data-table="${tb.id}" aria-pressed="${tb.id === current}">${tName(tb).replace('Jacks or Better ', 'JoB ').replace('Deuces Wild ', 'DW ')}</button>`).join('')}</div>`).join('');
+  return [['job', 'Jacks or Better'], ['bonus', 'Bonus Poker'], ['deuces', 'Deuces Wild']].map(([g, n]) => `<h3>${n}</h3><div class="chips">${PAYTABLES.filter(tb => tb.game === g).map(tb => `<button class="chip mch" data-table="${tb.id}" aria-pressed="${tb.id === current}">${tName(tb).replace('Jacks or Better ', '').replace('Deuces Wild ', '')}<small>${verdict(tb)}</small></button>`).join('')}</div>`).join('');
 }
 
 export const fmtEv = x => (x * 5).toLocaleString(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });

@@ -3,7 +3,7 @@ import { st, save } from '../state.js';
 import { UPL, UP } from '../bj/strategy.js';
 import { cardH, cardV, actBtns, KEYS } from '../bj/render.js';
 import { record, tipOnce } from '../progress.js';
-import { onKey, sgn } from '../ui/util.js';
+import { onKey, sgn, chose } from '../ui/util.js';
 import { DEVS, devAction } from './devdata.js';
 import { lang, t } from '../i18n.js';
 
@@ -28,7 +28,7 @@ export function mount(root, setStats) {
     <section class="table" aria-live="polite">
       <div class="tcb" id="tc"></div>
       <div class="zone">${t('Croupier')}</div><div class="cards" id="dealer"></div><div class="gap"></div>
-      <div class="zone">${t('Toi')}</div><div class="cards" id="player"></div><div class="label" id="lab"></div>
+      <div class="zone">${t('Toi')} <b id="lab"></b></div><div class="cards" id="player"></div>
     </section>
     <div class="dock"><div class="acts" id="acts"></div><div class="fb" id="fb"></div></div>
     <section class="opts"><div class="box"><h2>${t('Les écarts')}</h2><p class="small">${t('Quand le compte réel atteint l’indice, la bonne décision change. Les 18 écarts de l’« Illustrious 18 » et les 4 abandons du « Fab 4 » font l’essentiel du gain du comptage.')}</p>
@@ -46,7 +46,7 @@ export function mount(root, setStats) {
     $('player').innerHTML = cur.cards.map(v => cardH(cardV(v))).join('');
     $('lab').textContent = d.ins ? t('Le croupier montre un As : assurance ?') : d.label;
     $('acts').innerHTML = d.ins
-      ? `<button data-a="I" style="background:var(--S)">${t('Assurance')}<small>${t('Oui')}</small></button><button data-a="N" style="background:var(--H)">${t('Pas d’assurance')}<small>${t('Non')}</small></button>`
+      ? `<button data-a="I">${t('Assurance')}<small>${t('Oui')}</small></button><button data-a="N">${t('Pas d’assurance')}<small>${t('Non')}</small></button>`
       : actBtns(a => (a === 'P' && !d.pair) || (a === 'R' && !d.surr));
     $('acts').classList.toggle('two', !!d.ins);
     $('acts').classList.remove('hide'); $('fb').className = 'fb';
@@ -58,7 +58,7 @@ export function mount(root, setStats) {
     record(ok, 'count', 'dev|' + d.id);
     root.querySelectorAll('#acts button').forEach(b => { b.disabled = true; b.classList.add(b.dataset.a === good ? 'ok' : 'no'); });
     $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');
-    $('fb').innerHTML = `<h3>${ok ? '✓ ' + NAME[good] : '✗ ' + t('Il fallait : {a}', { a: NAME[good] })}</h3>
+    $('fb').innerHTML = `<h3>${ok ? NAME[good] : t('Il fallait : {a}', { a: NAME[good] })}</h3>${ok ? '' : chose(low(NAME[a]))}
       <p>${t('<b>{lab}, indice {i} :</b> à partir d’un compte réel de {i}, {a} ; en dessous, {b}. Ici le compte est {tc}.', { lab: d.label, i: idxTxt(d.idx), a: low(NAME[d.above]), b: low(NAME[d.below]), tc: sgn(tc) })}</p>
       <button class="next" id="next">${t('Situation suivante')}</button>`;
     $('next').onclick = deal; $('acts').classList.add('hide');

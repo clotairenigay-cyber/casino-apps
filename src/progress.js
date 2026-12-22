@@ -21,7 +21,7 @@ export function levelOf(xp = st.xp || 0) {
 const sum = o => Object.values(o || {}).reduce((a, h) => a + h[1], 0);
 export const BADGES = [
   ['first', 'sparkle', t('Premier pas'), t('Prendre ta première décision'), () => sum(st.hist) > 0],
-  ['learn', 'cap', t('Diplômé'), t('Finir le tutoriel'), () => !!st.learnDone],
+  ['learn', 'cap', t('Bases acquises'), t('Finir le tutoriel'), () => !!st.learnDone],
   ['d100', 'check', t('Centurion'), t('100 décisions justes à l’exercice'), () => (st.ok || 0) >= 100],
   ['d1000', 'chip', t('Machine'), t('1 000 décisions justes à l’exercice'), () => (st.ok || 0) >= 1000],
   ['s25', 'flame', t('Sans faute'), t('25 bonnes réponses d’affilée'), () => (st.best || 0) >= 25],
@@ -36,11 +36,21 @@ export const BADGES = [
   ['bank', 'coins', t('Gros joueur'), t('Atteindre 2 000 $ fictifs à la table'), () => (st.bankMax || 0) >= 2000],
   ['vp', 'cards', t('Tenue parfaite'), t('50 tenues parfaites au Video Poker'), () => (st.vpOk || 0) >= 50],
   ['royal', 'crown', t('Royale'), t('Obtenir une quinte flush royale'), () => !!st.royal],
-  ['exam', 'target', t('Prêt pour le casino'), t('Réussir l’examen (90 % ou plus)'), () => (st.examBest || 0) >= 90],
+  ['exam', 'target', t('Prêt pour le casino'), t('Réussir l’examen de stratégie (90 % ou plus)'), () => (st.examBest || 0) >= 90],
   ['dev', 'trend', t('Compteur avancé'), t('50 écarts de comptage justes'), () => (st.devOk || 0) >= 50],
   ['lvl5', 'medal', t('Compteur confirmé'), t('Atteindre le niveau 5'), () => levelOf().n >= 5],
   ['hist', 'bars', t('Assidu'), t('S’entraîner 1 000 fois en tout'), () => sum(st.hist) >= 1000],
 ];
+
+/** Avancement (0 à 1) des badges à compteur, pour montrer les plus proches. */
+const NEAR = {
+  d100: () => (st.ok || 0) / 100, d1000: () => (st.ok || 0) / 1000, s25: () => (st.best || 0) / 25, s100: () => (st.best || 0) / 100,
+  str7: () => (st.dayStreak || 0) / 7, str30: () => (st.dayStreak || 0) / 30, tc: () => (st.tcOk || 0) / 20, bank: () => (st.bankMax || 0) / 2000,
+  vp: () => (st.vpOk || 0) / 50, exam: () => (st.examBest || 0) / 90, dev: () => (st.devOk || 0) / 50, lvl5: () => (st.xp || 0) / LEVELS[4][0], hist: () => sum(st.hist) / 1000,
+};
+/** Les n badges à viser maintenant : [badge, avancement]. À égalité, l'ordre de la liste (du plus simple au plus dur). */
+export const nextBadges = (n = 3) => BADGES.filter(b => !(st.badges || {})[b[0]])
+  .map(b => [b, Math.min(.99, NEAR[b[0]] ? NEAR[b[0]]() : 0)]).sort((a, b) => b[1] - a[1]).slice(0, n);
 
 /* ---------- Sons et vibrations ---------- */
 let ac = null;
@@ -91,10 +101,12 @@ function celebrate(el) {
 /** Astuce montrée une seule fois, au moment où elle sert. */
 export function tipOnce(id, text) {
   st.tips = st.tips || {};
-  if (st.tips[id]) return;
+  if (st.noTips || st.tips[id]) return;
   st.tips[id] = 1; save();
   toast(`<b>${t('Astuce')}</b> ${text}`, 5000);
 }
+
+export const DAY_OK = 10, DAY_XP = 50;
 
 /* ---------- Activité, série, XP, badges ---------- */
 function touchDay() {
@@ -104,10 +116,11 @@ function touchDay() {
   st.dayBest = Math.max(st.dayBest || 0, st.dayStreak);
   st.lastDay = d;
 }
-export function checkBadges() {
+/** Débloque les badges mérités. quiet : sans bulle ni son (au démarrage de l'appli). */
+export function checkBadges(quiet) {
   st.badges = st.badges || {};
   for (const [id, ic, name, , test] of BADGES) {
-    if (!st.badges[id] && test()) { st.badges[id] = today(); celebrate(toast(`<span class="ti">${icon(ic)}</span><b>${t('Badge débloqué')}</b> ${name}`, 3200)); sfx('level'); }
+    if (!st.badges[id] && test()) { st.badges[id] = today(); if (quiet) continue; celebrate(toast(`<span class="ti">${icon(ic)}</span><b>${t('Badge débloqué')}</b> ${name}`, 3200)); sfx('level'); }
   }
 }
 export function addXp(n) {
@@ -130,20 +143,11 @@ export function record(ok, kind = 'dec', key) {
   if (!ok && key) { st.miss = st.miss || {}; st.miss[key] = (st.miss[key] || 0) + 1; }
   noteResult(ok, key);
   if (ok) addXp(kind === 'count' ? 15 : 10);
+  // Bonus du jour : gagné en jouant juste, une fois par jour.
+  if (ok && h[0] >= DAY_OK && st.bonusDay !== d) { st.bonusDay = d; addXp(DAY_XP); toast(`<span class="ti">${icon('gift')}</span><b>${t('Bonus du jour')}</b> ${t('{n} bonnes réponses : +{x} XP', { n: DAY_OK, x: DAY_XP })}`, 3200); }
   sfx(ok ? 'ok' : 'bad'); if (!ok) buzz(30);
   st.bankMax = Math.max(st.bankMax || 0, st.bank || 0);
   checkBadges(); save();
-}
-
-/* ---------- Bonus quotidien ---------- */
-export const BONUS = 250;
-export const bonusReady = () => st.bonusDay !== today();
-export function claimBonus() {
-  if (!bonusReady()) return false;
-  st.bonusDay = today();
-  st.bank = (st.bank ?? 1000) + BONUS; st.vpBank = (st.vpBank ?? 1000) + BONUS;
-  touchDay(); save(); sfx('chip'); buzz(20);
-  return true;
 }
 
 /* ---------- Générateur pseudo-aléatoire à graine (défi du jour identique pour tous) ---------- */

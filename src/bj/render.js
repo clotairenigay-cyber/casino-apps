@@ -19,8 +19,11 @@ export function cardH(c, badge = false) {
   return `<div class="card${red ? ' red' : ''}${c.anim ? ' new' : ''}" role="img" aria-label="${name} ${c.s}"><div class="tl" aria-hidden="true">${c.r}<i>${c.s}</i></div><div class="mid" aria-hidden="true">${c.s}</div>${b}</div>`;
 }
 
+/** Boutons de décision, tous de même poids (un simple liseré rappelle la couleur de la charte).
+ *  off(a) : vrai = grisé pour cette main, 'hide' = interdit par les règles, donc pas affiché. */
 export function actBtns(off) {
-  return ['H', 'S', 'D', 'P', 'R'].map(a => `<button data-a="${a}" style="background:${ACT[a][2]}" ${off(a) ? 'disabled' : ''}>${ACT[a][0]}<small>${ACT[a][1]}</small></button>`).join('');
+  return ['H', 'S', 'D', 'P', 'R'].map(a => [a, off(a)]).filter(([, o]) => o !== 'hide')
+    .map(([a, o]) => `<button data-a="${a}" style="--a:${ACT[a][2]}" ${o ? 'disabled' : ''}>${ACT[a][0]}<small class="k">${ACT[a][1]}</small></button>`).join('');
 }
 
 /** Boîte des règles de table (H17, abandon) + remise à zéro des stats. */

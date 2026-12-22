@@ -2,7 +2,6 @@
 export default {
   en: {
     'Un examen par jeu, chronométré, avec un diplôme à partager.': 'One timed exam per game, with a diploma to share.',
-    'stratégie de base et comptage Hi-Lo': 'basic strategy and Hi-Lo counting',
     'diplômes': 'diplomas',
     'À tenter': 'Try it',
     '{n} questions · {m} min': '{n} questions · {m} min',
@@ -17,7 +16,6 @@ export default {
     'Ton meilleur score : {p}': 'Your best score: {p}',
     '{n} essais': '{n} attempts',
     '{n} essai': '{n} attempt',
-    'Réussite à <b>{p} %</b> : tu débloques un badge et un diplôme à partager.': 'Pass with <b>{p}%</b>: you unlock a badge and a diploma to share.',
     'Examen {g}': '{g} exam',
     '<b>{n} questions en {m} min</b>. Pas de correction pendant l’examen : tu vois tes erreurs à la fin.': '<b>{n} questions in {m} min</b>. No corrections during the exam: you see your mistakes at the end.',
     'Réussite à <b>{p} %</b> : tu obtiens ton diplôme à partager.': 'Pass with <b>{p}%</b>: you get your diploma to share.',
@@ -44,7 +42,6 @@ export default {
   },
   es: {
     'Un examen par jeu, chronométré, avec un diplôme à partager.': 'Un examen por juego, cronometrado, con un diploma para compartir.',
-    'stratégie de base et comptage Hi-Lo': 'estrategia básica y conteo Hi-Lo',
     'diplômes': 'diplomas',
     'À tenter': 'Pruébalo',
     '{n} questions · {m} min': '{n} preguntas · {m} min',
@@ -59,7 +56,6 @@ export default {
     'Ton meilleur score : {p}': 'Tu mejor puntuación: {p}',
     '{n} essais': '{n} intentos',
     '{n} essai': '{n} intento',
-    'Réussite à <b>{p} %</b> : tu débloques un badge et un diplôme à partager.': 'Aprobado con <b>{p} %</b>: desbloqueas una insignia y un diploma para compartir.',
     'Examen {g}': 'Examen de {g}',
     '<b>{n} questions en {m} min</b>. Pas de correction pendant l’examen : tu vois tes erreurs à la fin.': '<b>{n} preguntas en {m} min</b>. No hay corrección durante el examen: ves tus errores al final.',
     'Réussite à <b>{p} %</b> : tu obtiens ton diplôme à partager.': 'Aprobado con <b>{p} %</b>: consigues tu diploma para compartir.',
@@ -86,7 +82,6 @@ export default {
   },
   pt: {
     'Un examen par jeu, chronométré, avec un diplôme à partager.': 'Uma prova por jogo, cronometrada, com um diploma para compartilhar.',
-    'stratégie de base et comptage Hi-Lo': 'estratégia básica e contagem Hi-Lo',
     'diplômes': 'diplomas',
     'À tenter': 'Tente',
     '{n} questions · {m} min': '{n} perguntas · {m} min',
@@ -101,7 +96,6 @@ export default {
     'Ton meilleur score : {p}': 'Sua melhor nota: {p}',
     '{n} essais': '{n} tentativas',
     '{n} essai': '{n} tentativa',
-    'Réussite à <b>{p} %</b> : tu débloques un badge et un diplôme à partager.': 'Aprovação com <b>{p}%</b>: você desbloqueia uma medalha e um diploma para compartilhar.',
     'Examen {g}': 'Prova de {g}',
     '<b>{n} questions en {m} min</b>. Pas de correction pendant l’examen : tu vois tes erreurs à la fin.': '<b>{n} perguntas em {m} min</b>. Sem correção durante a prova: você vê seus erros no final.',
     'Réussite à <b>{p} %</b> : tu obtiens ton diplôme à partager.': 'Aprovação com <b>{p}%</b>: você ganha seu diploma para compartilhar.',
@@ -128,7 +122,6 @@ export default {
   },
   de: {
     'Un examen par jeu, chronométré, avec un diplôme à partager.': 'Eine Prüfung pro Spiel, auf Zeit, mit einem Diplom zum Teilen.',
-    'stratégie de base et comptage Hi-Lo': 'Grundstrategie und Hi-Lo-Zählen',
     'diplômes': 'Diplome',
     'À tenter': 'Versuchen',
     '{n} questions · {m} min': '{n} Fragen · {m} Min.',
@@ -143,7 +136,6 @@ export default {
     'Ton meilleur score : {p}': 'Deine Bestleistung: {p}',
     '{n} essais': '{n} Versuche',
     '{n} essai': '{n} Versuch',
-    'Réussite à <b>{p} %</b> : tu débloques un badge et un diplôme à partager.': 'Bestanden ab <b>{p} %</b>: du schaltest ein Abzeichen und ein Diplom zum Teilen frei.',
     'Examen {g}': '{g}-Prüfung',
     '<b>{n} questions en {m} min</b>. Pas de correction pendant l’examen : tu vois tes erreurs à la fin.': '<b>{n} Fragen in {m} Min.</b> Keine Korrektur während der Prüfung: deine Fehler siehst du am Ende.',
     'Réussite à <b>{p} %</b> : tu obtiens ton diplôme à partager.': 'Bestanden ab <b>{p} %</b>: du bekommst dein Diplom zum Teilen.',

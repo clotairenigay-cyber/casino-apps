@@ -4,7 +4,7 @@ import { ACT } from '../bj/strategy.js';
 import { cardH, actBtns, KEYS } from '../bj/render.js';
 import { SU } from '../bj/cards.js';
 import { st, save } from '../state.js';
-import { onKey } from '../ui/util.js';
+import { onKey, chose } from '../ui/util.js';
 import { record, tipOnce } from '../progress.js';
 import { t } from '../i18n.js';
 
@@ -48,8 +48,7 @@ export function mount(root, setStats) {
     <section class="table" aria-live="polite">
       <div class="zone">${t('Croupier')}</div><div class="cards" id="dealer"></div>
       <div class="gap"></div>
-      <div class="zone">${t('Toi')}</div><div class="cards s21h" id="player"></div>
-      <div class="label" id="hlabel"></div>
+      <div class="zone">${t('Toi')} <b id="hlabel"></b></div><div class="cards s21h" id="player"></div>
     </section>
     <div class="dock" aria-live="polite"><div class="acts" id="acts"></div><div class="fb" id="fb"></div></div>
     <section class="opts">
@@ -68,7 +67,7 @@ export function mount(root, setStats) {
     answered = false; h = makeHand(); up = UPV[Math.floor(Math.random() * 12) < 3 ? 8 : Math.floor(Math.random() * 10)];
     $('dealer').innerHTML = cardH(face(up)) + '<div class="card back new"></div>';
     $('player').innerHTML = h.cs.map(v => cardH(face(v))).join('');
-    $('hlabel').textContent = label(h) + ' · ' + t('contre {u}', { u: UPN[UPV.indexOf(up)] });
+    $('hlabel').textContent = label(h);
     $('acts').innerHTML = actBtns(a => (a === 'P' && !h.pair) || (a === 'R' && h.n > 2));
     $('acts').classList.remove('hide'); $('fb').className = 'fb'; $('fb').innerHTML = '';
   }
@@ -81,7 +80,7 @@ export function mount(root, setStats) {
     root.querySelectorAll('#acts button').forEach(b => { b.disabled = true; b.classList.add(b.dataset.a === good ? 'ok' : 'no'); });
     const w = why(h, good, up);
     $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');
-    $('fb').innerHTML = `<h3>${ok ? t('Bonne réponse : {a}', { a: ACT[good][0].toLowerCase() }) : t('Non, il fallait {a}', { a: ACT[good][0].toLowerCase() })}</h3>${w ? `<p>${w}</p>` : ''}
+    $('fb').innerHTML = `<h3>${ok ? t('Bonne réponse : {a}', { a: ACT[good][0].toLowerCase() }) : t('Non, il fallait {a}', { a: ACT[good][0].toLowerCase() })}</h3>${ok ? '' : chose(ACT[a][0].toLowerCase())}${w ? `<p>${w}</p>` : ''}
       <button class="next" id="next">${t('Main suivante')}</button>`;
     $('next').onclick = deal; $('acts').classList.add('hide'); stats();
   }

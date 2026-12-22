@@ -3,7 +3,7 @@ import { shuffled, evalN, nameOf } from '../pk/cards.js';
 import { cardsH, choiceH, pct } from '../pk/ui.js';
 import { uthPre, uthFlop, uthRiver, uthSettle, UTH_PRE_TXT, UTH_FLOP_TXT } from './rules.js';
 import { st, save } from '../state.js';
-import { money, onKey } from '../ui/util.js';
+import { money, onKey, bankBtn } from '../ui/util.js';
 import { record, tipOnce, sfx } from '../progress.js';
 import { t, loc } from '../i18n.js';
 
@@ -33,6 +33,7 @@ export function mount(root, setStats) {
         <p>${t('Si tu bats le croupier : ta mise et ton ante sont payées 1 pour 1. Si le croupier n’a pas au moins une paire, l’ante est rendue.')}</p>
         <table class="pay"><caption>${t('Blinde (si tu gagnes)')}</caption>
         ${[['Quinte flush royale', 500, 1], ['Quinte flush', 50, 1], ['Carré', 10, 1], ['Full', 3, 1], ['Couleur', 3, 2], ['Quinte', 1, 1]].map(([n, a, c]) => `<tr><th>${t(n)}</th><td>${t('{a} pour {b}', { a, b: c })}</td></tr>`).join('')}<tr><th>${t('Moins bien')}</th><td>${t('rendue')}</td></tr></table></div>
+      <p class="small">${t('Banque fictive')} : ${bankBtn()}</p>
     </section>
   </div>`;
   const $ = id => root.querySelector('#' + id);
@@ -88,6 +89,7 @@ export function mount(root, setStats) {
     if (step === 3 && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); deal(); }
     else if (step < 3 && (e.key === '1' || e.key === '2')) answer(STEPS[step][+e.key - 1][0]);
   });
+  $('bankReset').onclick = () => { st.uthBank = 1000; save(); stats(); };
   stats(); deal();
   return off;
 }

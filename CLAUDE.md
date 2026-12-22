@@ -8,8 +8,14 @@ Des applis d'**entraînement** aux jeux de casino, en **argent fictif uniquement
 - L'appli **Beat the Casino** est à la racine du dépôt (l'ancien entraîneur blackjack y a été fusionné en décembre 2026). Blackjack (exercice de stratégie de base, partie sur sabot réel, compte d'un paquet chronométré, conversion en compte réel, charte) et vidéo poker (Jacks or Better, Deuces Wild : tenue exacte calculée dans un Worker, comparaison de tables de paiement, liste de stratégie). JS en modules ES sans build, `src/main.js` = routeur par hash (`#bj-drill`, `#vp-play`…). La sauvegarde (`src/storage.js`) gère déjà Capacitor Preferences pour une future appli native.
 - C'est une PWA (manifest + `sw.js`). **Quand tu modifies des fichiers, change la version du cache dans `sw.js`** : lance `python3 tools/build-sw.py` après chaque modification (il monte la version du cache et liste tous les fichiers).
 
+## Navigation et règles d'interface
+- Barre du bas : Accueil, Apprendre (cours, révision, examen), Défi (défi, classement), Profil (profil, réglages) : `src/ui/nav.js`. Les jeux s'ouvrent depuis l'accueil, avec leurs onglets en haut et un bouton « ? » (vocabulaire, `src/ui/gloss.js`).
+- Récompenses en **XP seulement**, jamais en argent fictif. La banque se recharge avec un bouton neutre.
+- Deux examens au Blackjack : stratégie de base (`bj`) et comptage (`cnt`, rangé sous Pro).
+- Texte ≥ 12 px, zones tactiles ≥ 44 px, contraste ≥ 4,5:1, boutons de décision tous du même poids.
+
 ## Langues, icônes, calculs
-- 5 langues (fr, en, es, pt, de). Le français est la langue source : tout texte visible passe par `t('texte français')` de `src/i18n.js`, avec sa traduction dans `src/i18n/<zone>.js` (core, bj, vp, pk, s21). Les mots communs à plusieurs zones sont unifiés dans `SAME` (src/i18n.js). Les noms de jeux restent dans leur langue d'origine (Blackjack, Video Poker, Spanish 21, Three Card Poker, Ultimate Texas Hold'em…).
+- 5 langues (fr, en, es, pt, de). Le français est la langue source : tout texte visible passe par `t('texte français')` de `src/i18n.js`, avec sa traduction dans `src/i18n/<zone>.js` (core, bj, vp, pk, s21, crit…). Les mots communs à plusieurs zones sont unifiés dans `SAME` (src/i18n.js). Les noms de jeux restent dans leur langue d'origine (Blackjack, Video Poker, Spanish 21, Three Card Poker, Ultimate Texas Hold'em…).
 - Pas d'emojis : icônes maison dans `src/ui/icons.js` (`ic('nom')`), logos des jeux générés par `python3 tools/make-logos.py` dans `logos/`.
 - Stratégie du Spanish 21 : calculée par `python3 tools/s21-strategy.py` (écrit `src/s21/data.js`).
 

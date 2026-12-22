@@ -16,7 +16,7 @@ import { POS, inRange } from '../pk/ranges.js';
 import { BETS } from '../tb/bets.js';
 import { noteResult, logReview, sessionKeys, summary, dueList, gameOf, ensure, dayOf, MASTER, GAPS } from './rev.js';
 import { weeklyCard, bindWeekly } from './weekly.js';
-import { onKey, money, sgn, num } from '../ui/util.js';
+import { onKey, money, sgn, num, chose } from '../ui/util.js';
 import { ic, logo } from '../ui/icons.js';
 import { t, lang, loc } from '../i18n.js';
 
@@ -47,9 +47,8 @@ function bjQ(key) {
   return {
     kind: 'a', good,
     table: () => `<div class="zone">${t('Croupier')}</div><div class="cards">${cardH(cardV(up))}<div class="card back"></div></div>
-      <div class="gap"></div><div class="zone">${t('Toi')}</div><div class="cards">${cards.map(c => cardH(cardV(c))).join('')}</div>
-      <div class="label">${stratLabel(q)}</div>`,
-    acts: () => actBtns(a => (a === 'R' && !st.surr) || (a === 'P' && ty !== 'p')),
+      <div class="gap"></div><div class="zone">${t('Toi')} <b>${stratLabel(q)}</b></div><div class="cards">${cards.map(c => cardH(cardV(c))).join('')}</div>`,
+    acts: () => actBtns(a => a === 'R' && !st.surr ? 'hide' : a === 'P' && ty !== 'p'),
     name: a => ACT[a][0],
     why: () => `<b>${t('{h} contre {u} :', { h: stratLabel(q), u: UPL[ui] })}</b> ${rule(ty, v, rules())}`,
   };
@@ -97,8 +96,7 @@ function s21Q(key) {
   return {
     kind: 'a', good,
     table: () => `<div class="zone">${t('Croupier')}</div><div class="cards">${cardH(upF)}<div class="card back"></div></div>
-      <div class="gap"></div><div class="zone">${t('Toi')}</div><div class="cards s21h">${faces.map(c => cardH(c)).join('')}</div>
-      <div class="label">${s21Label(hand)} · ${t('contre {u}', { u: U })}</div>`,
+      <div class="gap"></div><div class="zone">${t('Toi')} <b>${s21Label(hand)}</b></div><div class="cards s21h">${faces.map(c => cardH(c)).join('')}</div>`,
     acts: () => actBtns(a => (a === 'P' && !hand.pair) || (a === 'R' && hand.n > 2)),
     name: a => ACT[a][0],
     why: () => `<b>${t('{h} contre {u} :', { h: s21Label(hand), u: U })}</b> ${t('il faut {a}.', { a: low(ACT[good][0]) })} ${extra()}`,
@@ -124,7 +122,7 @@ function devQ(key) {
       <div class="zone">${t('Toi')}</div><div class="cards">${cards.map(v => cardH(cardV(v))).join('')}</div>
       <div class="label">${d.ins ? t('Le croupier montre un As : assurance ?') : d.label}</div>`,
     acts: () => (d.ins
-      ? `<button data-a="I" style="background:var(--S)">${t('Assurance')}<small>${t('Oui')}</small></button><button data-a="N" style="background:var(--H)">${t('Pas d’assurance')}<small>${t('Non')}</small></button>`
+      ? `<button data-a="I">${t('Assurance')}<small>${t('Oui')}</small></button><button data-a="N">${t('Pas d’assurance')}<small>${t('Non')}</small></button>`
       : actBtns(a => (a === 'P' && !d.pair) || (a === 'R' && !d.surr))),
     two: !!d.ins,
     name: a => NAME[a],
@@ -395,7 +393,7 @@ export function mount(root, setStats) {
         : pushed ? t('Elle revient à la fin de cette séance.') : t('Elle reste à revoir aujourd’hui.');
     const why = q.why();
     fb.className = 'fb show ' + (ok ? 'good' : 'bad');
-    fb.innerHTML = `<h3>${ok ? t('✓ Juste') : t('✗ Il fallait {a}', { a: low(q.name(q.good)) })}</h3>${why.startsWith('<p') ? why : `<p>${why}</p>`}
+    fb.innerHTML = `<h3>${ok ? t('Juste') : t('Il fallait {a}', { a: low(q.name(q.good)) })}</h3>${ok ? '' : chose(low(q.name(v)))}${why.startsWith('<p') ? why : `<p>${why}</p>`}
       <p class="rvwhen">${ic(ok ? 'calcheck' : 'target')}<span>${when}</span></p>
       <button class="next" id="next">${i + 1 < Q.length ? t('Question suivante') : t('Voir le bilan')}</button>`;
     $('acts').classList.add('hide');

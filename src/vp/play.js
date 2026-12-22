@@ -3,7 +3,7 @@ import { tableById, dealHand, payOf, catName, evalOf, EPS } from './engine.js';
 import { solve } from './solver.js';
 import { handH, payH, tableChips, fmtEv, holdText, tName } from './ui.js';
 import { st, save } from '../state.js';
-import { onKey, sleep } from '../ui/util.js';
+import { onKey, sleep, bankBtn } from '../ui/util.js';
 import { record, sfx, tipOnce } from '../progress.js';
 import { loc, lang, t } from '../i18n.js';
 
@@ -20,9 +20,10 @@ export function mount(root, setStats) {
     </section>
     <div class="dock" aria-live="polite"><div class="rfb" id="fb"></div><div class="brow" style="margin:4px 0"><span>${t('Crédits')} <b id="bank"></b></span><span>${t('Mise : 5')}</span></div><button class="deal" id="go">${t('Distribuer')}</button></div>
     <section class="opts">
-      <div class="box"><h2>${t('Machine')}</h2><div id="tables"></div>
+      <details class="box fold"><summary>${t('Changer de machine')}</summary><div id="tables"></div></details>
+      <div class="box">
         <label class="tog">${t('Montrer la meilleure tenue avant le tirage')}<input type="checkbox" id="adv" ${st.vpAdvice ? 'checked' : ''}></label>
-        <p class="small">${t('On mise toujours 5 crédits : c’est la seule mise où la quinte royale paie 4 000 au lieu de 1 250.')} <button class="reset" id="bankReset">${t('Remettre 1 000 crédits')}</button></p></div>
+        <p class="small">${t('On mise toujours 5 crédits : c’est la seule mise où la quinte royale paie 4 000 au lieu de 1 250.')} ${bankBtn()}</p></div>
       <div class="box" id="pay"></div>
     </section>
   </div>`;
@@ -43,7 +44,7 @@ export function mount(root, setStats) {
     $('go').textContent = phase === 'hold' ? DRAW() : t('Distribuer');
   }
   function deal() {
-    if (st.vpBank < BET) { $('msg').textContent = t('Plus de crédits : remets-en 1 000 dans les réglages.'); return; }
+    if (st.vpBank < BET) { $('msg').textContent = t('Plus de crédits : touche « Recharger la banque » plus bas.'); return; }
     st.vpBank -= BET; save();
     deck = dealHand(); hand = deck.slice(0, 5); held = 0; holds = null; win = -1; phase = 'hold'; fresh = true;
     $('fb').textContent = ''; $('msg').textContent = t('Touche les cartes à garder.');
@@ -67,8 +68,8 @@ export function mount(root, setStats) {
     st.vpPlayCost = (st.vpPlayCost || 0) + cost;
     const fb = $('fb');
     record(cost < EPS, 'dec');
-    if (cost < EPS) { fb.className = 'rfb good'; fb.textContent = '✓ ' + t('Tenue parfaite'); }
-    else { fb.className = 'rfb bad'; fb.textContent = '✗ ' + t(cost * 5 >= 2 ? 'Mieux : {h} (tu perds {c} crédits en moyenne)' : 'Mieux : {h} (tu perds {c} crédit en moyenne)', { h: holdText(h0, best.mask), c: fmtEv(cost) }); if (tid === st.vpTable) { st.vpErr = st.vpErr || []; st.vpErr.push({ t: tid, h: h0.slice() }); if (st.vpErr.length > 40) st.vpErr.shift(); } }
+    if (cost < EPS) { fb.className = 'rfb good'; fb.textContent = t('Tenue parfaite'); }
+    else { fb.className = 'rfb bad'; fb.textContent = t(cost * 5 >= 2 ? 'Mieux : {h} (tu perds {c} crédits en moyenne)' : 'Mieux : {h} (tu perds {c} crédit en moyenne)', { h: holdText(h0, best.mask), c: fmtEv(cost) }); if (tid === st.vpTable) { st.vpErr = st.vpErr || []; st.vpErr.push({ t: tid, h: h0.slice() }); if (st.vpErr.length > 40) st.vpErr.shift(); } }
     save(); stats(); phase = 'bet'; busy = false; render();
   }
   const go = () => { if (phase === 'hold') draw(); else if (phase === 'bet') deal(); };

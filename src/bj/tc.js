@@ -59,14 +59,14 @@ export function mount(root, setStats) {
       if (isNaN(v)) { Q.err = tr('Entre un nombre d’abord.'); render(); return; }
       const real = Q.D - Q.played;
       Q.val = v; Q.ok = Math.abs(v - real) <= 0.5; Q.err = '';
-      Q.res = (Q.ok ? '✓ ' + tr('Bien vu.') + ' ' : '✗ ') + tr('Il reste environ {a} paquets ; on retient {b}.', { a: num(Math.round(real * 10) / 10), b: num(Q.left) });
+      Q.res = (Q.ok ? tr('Bien vu.') + ' ' : '') + tr('Il reste environ {a} paquets ; on retient {b}.', { a: num(Math.round(real * 10) / 10), b: num(Q.left) });
     } else {
       const v = readInt(raw);
       if (isNaN(v)) { Q.err = tr('Entre un nombre d’abord.'); render(); return; }
       const tc = Q.rc / Q.left, okv = [Math.floor(tc), Math.trunc(tc)];
       Q.val = v; Q.ok = okv.includes(v); Q.err = '';
       const u = betUnits(Math.floor(tc));
-      Q.res = (Q.ok ? '✓ ' : '✗ ') + tr(u > 1 ? '{rc} ÷ {d} = {tc}, donc {f}. Mise : {u} unités.' : '{rc} ÷ {d} = {tc}, donc {f}. Mise : {u} unité.', { rc: sgn(Q.rc), d: num(Q.left), tc: sgn(Math.round(tc * 100) / 100), f: sgn(Math.floor(tc)), u });
+      Q.res = tr(u > 1 ? '{rc} ÷ {d} = {tc}, donc {f}. Mise : {u} unités.' : '{rc} ÷ {d} = {tc}, donc {f}. Mise : {u} unité.', { rc: sgn(Q.rc), d: num(Q.left), tc: sgn(Math.round(tc * 100) / 100), f: sgn(Math.floor(tc)), u });
     }
     st.tcN++; if (Q.ok) { st.tcOk++; st.tcStreak = (st.tcStreak || 0) + 1; } else st.tcStreak = 0;
     record(Q.ok, 'count');

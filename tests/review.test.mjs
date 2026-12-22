@@ -124,8 +124,8 @@ test('objectifs : progression, récompense une seule fois, nouvelle semaine', ()
   let G = goals(S, '2026-12-16');
   assert.deepEqual(G.map(g => [g.id, g.cur, g.done]), [['ok100', 100, true], ['vp50', 50, true], ['daily3', 1, false]]);
   const r = claim('ok100', S, '2026-12-16');
-  assert.ok(r && r.xp > 0 && r.chips > 0);
-  assert.equal(S.bank, 1000 + r.chips);
+  assert.ok(r && r.xp > 0);
+  assert.equal(S.bank, 1000, 'jamais d’argent, même fictif, en récompense');
   assert.equal(claim('ok100', S, '2026-12-16'), null, 'pas deux fois');
   assert.equal(claim('daily3', S, '2026-12-16'), null, 'pas avant d’être rempli');
   G = goals(S, '2026-12-17');

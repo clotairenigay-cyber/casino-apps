@@ -3,7 +3,7 @@ import { UP, UPL, ACT, bestFor } from './strategy.js';
 import { makeShoe, handValue as val, isBJ, hilo, settle, betUnits } from './cards.js';
 import { st, save, rules } from '../state.js';
 import { cardH, actBtns, rulesBox, KEYS } from './render.js';
-import { sleep, sgn, money, num, readInt, chips, onKey } from '../ui/util.js';
+import { sleep, sgn, money, num, readInt, chips, onKey, bankBtn } from '../ui/util.js';
 import { record, sfx, tipOnce, levelOf } from '../progress.js';
 import { ppOf, t3Of, edges, PP, T3 } from './side.js';
 import { devFor } from '../pro/devdata.js';
@@ -42,22 +42,23 @@ export function mount(root, setStats) {
     </section>
     <div class="dock"><div class="rfb" id="rFb"></div><div class="acts" id="rActs"></div><div id="rPanel"></div></div>
     <section class="opts">
-      <div class="box"><h2>${tr('Ta table')}</h2>
+      <details class="box fold"><summary>${tr('Réglages de la table')}</summary>
+        <h3>${tr('Table')}</h3><div class="chips" id="oTbl"></div><p class="small" id="tblInfo"></p>
         <h3>${tr('Paquets dans le sabot')}</h3><div class="chips" id="oDecks"></div>
         <h3>${tr('Autres joueurs')}</h3><div class="chips" id="oBots"></div>
         <h3>${tr('Vitesse de distribution')}</h3><div class="chips" id="oSpeed"></div>
-      </div>
+        <h3>${tr('Mises annexes ({n} $ chacune)', { n: SIDE })}</h3><div class="chips" id="oSide"></div><p class="small" id="sideInfo"></p>
+        <div id="rules"></div>
+      </details>
       <div class="box"><h2>${tr('Comptage Hi-Lo')}</h2>
         <label class="tog">${tr('Afficher l’aide (valeur des cartes et compte)')}<input type="checkbox" id="help" ${st.help ? 'checked' : ''}></label>
         <label class="tog">${tr('Appliquer les écarts au compte')} <i class="pro">PRO</i><input type="checkbox" id="useDev" ${st.useDev ? 'checked' : ''}></label>
         <h3>${tr('Me questionner sur le compte')}</h3><div class="chips" id="oQuiz"></div>
-        <p class="small">${tr('2 à 6 : +1 · 7, 8, 9 : 0 · 10, figures, As : −1. Le compte se cumule sur tout le sabot, main après main, et repart à 0 seulement au brassage. Compte réel = compte courant ÷ paquets restants.')} <button class="reset" id="bankReset">${tr('Remettre la banque à 1 000 $')}</button></p>
+        <p class="small">${tr('2 à 6 : +1 · 7, 8, 9 : 0 · 10, figures, As : −1. Le compte se cumule sur tout le sabot, main après main, et repart à 0 seulement au brassage. Compte réel = compte courant ÷ paquets restants.')} </p>
+        <p class="small">${tr('Banque fictive')} : ${bankBtn()}</p>
       </div>
-      <div class="box"><h2>${tr('Table')}</h2><div class="chips" id="oTbl"></div><p class="small" id="tblInfo"></p>
-        <h3>${tr('Mises annexes ({n} $ chacune)', { n: SIDE })}</h3><div class="chips" id="oSide"></div><p class="small" id="sideInfo"></p></div>
-      <div class="box" id="rules"></div>
-      <div class="box"><details id="hist"><summary><h2 style="display:inline">${tr('Historique du sabot')}</h2></summary><div id="histBody"></div></details>
-        <p class="small">${tr('Cartes jamais truquées : chaque sabot est mélangé au hasard (mélange de Fisher-Yates) et rien ne dépend de tes mises. Vérifie toi-même ce qui est sorti.')}</p></div>
+      <details class="box fold" id="hist"><summary>${tr('Historique du sabot')}</summary><div id="histBody"></div>
+        <p class="small">${tr('Cartes jamais truquées : chaque sabot est mélangé au hasard (mélange de Fisher-Yates) et rien ne dépend de tes mises. Vérifie toi-même ce qui est sorti.')}</p></details>
     </section>
   </div>`;
   const $ = id => root.querySelector('#' + id);
@@ -156,7 +157,7 @@ export function mount(root, setStats) {
             const dv = st.useDev ? devFor(h.cards, up.v, trueCount(), o) : null;
             if (dv && dv.a !== bf.a) { bf.a = dv.a; bf.lab += ' · ' + tr('écart au compte, indice {i}', { i: (dv.d.idx > 0 ? '+' : '') + dv.d.idx }); }
             st.rDec++; if (a === bf.a) st.rOk++;
-            R.fbOk = a === bf.a; R.fb = R.fbOk ? '✓ ' + tr('Bonne décision ({l})', { l: bf.lab }) : '✗ ' + tr('La charte dit : {a} ({l})', { a: ACT[bf.a][0], l: bf.lab });
+            R.fbOk = a === bf.a; R.fb = R.fbOk ? tr('Bonne décision ({l})', { l: bf.lab }) : tr('La charte dit : {a} ({l})', { a: ACT[bf.a][0], l: bf.lab });
             record(R.fbOk, 'dec'); stats();
             if (a === 'S') break;
             if (a === 'R') { h.surr = true; break; }
@@ -213,7 +214,7 @@ export function mount(root, setStats) {
     $('rBots').innerHTML = R.bots.map(b => `<div class="seat"><div class="zone">${b.name}</div><div class="hands">${b.hands.map(h => handH(h, false)).join('')}</div></div>`).join('');
     $('rHands').innerHTML = R.hands.length ? R.hands.map((h, i) => handH(h, i === R.cur)).join('') : `<div class="hand"><div class="ht">${tr('Place ta mise et distribue')}</div></div>`;
     const play = R.phase === 'play' && o;
-    $('rActs').innerHTML = actBtns(a => !play || a === 'D' && !o.canD || a === 'P' && !o.canP || a === 'R' && !o.canR);
+    $('rActs').innerHTML = actBtns(a => a === 'R' && !st.surr ? 'hide' : !play || a === 'D' && !o.canD || a === 'P' && !o.canP || a === 'R' && !o.canR);
     $('rActs').classList.toggle('hide', !['play', 'bots', 'deal', 'dealer'].includes(R.phase));
     $('rFb').className = 'rfb ' + (R.fbOk ? 'good' : 'bad'); $('rFb').textContent = R.fb;
     $('rMsg').textContent = R.msg + (R.side && ['play', 'bots', 'dealer', 'bet', 'quiz'].includes(R.phase) ? ' · ' + R.side : '');
@@ -236,10 +237,14 @@ export function mount(root, setStats) {
   function renderPanel() {
     const p = $('rPanel');
     if (R.phase === 'bet') {
+      if (st.bank < minBet()) {
+        p.innerHTML = `<div class="betp"><p class="small">${tr('Ta banque fictive est vide. Recharge-la pour continuer (argent fictif).')}</p><button class="deal" id="refill">${tr('Recharger la banque')}</button></div>`;
+        return;
+      }
       const tc = trueCount(), u = betUnits(Math.floor(tc));
       p.innerHTML = `<div class="betp"><div class="brow"><span>${tr('Mise')} <b>${money(R.bet)}</b></span><span>${tr('Banque {m}', { m: money(st.bank) })}</span></div>
       ${st.help && R.shoe.length && !R.needShuffle ? `<div class="hint">${tr(u > 1 ? 'Compte réel ≈ {tc} → mise conseillée : {u} unités ({m})' : 'Compte réel ≈ {tc} → mise conseillée : {u} unité ({m})', { tc: sgn(Math.round(tc * 10) / 10), u, m: money(u * 10) })}</div>` : ''}
-      <div class="bline"><button class="chipb min" data-chip="0" aria-label="${tr('Mise minimum')}">Min</button>${[[10, '#2f6fd6'], [25, '#1e9e57'], [100, '#222']].map(([v, c]) => `<button class="chipb" data-chip="${v}" style="background:${c}" aria-label="${tr('Ajouter {v} $', { v })}">+${v}</button>`).join('')}
+      <div class="bline"><button class="chipb min" data-chip="0" aria-label="${tr('Mise minimum')}">Min</button>${[[10, '#285fb8'], [25, '#167a43'], [100, '#222']].map(([v, c]) => `<button class="chipb" data-chip="${v}" style="background:${c}" aria-label="${tr('Ajouter {v} $', { v })}">+${v}</button>`).join('')}
       <button class="deal" id="dealBtn">${tr('Distribuer')}</button></div></div>`;
     } else if (R.phase === 'quiz') {
       const q = R.quiz;
@@ -256,16 +261,17 @@ export function mount(root, setStats) {
       const v = readInt($('qIn').value);
       if (isNaN(v)) { q.err = tr('Entre un nombre d’abord.'); renderPanel(); return; }
       q.err = ''; q.val = v; st.cQ++;
-      if (q.step === 1) { q.ok = v === R.rc; q.res = q.ok ? '✓ ' + tr('Exact : {n}.', { n: sgn(R.rc) }) : '✗ ' + tr('Le compte courant est {n}.', { n: sgn(R.rc) }); }
+      if (q.step === 1) { q.ok = v === R.rc; q.res = q.ok ? tr('Exact : {n}.', { n: sgn(R.rc) }) : tr('Le compte courant est {n}.', { n: sgn(R.rc) }); }
       else {
         const tc = trueCount(), okv = [Math.trunc(tc), Math.round(tc), Math.floor(tc)];
         q.ok = okv.includes(v); const u = betUnits(Math.floor(tc));
-        q.res = (q.ok ? '✓ ' : '✗ ') + tr(u > 1 ? '{rc} ÷ {d} paquets ≈ {tc}. Mise conseillée : {u} unités.' : '{rc} ÷ {d} paquets ≈ {tc}. Mise conseillée : {u} unité.', { rc: sgn(R.rc), d: num(estDecks()), tc: sgn(Math.round(tc * 10) / 10), u });
+        q.res = tr(u > 1 ? '{rc} ÷ {d} paquets ≈ {tc}. Mise conseillée : {u} unités.' : '{rc} ÷ {d} paquets ≈ {tc}. Mise conseillée : {u} unité.', { rc: sgn(R.rc), d: num(estDecks()), tc: sgn(Math.round(tc * 10) / 10), u });
       }
       if (q.ok) st.cOk++; record(q.ok, 'count'); stats(); renderPanel();
     } else if (q.step === 1) { R.quiz = { step: 2, val: 0, res: '', ok: null }; renderPanel(); }
     else { R.phase = 'bet'; render(); }
   }
+  const refill = () => { st.bank = 1000; save(); stats(); render(); };
   const act = a => { if (pending) { const p = pending; pending = null; p.res(a); } };
 
   $('rActs').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (b && !b.disabled) act(b.dataset.a); });
@@ -273,6 +279,7 @@ export function mount(root, setStats) {
     const c = e.target.closest('[data-chip]');
     if (c) { const v = +c.dataset.chip; R.bet = v ? Math.min(minBet() * 50, R.bet + v) : minBet(); sfx('chip'); renderPanel(); return; }
     if (e.target.closest('#dealBtn')) playRound();
+    if (e.target.closest('#refill')) refill();
     const q = e.target.closest('[data-q]');
     if (q && !R.quiz.res) { const i = $('qIn'); const v = readInt(i.value) || 0; i.value = v + (+q.dataset.q); R.quiz.val = +i.value; }
     if (e.target.closest('#qBtn')) quizGo();
@@ -302,12 +309,12 @@ export function mount(root, setStats) {
   $('oSide').addEventListener('click', e => { const b = e.target.closest('[data-side]'); if (!b) return; st.side = b.dataset.side; save(); drawSide(); });
   $('useDev').addEventListener('change', e => { st.useDev = e.target.checked; save(); });
   $('help').addEventListener('change', e => { st.help = e.target.checked; save(); render(); });
-  $('bankReset').addEventListener('click', () => { st.bank = 1000; save(); stats(); render(); });
+  $('bankReset').addEventListener('click', refill);
   rulesBox($('rules'), () => { stats(); render(); });
   const offKey = onKey(e => {
     if (R.phase === 'quiz' && e.key === 'Enter') { e.preventDefault(); quizGo(); return; }
     if (e.target.tagName === 'INPUT') return;
-    if (R.phase === 'bet' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); playRound(); return; }
+    if (R.phase === 'bet' && st.bank >= minBet() && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); playRound(); return; }
     const a = KEYS[e.key.toLowerCase()];
     if (a && pending) { const b = root.querySelector(`#rActs button[data-a="${a}"]`); if (b && !b.disabled) act(a); }
   });

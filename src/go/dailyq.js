@@ -33,9 +33,8 @@ function bjQ(rnd) {
   return {
     g: 'bj', kind: 'a', key: 'bj|' + q.t + q.v + '|' + q.up, good: answerOf(q),
     table: () => `<div class="zone">${t('Croupier')}</div><div class="cards">${cardH(cardV(q.up))}<div class="card back"></div></div>
-      <div class="gap"></div><div class="zone">${t('Toi')}</div><div class="cards">${q.cards.map(v => cardH(cardV(v))).join('')}</div>
-      <div class="label">${stratLabel(q)}</div>`,
-    acts: () => actBtns(a => a === 'R' || a === 'P' && q.t !== 'p'),
+      <div class="gap"></div><div class="zone">${t('Toi')} <b>${stratLabel(q)}</b></div><div class="cards">${q.cards.map(v => cardH(cardV(v))).join('')}</div>`,
+    acts: () => actBtns(a => a === 'R' ? 'hide' : a === 'P' && q.t !== 'p'),
     name: a => actName(a),
     why: () => explain(q),
   };
@@ -84,8 +83,7 @@ function s21Q(rnd) {
   return {
     g: 's21', kind: 'a', good, key: 's21|' + (h.pair ? 'p' + h.pair : (h.soft ? 's' : 'h') + h.t + '/' + Math.min(h.n, 5)) + '|' + up,
     table: () => `<div class="zone">${t('Croupier')}</div><div class="cards">${cardH(upF)}<div class="card back"></div></div>
-      <div class="gap"></div><div class="zone">${t('Toi')}</div><div class="cards s21h">${faces.map(c => cardH(c)).join('')}</div>
-      <div class="label">${s21Label(h)} · ${t('contre {u}', { u: UPN[UPV.indexOf(up)] })}</div>`,
+      <div class="gap"></div><div class="zone">${t('Toi')} <b>${s21Label(h)}</b></div><div class="cards s21h">${faces.map(c => cardH(c)).join('')}</div>`,
     acts: () => actBtns(a => (a === 'P' && !h.pair) || (a === 'R' && h.n > 2)),
     name: a => ACT[a][0],
     why: () => s21Why(h, good, up),

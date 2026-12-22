@@ -1,9 +1,9 @@
 // Avant le flop : ouvrir (relancer) ou se coucher selon sa place à la table.
 import { shuffled, classOf } from './cards.js';
-import { cardsH, choiceH, mark, pct } from './ui.js';
+import { cardsH, choiceH, mark, pct, handWords } from './ui.js';
 import { POS, inRange, grid, share } from './ranges.js';
 import { st, save } from '../state.js';
-import { onKey } from '../ui/util.js';
+import { onKey, chose } from '../ui/util.js';
 import { record, tipOnce } from '../progress.js';
 import { t } from '../i18n.js';
 
@@ -39,7 +39,7 @@ export function mount(root, setStats) {
     $('seats').innerHTML = POS.map(([k, n]) => `<span class="${k === pos ? 'on' : ''}">${n}</span>`).join('') + `<span>${t('Grosse blinde')}</span>`;
     $('pinfo').textContent = t('Tu es {p}', { p: p[1] }) + ' · ' + p[2];
     $('me').innerHTML = cardsH(h, true);
-    $('lab').textContent = cls;
+    $('lab').textContent = handWords(h);
     $('acts').innerHTML = choiceH([['1', t('Relancer'), 'var(--S)'], ['0', t('Se coucher'), 'var(--R)']]);
     $('acts').classList.remove('hide'); $('fb').className = 'fb'; $('fb').innerHTML = '';
     gp = pos; drawGrid();
@@ -52,7 +52,7 @@ export function mount(root, setStats) {
     mark($('acts'), good);
     const from = POS.find(p => inRange(p[0], cls));
     $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');
-    $('fb').innerHTML = `<h3>${t(ok ? 'Oui : {x}' : 'Non : {x}', { x: t(good === '1' ? 'relancer avec {c}' : 'se coucher avec {c}', { c: cls }) })}</h3>
+    $('fb').innerHTML = `<h2>${t(ok ? 'Oui : {x}' : 'Non : {x}', { x: t(good === '1' ? 'relancer avec {c}' : 'se coucher avec {c}', { c: cls }) })}</h2>${ok ? '' : chose(t(v === '1' ? 'Relancer' : 'Se coucher').toLowerCase())}
       <p>${from ? t('{c} s’ouvre dès la place « {p} ».', { c: cls, p: from[1] }) : t('{c} est trop faible, même au bouton.', { c: cls })} ${t('Regarde la grille ci-dessous.')}</p>
       <button class="next" id="next">${t('Main suivante')}</button>`;
     $('next').onclick = deal; $('acts').classList.add('hide'); drawGrid(); stats();

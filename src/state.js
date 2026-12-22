@@ -6,7 +6,7 @@ export const st = {
   ageOk: false,
   view: 'drill', mode: 'all', review: false, h17: false, surr: false,
   ok: 0, n: 0, streak: 0, best: 0, err: {}, cat: {}, tab: 'h',
-  decks: 6, bots: 1, speed: 1, help: true, quiz: 3, bank: 1000, rDec: 0, rOk: 0, cQ: 0, cOk: 0,
+  decks: 6, bots: 1, speed: 1, help: false, quiz: 0, bank: 1000, rDec: 0, rOk: 0, cQ: 0, cOk: 0,
   deckSpeed: 1, deckAside: 0, deckBest: {}, deckN: 0, deckOk: 0,
   tcN: 0, tcOk: 0, tcStreak: 0,
   lastHl: null, lastSec: {},

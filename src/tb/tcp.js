@@ -3,7 +3,7 @@ import { shuffled, eval3, nameOf } from '../pk/cards.js';
 import { cardsH, choiceH, mark } from '../pk/ui.js';
 import { tcpPlay, tcpSettle } from './rules.js';
 import { st, save } from '../state.js';
-import { money, onKey, bankBtn } from '../ui/util.js';
+import { money, onKey, bankBtn, wireBank, chose } from '../ui/util.js';
 import { record, tipOnce, sfx } from '../progress.js';
 import { t } from '../i18n.js';
 
@@ -53,9 +53,9 @@ export function mount(root, setStats) {
     const res = t(!play ? 'Couché' : q < 10 * 16 ** 4 ? 'Croupier pas qualifié' : p > q ? 'Gagné' : p < q ? 'Perdu' : 'Égalité');
     sfx(net > 0 ? 'chip' : 'card');
     $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');
-    $('fb').innerHTML = `<h3>${t(ok ? 'Bonne décision' : good ? 'Il fallait jouer' : 'Il fallait se coucher')} · ${res} ${net >= 0 ? '+' : ''}${money(net)}</h3>
-      <p>${t('Toi : {a} · Croupier : {b}', { a: nameOf(p, true), b: nameOf(q, true) })}</p>
+    $('fb').innerHTML = `<h2>${t(ok ? 'Bonne décision' : good ? 'Il fallait jouer' : 'Il fallait se coucher')}</h2>${ok ? '' : chose(t(play ? 'Jouer' : 'Se coucher').toLowerCase())}
       <p>${t(good ? 'Ta main vaut Dame-6-4 ou mieux : on joue.' : 'Ta main est sous Dame-6-4 : on se couche.')}${ok ? '' : ' ' + t('Le résultat de cette main ne change rien : sur la durée, c’est la règle qui perd le moins.')}</p>
+      <p class="small">${t('Toi : {a} · Croupier : {b}', { a: nameOf(p, true), b: nameOf(q, true) })} · ${res} ${net > 0 ? '+' : ''}${money(net)}</p>
       <button class="next" id="next">${t('Main suivante')}</button>`;
     $('next').onclick = deal; $('acts').classList.add('hide');
     stats();
@@ -65,7 +65,7 @@ export function mount(root, setStats) {
     if (done && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); deal(); }
     else if (!done && e.key === '1') answer('1'); else if (!done && e.key === '2') answer('0');
   });
-  $('bankReset').onclick = () => { st.tcpBank = 1000; save(); stats(); };
+  wireBank($('bankReset'), () => st.tcpBank, () => { st.tcpBank = 1000; save(); stats(); });
   stats(); deal();
   return off;
 }

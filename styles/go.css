@@ -13,12 +13,12 @@
 @media (hover:hover){.tile:hover,.cta:hover{border-color:var(--gold)}}
 @media (max-width:380px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* Bulles : posées sur la barre du bas, elles ne cachent ni le titre, ni les cartes, ni les boutons */
-#toasts{position:fixed;z-index:50;left:0;right:0;bottom:calc(8px + var(--sb));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 12px}
+/* Bulles : en haut, par-dessus le titre. Elles ne cachent ni les cartes, ni les boutons, ni la navigation */
+#toasts{position:fixed;z-index:50;left:0;right:0;top:calc(6px + var(--st));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 12px}
 .toast{background:#fbfaf6;color:#1b1b1b;border-radius:14px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:14px;max-width:440px;position:relative;animation:tin 320ms var(--ease-out) both;transition:opacity 200ms var(--ease-out),transform 200ms var(--ease-out)}
 .toast b{margin-right:6px;font-family:Outfit,sans-serif}.toast .ti{margin-right:6px;color:var(--gold)}.toast .ti .ic{vertical-align:-4px}
-.toast.out{opacity:0;transform:translateY(6px) scale(.97)}
-@keyframes tin{from{opacity:0;transform:translateY(10px) scale(.97)}}
+.toast.out{opacity:0;transform:translateY(-6px) scale(.97)}
+@keyframes tin{from{opacity:0;transform:translateY(-10px) scale(.97)}}
 /* Éclat doré (montée de niveau, badge) */
 .spark{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#f2c14e;pointer-events:none;box-shadow:0 0 6px rgba(242,193,78,.8)}
 
@@ -32,7 +32,7 @@
 .daily .prog,.drill .prog{margin:10px 0 4px}
 .exhead{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;font-size:14px;color:var(--mut)}
 .exhead b{font:600 22px Outfit,sans-serif;color:var(--ink)}
-.exrow{flex-wrap:wrap;gap:6px!important}.exrow .card{width:54px;height:78px}.exrow .card .mid{font-size:24px}
+.exrow{flex-wrap:wrap;gap:6px!important;max-width:240px;margin:0 auto}.exrow .card{width:54px;height:78px}.exrow .card .mid{font-size:24px}
 .errs{margin:0;padding-left:18px;font-size:14px}.errs li{margin:4px 0}
 
 /* Profil */

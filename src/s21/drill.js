@@ -40,7 +40,7 @@ function why(h, a, up) {
   }
   if (a === 'R') return t('Abandonner rend la moitié de la mise : c’est mieux que de jouer cette main.');
   if (a === 'D' && h.n >= 3) return t('Au Spanish 21, tu peux doubler avec n’importe quel nombre de cartes.');
-  return '';
+  return t('Au Spanish 21, il n’y a pas de 10 dans le paquet : le croupier saute moins souvent qu’au blackjack.');
 }
 
 export function mount(root, setStats) {
@@ -48,7 +48,7 @@ export function mount(root, setStats) {
     <section class="table" aria-live="polite">
       <div class="zone">${t('Croupier')}</div><div class="cards" id="dealer"></div>
       <div class="gap"></div>
-      <div class="zone">${t('Toi')} <b id="hlabel"></b></div><div class="cards s21h" id="player"></div>
+      <div class="zone">${t('Toi')} <b id="hlabel"></b> · ${t('Que fais-tu ?')}</div><div class="cards s21h" id="player"></div>
     </section>
     <div class="dock" aria-live="polite"><div class="acts" id="acts"></div><div class="fb" id="fb"></div></div>
     <section class="opts">
@@ -80,7 +80,7 @@ export function mount(root, setStats) {
     root.querySelectorAll('#acts button').forEach(b => { b.disabled = true; b.classList.add(b.dataset.a === good ? 'ok' : 'no'); });
     const w = why(h, good, up);
     $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');
-    $('fb').innerHTML = `<h3>${ok ? t('Bonne réponse : {a}', { a: ACT[good][0].toLowerCase() }) : t('Non, il fallait {a}', { a: ACT[good][0].toLowerCase() })}</h3>${ok ? '' : chose(ACT[a][0].toLowerCase())}${w ? `<p>${w}</p>` : ''}
+    $('fb').innerHTML = `<h2>${ok ? t('Bonne réponse : {a}', { a: ACT[good][0].toLowerCase() }) : t('Non, il fallait {a}', { a: ACT[good][0].toLowerCase() })}</h2>${ok ? '' : chose(ACT[a][0].toLowerCase())}${w ? `<p>${w}</p>` : ''}
       <button class="next" id="next">${t('Main suivante')}</button>`;
     $('next').onclick = deal; $('acts').classList.add('hide'); stats();
   }

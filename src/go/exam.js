@@ -153,8 +153,8 @@ export function mount(root, setStats) {
       <p class="small">${t('Un examen par jeu, chronométré, avec un diplôme à partager.')}</p>
       <ol class="exsteps"><li>${t('Choisis un jeu')}</li><li>${t('Réponds vite : pas de correction pendant l’examen')}</li><li>${t('{p} % ou plus : ton diplôme est à toi', { p: PASS })}</li></ol>
       <div class="exlist">${EXAMS().filter(e => e[0] !== 'cnt').map(row).join('')}</div>
-      <h3 class="sect">${t('Aller plus loin')} <i class="pro">PRO</i></h3><div class="exlist">${EXAMS().filter(e => e[0] === 'cnt').map(row).join('')}</div>
-      <h3 class="sect">${t('Mes diplômes')} <small>${got.length}/${EXAMS().length}</small></h3>
+      <h2 class="sect">${t('Aller plus loin')} <i class="pro">PRO</i></h2><div class="exlist">${EXAMS().filter(e => e[0] === 'cnt').map(row).join('')}</div>
+      <h2 class="sect">${t('Mes diplômes')} <small>${got.length}/${EXAMS().length}</small></h2>
       ${got.length ? `<div class="diplist">${tiles}</div>` : `<p class="exnone">${ic('medal')}<span>${t('Pas encore de diplôme. Réussis un examen à {p} % pour obtenir le premier.', { p: PASS })}</span></p>`}</div>`;
   }
   function intro() {

@@ -5,7 +5,7 @@ import * as G from './game.js';
 import { ACT } from '../bj/strategy.js';
 import { cardH, actBtns, KEYS } from '../bj/render.js';
 import { st, save } from '../state.js';
-import { sleep, money, onKey, bankBtn } from '../ui/util.js';
+import { sleep, money, onKey, bankBtn, wireBank } from '../ui/util.js';
 import { record, sfx, tipOnce } from '../progress.js';
 import { ic } from '../ui/icons.js';
 import { t } from '../i18n.js';
@@ -205,7 +205,7 @@ export function mount(root, setStats) {
   });
   $('pH17').addEventListener('change', e => { st.s21s17 = !e.target.checked; save(); });
   $('pHint').addEventListener('change', e => { st.s21Hint = e.target.checked; save(); });
-  $('pReset').addEventListener('click', () => { if (R.busy) return; st.s21Bank = START; save(); stats(); render(); });
+  wireBank($('pReset'), () => st.s21Bank, () => { if (R.busy) return; st.s21Bank = START; save(); stats(); render(); });
   const offKey = onKey(e => {
     if (e.target.tagName === 'INPUT') return;
     if (R.phase === 'bet' && st.s21Bank >= MIN && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); playRound(); return; }

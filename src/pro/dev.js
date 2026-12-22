@@ -24,14 +24,13 @@ export function mount(root, setStats) {
   const pool = () => DEVS.filter(d => set === 'all' || d.set === set);
   const stats = () => setStats([[st.devN ? Math.round((st.devOk || 0) / st.devN * 100) + ' %' : '–', t('justes')], [st.devStreak || 0, t('série')], [DEVS.length, t('écarts')]]);
   root.innerHTML = `<div class="drill">
-    <div class="seg dtabs three-t" id="sets"></div>
     <section class="table" aria-live="polite">
       <div class="tcb" id="tc"></div>
       <div class="zone">${t('Croupier')}</div><div class="cards" id="dealer"></div><div class="gap"></div>
       <div class="zone">${t('Toi')} <b id="lab"></b></div><div class="cards" id="player"></div>
     </section>
     <div class="dock"><div class="acts" id="acts"></div><div class="fb" id="fb"></div></div>
-    <section class="opts"><div class="box"><h2>${t('Les écarts')}</h2><p class="small">${t('Quand le compte réel atteint l’indice, la bonne décision change. Les 18 écarts de l’« Illustrious 18 » et les 4 abandons du « Fab 4 » font l’essentiel du gain du comptage.')}</p>
+    <section class="opts"><div class="box"><h2>${t('Les écarts')}</h2><div class="seg dtabs three-t" id="sets"></div><p class="small">${t('Quand le compte réel atteint l’indice, la bonne décision change. Les 18 écarts de l’« Illustrious 18 » et les 4 abandons du « Fab 4 » font l’essentiel du gain du comptage.')}</p>
       <table class="dtab"><tr><th>${t('Situation')}</th><th>${t('Indice')}</th><th>${t('À partir de l’indice')}</th></tr>${DEVS.map(d => `<tr><td>${d.label}</td><td>${idxTxt(d.idx)}</td><td>${NAME[d.above]}</td></tr>`).join('')}</table>
       <p class="small">${t('Indices Hi-Lo pour 6 à 8 paquets, croupier qui reste sur 17 souple. Sous l’indice, on joue la stratégie de base.')}</p></div></section></div>`;
   const $ = id => root.querySelector('#' + id);
@@ -58,7 +57,7 @@ export function mount(root, setStats) {
     record(ok, 'count', 'dev|' + d.id);
     root.querySelectorAll('#acts button').forEach(b => { b.disabled = true; b.classList.add(b.dataset.a === good ? 'ok' : 'no'); });
     $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');
-    $('fb').innerHTML = `<h3>${ok ? NAME[good] : t('Il fallait : {a}', { a: NAME[good] })}</h3>${ok ? '' : chose(low(NAME[a]))}
+    $('fb').innerHTML = `<h2>${ok ? NAME[good] : t('Il fallait : {a}', { a: NAME[good] })}</h2>${ok ? '' : chose(low(NAME[a]))}
       <p>${t('<b>{lab}, indice {i} :</b> à partir d’un compte réel de {i}, {a} ; en dessous, {b}. Ici le compte est {tc}.', { lab: d.label, i: idxTxt(d.idx), a: low(NAME[d.above]), b: low(NAME[d.below]), tc: sgn(tc) })}</p>
       <button class="next" id="next">${t('Situation suivante')}</button>`;
     $('next').onclick = deal; $('acts').classList.add('hide');

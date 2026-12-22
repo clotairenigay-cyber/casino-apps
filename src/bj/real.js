@@ -3,7 +3,7 @@ import { UP, UPL, ACT, bestFor } from './strategy.js';
 import { makeShoe, handValue as val, isBJ, hilo, settle, betUnits } from './cards.js';
 import { st, save, rules } from '../state.js';
 import { cardH, actBtns, rulesBox, KEYS } from './render.js';
-import { sleep, sgn, money, num, readInt, chips, onKey, bankBtn } from '../ui/util.js';
+import { sleep, sgn, money, num, readInt, chips, onKey, bankBtn, wireBank } from '../ui/util.js';
 import { record, sfx, tipOnce, levelOf } from '../progress.js';
 import { ppOf, t3Of, edges, PP, T3 } from './side.js';
 import { devFor } from '../pro/devdata.js';
@@ -25,6 +25,7 @@ const ABORT = Symbol('abort');
 
 const remDecks = () => (R.shoe.length - R.pos) / 52;
 const estDecks = () => Math.max(.5, Math.round(remDecks() * 2) / 2);
+const counting = () => st.help && R.phase !== 'quiz'; // pendant une question, la réponse ne doit pas être à l'écran
 const trueCount = () => R.rc / estDecks();
 const newHand = bet => ({ cards: [], bet, split: false, aces: false, doubled: false, surr: false, res: '', net: 0 });
 
@@ -51,6 +52,7 @@ export function mount(root, setStats) {
         <div id="rules"></div>
       </details>
       <div class="box"><h2>${tr('Comptage Hi-Lo')}</h2>
+        <p class="small">${tr('Facultatif : apprends d’abord les bonnes décisions, puis ajoute le comptage.')}</p>
         <label class="tog">${tr('Afficher l’aide (valeur des cartes et compte)')}<input type="checkbox" id="help" ${st.help ? 'checked' : ''}></label>
         <label class="tog">${tr('Appliquer les écarts au compte')} <i class="pro">PRO</i><input type="checkbox" id="useDev" ${st.useDev ? 'checked' : ''}></label>
         <h3>${tr('Me questionner sur le compte')}</h3><div class="chips" id="oQuiz"></div>
@@ -202,7 +204,7 @@ export function mount(root, setStats) {
   function handH(h, on) {
     const v = val(h.cards); let t = h.cards.some(c => c.hidden) ? '' : isBJ(h) ? 'Blackjack' : v.t > 21 ? tr('{t} · dépasse', { t: v.t }) : v.soft && v.t < 21 ? tr('{t} souple', { t: v.t }) : v.t + '';
     if (h.doubled) t += ' · ' + tr('doublé');
-    return `<div class="hand${on ? ' on' : ''}"><div class="cards">${h.cards.map(c => cardH(c, st.help)).join('')}</div><div class="ht">${t || '&nbsp;'}${h.res ? `<small>${h.res}${h.net ? ' ' + (h.net > 0 ? '+' : '') + money(h.net) : ''}</small>` : ''}</div></div>`;
+    return `<div class="hand${on ? ' on' : ''}"><div class="cards">${h.cards.map(c => cardH(c, counting())).join('')}</div><div class="ht">${t || '&nbsp;'}${h.res ? `<small>${h.res}${h.net ? ' ' + (h.net > 0 ? '+' : '') + money(h.net) : ''}</small>` : ''}</div></div>`;
   }
   function render(o) {
     if (!alive) return;
@@ -220,7 +222,7 @@ export function mount(root, setStats) {
     $('rMsg').textContent = R.msg + (R.side && ['play', 'bots', 'dealer', 'bet', 'quiz'].includes(R.phase) ? ' · ' + R.side : '');
     $('shoeN').textContent = R.since ? tr('Sabot · main {n}', { n: R.since }) : tr('Sabot');
     const tc = trueCount();
-    $('rCnt').innerHTML = st.help && R.shoe.length ? `<span>${tr('Compte du sabot')} <b>${sgn(R.rc)}</b></span><span>${tr('Paquets restants')} <b>≈ ${num(estDecks())}</b></span><span>${tr('Compte réel')} <b>≈ ${sgn(Math.round(tc * 10) / 10)}</b></span>` : '';
+    $('rCnt').innerHTML = counting() && R.shoe.length ? `<span>${tr('Compte du sabot')} <b>${sgn(R.rc)}</b></span><span>${tr('Paquets restants')} <b>≈ ${num(estDecks())}</b></span><span>${tr('Compte réel')} <b>≈ ${sgn(Math.round(tc * 10) / 10)}</b></span>` : '';
     renderPanel(); renderHist();
   }
   function renderHist() {
@@ -309,7 +311,7 @@ export function mount(root, setStats) {
   $('oSide').addEventListener('click', e => { const b = e.target.closest('[data-side]'); if (!b) return; st.side = b.dataset.side; save(); drawSide(); });
   $('useDev').addEventListener('change', e => { st.useDev = e.target.checked; save(); });
   $('help').addEventListener('change', e => { st.help = e.target.checked; save(); render(); });
-  $('bankReset').addEventListener('click', refill);
+  wireBank($('bankReset'), () => st.bank, refill);
   rulesBox($('rules'), () => { stats(); render(); });
   const offKey = onKey(e => {
     if (R.phase === 'quiz' && e.key === 'Enter') { e.preventDefault(); quizGo(); return; }

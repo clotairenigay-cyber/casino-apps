@@ -29,8 +29,17 @@ export function onKey(fn) {
 /** « Tu as choisi : … », sous le titre d'une correction. */
 export const chose = name => `<p class="chose">${t('Tu as choisi : {b}', { b: name })}</p>`;
 
-/** Remet la banque fictive à zéro de départ (bouton neutre, sans gain mis en avant). */
-export const bankBtn = (id = 'bankReset') => `<button class="reset" id="${id}">${t('Recharger la banque')}</button>`;
+/** Remet la banque fictive au montant de départ (bouton neutre, sans gain mis en avant). */
+export const bankBtn = (id = 'bankReset') => `<button class="reset" id="${id}">${t('Remettre la banque à 1 000')}</button>`;
+/** Au-dessus de 1 000, le bouton ferait perdre des gains : il demande une seconde touche. */
+export function wireBank(btn, get, reset) {
+  let tm = 0;
+  const calm = () => { clearTimeout(tm); tm = 0; btn.textContent = t('Remettre la banque à 1 000'); };
+  btn.addEventListener('click', () => {
+    if (get() > 1000 && !tm) { btn.textContent = t('Toucher encore pour confirmer'); tm = setTimeout(calm, 4000); return; }
+    calm(); reset();
+  });
+}
 
 /**
  * Quand une correction s'affiche, fait défiler juste assez pour garder les cartes au-dessus d'elle,
@@ -51,6 +60,13 @@ export function watchFb(view) {
       : dk.getBoundingClientRect().bottom + 8 - low;
     if (over > 1) { y0 = scrollY; go(y0 + over); }
   };
+  // Grand texte : la table peut dépasser sous les boutons dès l'arrivée ; on la remonte une fois.
+  if (document.documentElement.classList.contains('big')) requestAnimationFrame(() => {
+    const dk = view.querySelector('.drill .dock'), tb = view.querySelector('.table');
+    if (!dk || !tb || getComputedStyle(dk).position !== 'sticky') return;
+    const over = tb.getBoundingClientRect().bottom + 6 - dk.getBoundingClientRect().top;
+    if (over > 1 && over < 160) scrollTo(0, scrollY + over);
+  });
   const mo = new MutationObserver(look);
   mo.observe(view, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
   return () => mo.disconnect();

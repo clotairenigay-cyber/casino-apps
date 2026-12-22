@@ -1,7 +1,7 @@
 import { RANKS, SUITS, CATS, PAYTABLES, tableById, rankOf, suitOf } from './engine.js';
+import { cardName } from '../bj/render.js';
 import { loc, t } from '../i18n.js';
 
-const NAMES = { A: t('As'), J: t('Valet'), Q: t('Dame'), K: t('Roi') };
 
 /** Nom affiché d'une table : les noms anglais restent tels quels, seuls les deux noms en partie français se traduisent. */
 export const tName = tb => (tb.id === 'dw-full' || tb.id === 'dw-nsud' ? t(tb.name) : tb.name);
@@ -15,11 +15,11 @@ export function holdText(hand, mask) {
 /** Les 5 cartes, cliquables. held = masque des cartes gardées ; best = masque à souligner. */
 export function handH(hand, held, { game, best = -1, anim = false, back = false } = {}) {
   return hand.map((c, i) => {
-    if (back) return `<button class="vcard"><div class="card back${anim ? ' new' : ''}"></div><span class="hold">&nbsp;</span></button>`;
+    if (back) return `<div class="vcard" aria-hidden="true"><div class="card back${anim ? ' new' : ''}"></div><span class="hold">&nbsp;</span></div>`;
     const r = RANKS[rankOf(c)], s = SUITS[suitOf(c)], red = s === '♥' || s === '♦';
     const wild = game === 'deuces' && rankOf(c) === 0;
     const on = held >> i & 1, isBest = best >= 0 && (best >> i & 1);
-    return `<button class="vcard${on ? ' on' : ''}${best >= 0 ? (isBest ? ' best' : ' notbest') : ''}" data-i="${i}" aria-pressed="${!!on}" aria-label="${on ? t('{c}, gardée', { c: `${NAMES[r] || r} ${s}` }) : `${NAMES[r] || r} ${s}`}">
+    return `<button class="vcard${on ? ' on' : ''}${best >= 0 ? (isBest ? ' best' : ' notbest') : ''}" data-i="${i}" aria-pressed="${!!on}" aria-label="${on ? t('{c}, gardée', { c: cardName(r, s) }) : cardName(r, s)}">
       <div class="card${red ? ' red' : ''}${wild ? ' wild' : ''}${anim ? ' new' : ''}" style="animation-delay:${anim ? i * 60 : 0}ms"><div class="tl">${r}<i>${s}</i></div><div class="mid">${s}</div>${wild ? `<em class="wl">${t('JOKER')}</em>` : ''}</div>
       <span class="hold">${on ? t('GARDÉE') : '&nbsp;'}</span></button>`;
   }).join('');

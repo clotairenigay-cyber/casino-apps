@@ -10,6 +10,8 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/outfit-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="styles/base.css">
 <link rel="stylesheet" href="styles/bj.css">
@@ -23,9 +25,81 @@
 <link rel="stylesheet" href="styles/review.css">
 <link rel="stylesheet" href="styles/account.css">
 <link rel="stylesheet" href="styles/look.css">
+<!-- modules -->
+<link rel="modulepreload" href="src/main.js">
+<link rel="modulepreload" href="src/state.js">
+<link rel="modulepreload" href="src/storage.js">
+<link rel="modulepreload" href="src/firebase-config.js">
+<link rel="modulepreload" href="src/ui/home.js">
+<link rel="modulepreload" href="src/progress.js">
+<link rel="modulepreload" href="src/ui/icons.js">
+<link rel="modulepreload" href="src/go/rev.js">
+<link rel="modulepreload" href="src/go/weekly.js">
+<link rel="modulepreload" href="src/ui/util.js">
+<link rel="modulepreload" href="src/i18n.js">
+<link rel="modulepreload" href="src/account.js">
+<link rel="modulepreload" href="src/ui/layer.js">
+<link rel="modulepreload" href="src/sync.js">
+<link rel="modulepreload" href="src/ui/gate.js">
+<link rel="modulepreload" href="src/bj/render.js">
+<link rel="modulepreload" href="src/bj/strategy.js">
+<link rel="modulepreload" href="src/bj/cards.js">
+<link rel="modulepreload" href="src/bj/drill.js">
+<link rel="modulepreload" href="src/bj/real.js">
+<link rel="modulepreload" href="src/bj/side.js">
+<link rel="modulepreload" href="src/pro/devdata.js">
+<link rel="modulepreload" href="src/bj/deck.js">
+<link rel="modulepreload" href="src/bj/tc.js">
+<link rel="modulepreload" href="src/bj/chart.js">
+<link rel="modulepreload" href="src/vp/drill.js">
+<link rel="modulepreload" href="src/vp/engine.js">
+<link rel="modulepreload" href="src/vp/solver.js">
+<link rel="modulepreload" href="src/vp/ui.js">
+<link rel="modulepreload" href="src/vp/play.js">
+<link rel="modulepreload" href="src/vp/mach.js">
+<link rel="modulepreload" href="src/vp/strat.js">
+<link rel="modulepreload" href="src/go/daily.js">
+<link rel="modulepreload" href="src/go/common.js">
+<link rel="modulepreload" href="src/go/dailyq.js">
+<link rel="modulepreload" href="src/s21/data.js">
+<link rel="modulepreload" href="src/s21/strat.js">
+<link rel="modulepreload" href="src/s21/drill.js">
+<link rel="modulepreload" href="src/pk/cards.js">
+<link rel="modulepreload" href="src/pk/ui.js">
+<link rel="modulepreload" href="src/tb/rules.js">
+<link rel="modulepreload" href="src/pk/ranges.js">
+<link rel="modulepreload" href="src/ui/guard.js">
+<link rel="modulepreload" href="src/go/learn.js">
+<link rel="modulepreload" href="src/go/exam.js">
+<link rel="modulepreload" href="src/go/diploma.js">
+<link rel="modulepreload" href="src/go/me.js">
+<link rel="modulepreload" href="src/go/review.js">
+<link rel="modulepreload" href="src/tb/bets.js">
+<link rel="modulepreload" href="src/go/cours.js">
+<link rel="modulepreload" href="src/go/cours-data.js">
+<link rel="modulepreload" href="src/go/rank.js">
+<link rel="modulepreload" href="src/go/set.js">
+<link rel="modulepreload" href="src/ui/look.js">
+<link rel="modulepreload" href="src/ui/coach.js">
+<link rel="modulepreload" href="src/native.js">
+<link rel="modulepreload" href="src/pro/dev.js">
+<link rel="modulepreload" href="src/pro/bank.js">
+<link rel="modulepreload" href="src/pro/stats.js">
+<link rel="modulepreload" href="src/s21/chart.js">
+<link rel="modulepreload" href="src/s21/play.js">
+<link rel="modulepreload" href="src/s21/game.js">
+<link rel="modulepreload" href="src/pk/odds.js">
+<link rel="modulepreload" href="src/pk/duel.js">
+<link rel="modulepreload" href="src/pk/pre.js">
+<link rel="modulepreload" href="src/tb/uth.js">
+<link rel="modulepreload" href="src/tb/tcp.js">
+<link rel="modulepreload" href="src/ui/nav.js">
+<link rel="modulepreload" href="src/ui/gloss.js">
+<link rel="modulepreload" href="src/ui/sheet.js">
+<!-- /modules -->
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><div class="boot"><img src="icon.svg" alt="" width="72" height="72"><b>Beat the Casino</b></div></div>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

@@ -11,12 +11,15 @@ export function cardV(v) {
   return { r, s: SU[rnd(4)], v, anim: true };
 }
 
+const FACE = { A: t('As'), J: t('Valet'), Q: t('Dame'), K: t('Roi') }, SUIT = { '♠': t('pique'), '♥': t('cœur'), '♦': t('carreau'), '♣': t('trèfle') };
+/** « Roi de pique » : pour les lecteurs d'écran. */
+export const cardName = (r, s) => t('{r} de {s}', { r: FACE[r] || r, s: SUIT[s] });
+
 export function cardH(c, badge = false) {
   if (c.hidden) return `<div class="card back${c.anim ? ' new' : ''}"></div>`;
   const red = c.s === '♥' || c.s === '♦', hv = hilo(c.v);
   const b = badge ? `<em class="hl ${hv > 0 ? 'p' : hv < 0 ? 'm' : 'z'}">${hv > 0 ? '+1' : hv < 0 ? '−1' : '0'}</em>` : '';
-  const name = (c.r === 'A' ? t('As') : c.r === 'J' ? t('Valet') : c.r === 'Q' ? t('Dame') : c.r === 'K' ? t('Roi') : c.r);
-  return `<div class="card${red ? ' red' : ''}${c.anim ? ' new' : ''}" role="img" aria-label="${name} ${c.s}"><div class="tl" aria-hidden="true">${c.r}<i>${c.s}</i></div><div class="mid" aria-hidden="true">${c.s}</div>${b}</div>`;
+  return `<div class="card${red ? ' red' : ''}${c.anim ? ' new' : ''}" role="img" aria-label="${cardName(c.r, c.s)}"><div class="tl" aria-hidden="true">${c.r}<i>${c.s}</i></div><div class="mid" aria-hidden="true">${c.s}</div>${b}</div>`;
 }
 
 /** Boutons de décision, tous de même poids (un simple liseré rappelle la couleur de la charte).

@@ -74,13 +74,18 @@ export function sfx(kind) {
 export function buzz(ms = 30) { if (st.haptic !== false && navigator.vibrate) navigator.vibrate(ms); }
 
 /* ---------- Bulles d'information ---------- */
-export function toast(html, ms = 2600) {
+export function toast(html, ms = 2600, party = false) {
   let box = document.getElementById('toasts');
   if (!box) { box = document.createElement('div'); box.id = 'toasts'; box.setAttribute('aria-live', 'polite'); document.body.appendChild(box); }
-  const el = document.createElement('div'); el.className = 'toast'; el.innerHTML = html;
-  box.appendChild(el);
-  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 220); }, ms);
-  return el;
+  queue.push([html, ms, party]); if (queue.length === 1) show(box);
+}
+/** Une seule bulle à la fois : les suivantes attendent leur tour, un peu plus vite. */
+const queue = [];
+function show(box) {
+  const [html, ms, party] = queue[0], el = document.createElement('div');
+  el.className = 'toast'; el.innerHTML = html; box.appendChild(el);
+  if (party) celebrate(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.remove(); queue.shift(); if (queue.length) show(box); }, 220); }, queue.length > 1 ? Math.min(ms, 2200) : ms);
 }
 /** Petit éclat de particules dorées autour d'une bulle (niveau, badge). Purement visuel, < 900 ms. */
 function celebrate(el) {
@@ -120,14 +125,14 @@ function touchDay() {
 export function checkBadges(quiet) {
   st.badges = st.badges || {};
   for (const [id, ic, name, , test] of BADGES) {
-    if (!st.badges[id] && test()) { st.badges[id] = today(); if (quiet) continue; celebrate(toast(`<span class="ti">${icon(ic)}</span><b>${t('Badge débloqué')}</b> ${name}`, 3200)); sfx('level'); }
+    if (!st.badges[id] && test()) { st.badges[id] = today(); if (quiet) continue; toast(`<span class="ti">${icon(ic)}</span><b>${t('Badge débloqué')}</b> ${name}`, 3200, true); sfx('level'); }
   }
 }
 export function addXp(n) {
   const before = levelOf().n;
   st.xp = (st.xp || 0) + n;
   const L = levelOf();
-  if (L.n > before) { celebrate(toast(`<span class="ti">${icon('up')}</span><b>${t('Niveau {n}', { n: L.n })}</b> ${L.name}`, 3200)); sfx('level'); buzz(60); }
+  if (L.n > before) { toast(`<span class="ti">${icon('up')}</span><b>${t('Niveau {n}', { n: L.n })}</b> ${L.name}`, 3200, true); sfx('level'); buzz(60); }
 }
 /**
  * À appeler à chaque réponse de l'utilisateur.

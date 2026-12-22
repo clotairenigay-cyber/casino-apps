@@ -6,6 +6,7 @@ import { fmtTime, share } from './common.js';
 import { build, prepare, N, GAMES, ORDER } from './dailyq.js';
 import { mark } from '../pk/ui.js';
 import { onKey, chose } from '../ui/util.js';
+import { focusMode } from '../ui/guard.js';
 import { ic, logo } from '../ui/icons.js';
 import { loc, t } from '../i18n.js';
 import { rankLink } from '../account.js';
@@ -26,7 +27,21 @@ export function mount(root, setStats) {
   const prep = prepare(Q).then(() => { ready = true; if (alive && phase === 'intro') render(); });
   st.dailyLog = st.dailyLog || {};
   const official = () => !st.dailyLog[d];
-  let i = 0, score = 0, t0 = 0, answered = false, phase = st.dailyLog[d] ? 'done' : 'intro', practice = false, msg = '', res = [];
+  let i = 0, score = 0, t0 = 0, answered = false, phase = st.dailyLog[d] ? 'done' : 'intro', practice = false, msg = '', res = [], spent = 0, clock = 0;
+  /** Défi commencé aujourd'hui et pas fini : gardé après chaque réponse, pour reprendre sans recommencer. */
+  const run = () => (st.dailyRun && st.dailyRun.d === d && official() ? st.dailyRun : null);
+  const elapsed = () => spent + (t0 ? performance.now() - t0 : 0);
+  const keep = () => { if (!practice && official()) { st.dailyRun = { d, i: i + (answered ? 1 : 0), score, res, ms: Math.round(elapsed()) }; save(); } };
+  const tick = () => { const el = $('clock'); if (el) el.textContent = fmtTime(elapsed()); };
+  const runClock = on => { clearInterval(clock); if (on) { t0 = performance.now(); clock = setInterval(tick, 1000); } else if (t0) { spent = elapsed(); t0 = 0; } };
+  /** Pause : chrono arrêté, retour à l'écran de départ. */
+  function pause() {
+    if (phase !== 'play') return;
+    runClock(false); keep(); focusMode(false);
+    if (practice) { phase = 'done'; res = []; practice = false; } else if (st.dailyRun && st.dailyRun.i >= N) { i = N; finish(); return; } else phase = 'intro';
+    render(); scrollTo(0, 0);
+  }
+  const onVis = () => { if (phase !== 'play') return; if (document.hidden) { runClock(false); keep(); } else if (!t0) runClock(true); };
   const $ = id => root.querySelector('#' + id);
   const stats = () => {
     const days = Object.keys(st.dailyLog).length;
@@ -34,7 +49,11 @@ export function mount(root, setStats) {
   };
   async function start(pr) {
     await prep; if (!alive) return;
-    practice = pr; phase = 'play'; i = 0; score = 0; res = []; t0 = performance.now(); render();
+    const r = pr ? null : run();
+    practice = pr; phase = 'play'; answered = false;
+    [i, score, res, spent] = r ? [r.i, r.score, [...r.res], r.ms] : [0, 0, [], 0];
+    if (i >= N) { finish(); return; }
+    focusMode(true); t0 = 0; runClock(true); keep(); render(); scrollTo(0, 0);
   }
   /** Résultat par jeu de la partie qui vient d'être jouée. */
   const perGame = () => ORDER.map(g => {
@@ -43,10 +62,12 @@ export function mount(root, setStats) {
   }).join('');
   function render() {
     if (phase === 'intro') {
+      const r = run();
       root.innerHTML = `<div class="daily center"><div class="box big-box">
         <div class="dico">${ic('calendar')}</div><h2>${t('Défi du {d}', { d: new Date().toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long' }) })}</h2>
         <p>${t('20 questions sur tous les jeux, <b>les mêmes pour tout le monde aujourd’hui</b>. Une seule tentative compte : vise 20 sur 20, le plus vite possible.')}</p>
-        <button class="deal" id="start" ${ready ? '' : 'disabled'}>${ready ? t('Commencer le défi') : t('Préparation…')}</button>
+        <button class="deal" id="start" ${ready ? '' : 'disabled'}>${!ready ? t('Préparation…') : r && r.i ? t('Reprendre à la question {i}', { i: Math.min(N, r.i + 1) }) : t('Commencer le défi')}</button>
+        ${r && r.i ? `<p class="small">${t('Déjà {s} sur {n}, en {t}. Le chrono repart quand tu reprends.', { s: r.score, n: r.i, t: fmtTime(r.ms) })}</p>` : `<p class="small">${t('Tu peux faire une pause : tes réponses sont gardées.')}</p>`}
         <details class="more"><summary>${t('Règles par jeu')}</summary><ul class="drules">${RULES().map(([g, x]) => `<li>${logo(GAMES[g][0], 24)}<span><b>${GAMES[g][1]}</b> · ${x}</span></li>`).join('')}</ul></details></div></div>`;
       $('start').onclick = () => start(false);
       return;
@@ -69,8 +90,8 @@ export function mount(root, setStats) {
     }
     const q = Q[i];
     root.innerHTML = `<div class="drill daily">
-      <div class="prog" aria-label="${t('Progression')}"><i style="width:${i / N * 100}%"></i></div>
-      <p class="small center">${t('Question {i} / {n}', { i: i + 1, n: N })} · ${score > 1 ? t('{n} justes', { n: score }) : t('{n} juste', { n: score })}${practice ? ' · ' + t('entraînement') : ''}</p>
+      <div class="exhead"><span>${t('Question {i} / {n}', { i: i + 1, n: N })}${practice ? ' · ' + t('entraînement') : ''}</span><b id="clock">${fmtTime(elapsed())}</b><button class="reset" id="stop">${t('Pause')}</button></div>
+      <div class="prog"><i style="width:${i / N * 100}%"></i></div>
       <div class="dgame">${logo(q.logo, 28)}<b>${q.title}</b>${q.sub ? `<small>${q.sub}</small>` : ''}</div>
       <div class="${q.wrap || ''}"><section class="table" id="tbl" aria-live="polite">${q.table(false)}</section></div>
       <div class="dock"><div class="acts ${q.cls || ''}" id="acts">${q.acts()}</div><div class="fb" id="fb"></div></div></div>`;
@@ -81,29 +102,34 @@ export function mount(root, setStats) {
     const q = Q[i], ok = v === q.good;
     if (ok) score++;
     res.push({ g: q.g, ok });
-    record(ok, 'dec', q.key || undefined);
+    keep(); record(ok, 'dec', q.key || undefined);
     if (q.kind === 'a') root.querySelectorAll('#acts button').forEach(b => { b.disabled = true; b.classList.add(b.dataset.a === q.good ? 'ok' : 'no'); });
     else mark($('acts'), q.good);
     if (q.g === 'vp') $('tbl').innerHTML = q.table(true);
     const fb = $('fb'); fb.className = 'fb show ' + (ok ? 'good' : 'bad');
     const why = q.why();
-    fb.innerHTML = `<h3>${ok ? t('Juste') : t('Il fallait {a}', { a: q.verb(q.good) })}</h3>${ok ? '' : chose(q.verb(v))}${why.startsWith('<') && !why.startsWith('<b>') ? why : `<p>${why}</p>`}<button class="next" id="next">${i + 1 < N ? t('Question suivante') : t('Voir mon score')}</button>`;
+    fb.innerHTML = `<h2>${ok ? t('Juste') : t('Il fallait {a}', { a: q.verb(q.good) })}</h2>${ok ? '' : chose(q.verb(v))}${why.startsWith('<') && !why.startsWith('<b>') ? why : `<p>${why}</p>`}<button class="next" id="next">${i + 1 < N ? t('Question suivante') : t('Voir mon score')}</button>`;
     $('acts').classList.add('hide');
     $('next').onclick = next;
   }
   function next() {
     if (!answered) return;
-    i++;
+    i++; answered = false;
     if (i < N) { render(); return; }
-    const time = performance.now() - t0;
+    finish();
+  }
+  function finish() {
+    const time = elapsed(); clearInterval(clock); t0 = 0; focusMode(false);
     if (!practice && official()) {
       st.dailyLog[d] = { score, time: Math.round(time) };
+      delete st.dailyRun;
       addXp(score * 5 + (score === N ? 100 : 0));
       checkBadges(); save();
     }
     sfx('level'); phase = 'done'; stats(); render();
   }
   root.addEventListener('click', e => {
+    if (e.target.closest('#stop')) { pause(); return; }
     const b = e.target.closest('#acts button[data-a], #acts button[data-c]');
     if (b && !b.disabled) answer(b.dataset.a || b.dataset.c);
   });
@@ -115,6 +141,7 @@ export function mount(root, setStats) {
     if (q.kind === 'a') { const a = KEYS[e.key.toLowerCase()]; if (a) { const b = root.querySelector(`#acts button[data-a="${a}"]`); if (b && !b.disabled) answer(a); } }
     else if (/^[1-3]$/.test(e.key)) { const b = root.querySelectorAll('#acts button[data-c]')[+e.key - 1]; if (b) answer(b.dataset.c); }
   });
+  document.addEventListener('visibilitychange', onVis);
   stats(); render();
-  return () => { alive = false; off(); };
+  return () => { if (phase === 'play') { runClock(false); keep(); } alive = false; clearInterval(clock); document.removeEventListener('visibilitychange', onVis); off(); };
 }

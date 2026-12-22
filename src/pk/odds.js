@@ -2,7 +2,7 @@
 import { shuffled, evalN, catOf, rk, su } from './cards.js';
 import { cardsH, choiceH, mark, pct } from './ui.js';
 import { st, save } from '../state.js';
-import { money, onKey } from '../ui/util.js';
+import { money, onKey, chose } from '../ui/util.js';
 import { record, tipOnce } from '../progress.js';
 import { t } from '../i18n.js';
 
@@ -73,20 +73,20 @@ export function mount(root, setStats) {
     let ok, good, html;
     if (step === 0) {
       good = s.outs; ok = +v === good;
-      html = `<h3>${t(ok ? 'Oui : {x}' : 'Non : {x}', { x: t('{n} outs', { n: good }) })}</h3><p>${t(s.fl ? 'Tu as 4 cartes d’une couleur : il en reste 9 de cette couleur.' : (good === 8 ? 'Tirage quinte : 4 cartes à chaque bout, 8 outs.' : good === 4 ? 'Quinte ventrale : il manque une seule hauteur, 4 cartes.' : 'Tu as un tirage quinte.'))}${s.fl && good > 9 ? ' ' + t('En plus, des cartes te donnent la quinte.') : ''}</p>`;
+      html = `<h2>${t(ok ? 'Oui : {x}' : 'Non : {x}', { x: t('{n} outs', { n: good }) })}</h2><p>${t(s.fl ? 'Tu as 4 cartes d’une couleur : il en reste 9 de cette couleur.' : (good === 8 ? 'Tirage quinte : 4 cartes à chaque bout, 8 outs.' : good === 4 ? 'Quinte ventrale : il manque une seule hauteur, 4 cartes.' : 'Tu as un tirage quinte.'))}${s.fl && good > 9 ? ' ' + t('En plus, des cartes te donnent la quinte.') : ''}</p>`;
       note(ok, 'pk|outs');
     } else if (step === 1) {
       good = Math.round(s.p2 * 100); ok = +v === good;
-      html = `<h3>${t(ok ? 'Oui : {x}' : 'Non : {x}', { x: pct(s.p2, 1) })}</h3><p>${t('Règle express : {n} × 4 = {q} %. Calcul exact : 1 − ({a}/47 × {b}/46).', { n: s.outs, q: s.outs * 4, a: 47 - s.outs, b: 46 - s.outs })}</p>`;
+      html = `<h2>${t(ok ? 'Oui : {x}' : 'Non : {x}', { x: pct(s.p2, 1) })}</h2><p>${t('Règle express : {n} × 4 = {q} %. Calcul exact : 1 − ({a}/47 × {b}/46).', { n: s.outs, q: s.outs * 4, a: 47 - s.outs, b: 46 - s.outs })}</p>`;
       note(ok, 'pk|pct');
     } else {
       const need = bet / (pot + 2 * bet); good = s.p2 > need ? '1' : '0'; ok = v === good;
-      html = `<h3>${t(ok ? 'Bonne décision : {x}' : 'Non : {x}', { x: t(good === '1' ? 'payer' : 'se coucher') })}</h3><p>${t('Tu payes {m} pour gagner {g} : il te faut {n}. Tu as {p}.', { m: money(bet), g: money(pot + bet), n: pct(need), p: pct(s.p2) })}</p>`;
+      html = `<h2>${t(ok ? 'Bonne décision : {x}' : 'Non : {x}', { x: t(good === '1' ? 'payer' : 'se coucher') })}</h2><p>${t('Tu payes {m} pour gagner {g} : il te faut {n}. Tu as {p}.', { m: money(bet), g: money(pot + bet), n: pct(need), p: pct(s.p2) })}</p>`;
       note(ok, 'pk|call');
     }
     mark($('acts'), good);
     $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');
-    $('fb').innerHTML = html + `<button class="next" id="next">${t(step < 2 ? 'Question suivante' : 'Nouvelle main')}</button>`;
+    $('fb').innerHTML = (ok ? html : html.replace('</h2>', '</h2>' + chose(step === 0 ? t('{n} outs', { n: v }) : step === 1 ? v + ' %' : t(v === '1' ? 'payer' : 'se coucher')))) + `<button class="next" id="next">${t(step < 2 ? 'Question suivante' : 'Nouvelle main')}</button>`;
     $('acts').classList.add('hide');
     $('next').onclick = () => { if (step < 2) { step++; ask(); } else deal(); };
   }

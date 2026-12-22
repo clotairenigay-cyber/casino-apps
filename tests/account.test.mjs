@@ -93,3 +93,8 @@ test('un écran qui se redessine pendant un changement de compte ne bloque pas l
   emit(); emit(); off();
   assert.equal(n, 2);
 });
+test('défi en cours : le plus avancé du jour l’emporte sur les deux appareils', () => {
+  const a = { savedAt: 2, dailyRun: { d: '2026-12-22', i: 3 } }, b = { savedAt: 1, dailyRun: { d: '2026-12-22', i: 9 } };
+  assert.equal(mergeState(a, b).dailyRun.i, 9);
+  assert.equal(mergeState(a, { savedAt: 9, dailyRun: { d: '2026-12-21', i: 19 } }).dailyRun.i, 3);
+});

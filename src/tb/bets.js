@@ -1,7 +1,7 @@
 // « Quelle mise coûte le moins ? » : avantage de la maison des mises courantes.
 import { choiceH, mark } from '../pk/ui.js';
 import { st, save } from '../state.js';
-import { onKey } from '../ui/util.js';
+import { onKey, chose } from '../ui/util.js';
 import { record, tipOnce } from '../progress.js';
 import { t, loc, lang } from '../i18n.js';
 
@@ -39,7 +39,7 @@ export function mount(root, setStats) {
       <div class="zone">${t('Laquelle coûte le moins cher sur la durée ?')}</div>
       <div class="acts n1 betq" id="acts"></div>
     </section>
-    <div class="dock" aria-live="polite"><div class="fb" id="fb"></div><p class="small center" id="wait" style="margin:4px 0">${t('Touche la mise la moins chère.')}</p></div>
+    <div class="dock" aria-live="polite"><div class="fb" id="fb"></div></div>
     <section class="opts"><div class="box" style="grid-column:1/-1"><h2>${t('Ce que coûte chaque mise')}</h2>
       <p class="small">${t('Pourcentage gardé par le casino en moyenne. Sur 100 $ misés : 1,41 % = 1,41 $ perdu en moyenne.')}</p>
       <table class="pay">${[...BETS].sort((a, b) => a[2] - b[2]).map(x => `<tr><th>${x[0]} · ${x[1]}</th><td>${f(x[2])}</td></tr>`).join('')}</table>
@@ -53,7 +53,7 @@ export function mount(root, setStats) {
     do { a = BETS[Math.floor(Math.random() * BETS.length)]; b = BETS[Math.floor(Math.random() * BETS.length)]; } while (a === b || Math.abs(a[2] - b[2]) < .1);
     pair = [a, b]; done = false;
     $('acts').innerHTML = choiceH(pair.map((x, i) => [i, x[0], 'var(--H)', x[1]]));
-    $('fb').className = 'fb'; $('fb').innerHTML = ''; $('wait').classList.remove('hide');
+    $('fb').className = 'fb'; $('fb').innerHTML = '';
   }
   function answer(i) {
     if (done) return; done = true;
@@ -62,10 +62,9 @@ export function mount(root, setStats) {
     save(); record(ok, 'dec', 'bets');
     mark($('acts'), good);
     const g = pair[good], o = pair[1 - good];
-    $('wait').classList.add('hide');
     $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');
-    $('fb').innerHTML = `<h3>${t(ok ? 'Oui : {x}' : 'Non : {x}', { x: `${g[0]}, ${low(g[1])} (${f(g[2])})` })}</h3>
-      <p>${g[3]}</p><p class="small">${t('L’autre : {a}, {b} → {c}.', { a: o[0], b: low(o[1]), c: f(o[2]) })} ${o[3]}</p>
+    $('fb').innerHTML = `<h2>${t(ok ? 'Oui : {x}' : 'Non : {x}', { x: `${g[0]}, ${low(g[1])} (${f(g[2])})` })}</h2>
+      ${ok ? '' : chose(`${o[0]}, ${low(o[1])}`)}<p>${g[3]}</p><p class="small">${t('L’autre : {a}, {b} → {c}.', { a: o[0], b: low(o[1]), c: f(o[2]) })} ${o[3]}</p>
       <button class="next" id="next">${t('Question suivante')}</button>`;
     $('next').onclick = deal; stats();
   }

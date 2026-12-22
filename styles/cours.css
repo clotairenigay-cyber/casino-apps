@@ -45,7 +45,7 @@
 .crank em{font-style:normal;font:600 13px Outfit,sans-serif;color:var(--gold);width:16px;text-align:end;flex:none}
 .crank .cards{gap:2px;min-height:0;justify-content:flex-end;flex:none}
 .crank .card{width:24px;height:34px;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
-.crank .card .tl{font-size:11px;top:2px;left:3px}.crank .card .tl i{font-size:9px}
+.crank .card .tl{font-size:13px;top:4px;left:0;right:0}.crank .card .tl i{font-size:12px}
 .crank .card .mid{display:none}
 .cpay{margin:10px 0}
 .cbars{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}

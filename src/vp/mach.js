@@ -17,9 +17,8 @@ export function mount(root, setStats) {
     <section class="table" aria-live="polite">
       <div class="label" style="margin:0 0 10px">${t('Quelle machine choisir ?')}</div>
       <div class="duo" id="duo"></div>
-      <div class="fb" id="fb" style="margin-top:12px"></div>
     </section>
-    <div class="dock"><button class="deal" id="go" disabled>${t('Choisis une machine')}</button></div>
+    <div class="dock" aria-live="polite"><div class="fb" id="fb"></div><button class="deal" id="go" disabled>${t('Choisis une machine')}</button></div>
     <section class="opts"><div class="box"><h2>${t('Pourquoi c’est important')}</h2>
       <p class="small" style="margin-top:0">${t('Deux machines identiques en apparence peuvent rendre 95 % ou 99,5 %. La stratégie parfaite ne sert à rien sur une mauvaise table : choisir la machine, c’est la première décision.')}</p></div>
       <div class="box"><h2>${t('Retours de référence')}</h2><table class="pay"><tbody>${PAYTABLES.map(tb => `<tr><th>${tName(tb)}</th><td>${pct(tb.ret)}</td></tr>`).join('')}</tbody></table>
@@ -53,7 +52,7 @@ export function mount(root, setStats) {
     st.vmN = (st.vmN || 0) + 1; if (ok) st.vmOk = (st.vmOk || 0) + 1; record(ok, 'dec'); stats();
     const g = pair[0].game, diff = Math.abs(pair[0].ret - pair[1].ret);
     $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');
-    $('fb').innerHTML = `<h3>${ok ? t('Bon choix') : t('Mauvais choix')}</h3><p>${t('Écart : {p} de retour. Les lignes en couleur sont celles qui diffèrent.', { p: pct(diff) })}</p><p class="small">${TIP[g]}</p>`;
+    $('fb').innerHTML = `<h2>${ok ? t('Bon choix') : t('Mauvais choix')}</h2><p>${t('Écart : {p} de retour. Les lignes en couleur sont celles qui diffèrent.', { p: pct(diff) })}</p><p class="small">${TIP[g]}</p>`;
     render();
   }
   $('duo').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) pick(+b.dataset.m); });

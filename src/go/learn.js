@@ -44,7 +44,7 @@ export function mount(root, setStats) {
       window.scrollTo(0, 0);
       return;
     }
-    const bubble = fb ? `<div class="fb show ${fb.ok ? 'good' : 'bad'}" role="status"><h3>${t(fb.ok ? 'Bonne réponse : {a}' : 'Non, il fallait {a}', { a: ACT.S[0].toLowerCase() })}</h3>${fb.ok ? '' : chose(ACT[fb.a][0].toLowerCase())}<p>${say}</p></div>` : `<div class="coach" aria-live="polite">${say}</div>`;
+    const bubble = fb ? `<div class="fb show ${fb.ok ? 'good' : 'bad'}" role="status"><h2>${t(fb.ok ? 'Bonne réponse : {a}' : 'Non, il fallait {a}', { a: ACT.S[0].toLowerCase() })}</h2>${fb.ok ? '' : chose(ACT[fb.a][0].toLowerCase())}<p>${say}</p></div>` : `<div class="coach" aria-live="polite">${say}</div>`;
     root.innerHTML = `<div class="learn real">
       <div class="lhead"><div class="lprog"><div class="pbar" aria-hidden="true">${STEPS.map((x, j) => `<i class="${j < k ? 'ok' : j === k ? 'on' : ''}"></i>`).join('')}</div><h1>${s.tag} <small>${t('Main {i} sur {n}', { i: k + 1, n: STEPS.length })}</small></h1></div><button class="ghost skip" id="skip">${t('Passer')}</button></div>
       <section class="table"><div class="zone">${t('Croupier')}</div><div class="hands">${hand(d)}</div><div class="zone" style="margin-top:8px">${t('Toi')}</div><div class="hands">${p.map((h, i) => hand(h, p.length > 1 && i === cur)).join('')}</div></section>

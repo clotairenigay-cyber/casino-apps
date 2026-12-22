@@ -31,3 +31,10 @@ Adresse : https://clotairenigay-cyber.github.io/casino-apps/
 
 ## Voir aussi
 `ROADMAP.md` : le plan pour la rendre rentable et les décisions encore ouvertes.
+
+## Hors ligne et vitesse
+- `python3 tools/build-sw.py` fait trois choses : `src/i18n/lang/<langue>.js` (l'appli ne charge que sa langue, jamais les zones), la liste `modulepreload` de `index.html`, et la liste de cache de `sw.js`. Ne pas modifier ces trois sorties à la main.
+- `sw.js` sert d'abord le cache de la version. Un seul fichier listé mais absent du site casse tout le hors ligne : `tests/offline.test.mjs` le vérifie.
+- Fenêtres (aide, compte) : passer par `src/ui/layer.js` pour que Retour les ferme. Bulles (`toast`) : une à la fois, en haut.
+- Défi du jour : la partie en cours est dans `st.dailyRun`, effacée à la fin.
+- Nouveaux joueurs : comptage éteint dans la Partie (`help:false, quiz:0`) ; il s'allume sous la table.

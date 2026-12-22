@@ -13,9 +13,8 @@ export function mount(root, setStats) {
       <div class="zone" id="tname"></div>
       <div class="vhand" id="hand"></div>
       <p class="small" id="hint">${t('Touche les cartes à garder, puis valide.')}</p>
-      <div class="fb" id="fb" style="margin-top:12px"></div>
     </section>
-    <div class="dock"><button class="deal" id="go">${t('Valider')}</button></div>
+    <div class="dock" aria-live="polite"><div class="fb" id="fb"></div><button class="deal" id="go">${t('Valider')}</button></div>
     <section class="opts">
       <details class="box fold"><summary>${t('Changer de machine')}</summary><div id="tables"></div></details>
       <div class="box">
@@ -38,7 +37,7 @@ export function mount(root, setStats) {
     fresh = false;
     $('pay').innerHTML = payH(st.vpTable);
     $('tables').innerHTML = tableChips(st.vpTable);
-    $('go').textContent = done ? t('Main suivante') : t('Valider');
+    $('hint').classList.toggle('hide', done); $('go').textContent = done ? t('Main suivante') : t('Valider');
   }
   function deal() {
     done = false; held = 0; holds = null; $('fb').className = 'fb'; $('fb').innerHTML = '';
@@ -66,7 +65,7 @@ export function mount(root, setStats) {
     done = true;
     const top = holds.slice(0, 3);
     $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');
-    $('fb').innerHTML = `<h3>${ok ? t('Tenue parfaite') : t('Pas la meilleure tenue')}</h3>
+    $('fb').innerHTML = `<h2>${ok ? t('Tenue parfaite') : t('Pas la meilleure tenue')}</h2>
       <p>${ok ? holdText(hand, held) : t(cost * 5 >= 2 ? 'Toi : {h} → {ev} crédits en moyenne. Tu perds {c} crédits par main.' : 'Toi : {h} → {ev} crédits en moyenne. Tu perds {c} crédit par main.', { h: holdText(hand, held), ev: fmtEv(mine.ev), c: fmtEv(cost) })}</p>
       <p class="small" style="margin-top:6px">${t('Meilleures tenues (gain moyen pour 5 crédits misés) :')}</p>
       <ol class="tops">${top.map(x => `<li class="${x.mask === held ? 'me' : ''}">${holdText(hand, x.mask)} <b>${fmtEv(x.ev)}</b></li>`).join('')}</ol>`;

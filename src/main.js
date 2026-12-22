@@ -39,6 +39,7 @@ import { TABS, tabOf, railHTML } from './ui/nav.js';
 import { hasGloss, openGloss } from './ui/gloss.js';
 import { guard, focusMode } from './ui/guard.js';
 import { watchFb } from './ui/util.js';
+import { dueCount } from './go/rev.js';
 import { t } from './i18n.js';
 
 // [clé, onglet, sous-titre, module, icône]
@@ -98,7 +99,7 @@ export const GAMES = {
       ['daily', t('Défi'), t('20 questions sur tous les jeux, les mêmes pour tout le monde aujourd’hui. Une seule tentative compte.'), goDaily, 'calendar'],
       ['cours', t('Cours'), t('De courtes leçons pour chaque jeu, avant de t’entraîner.'), goCours, 'book'],
       ['review', t('Révision'), t('Les mains où tu te trompes reviennent jusqu’à ce que tu les maîtrises.'), goReview, 'target'],
-      ['learn', t('Apprendre'), t('Les bases du blackjack en 4 mains guidées.'), goLearn, 'cap', null, true],
+      ['learn', t('Les bases'), t('Les bases du blackjack en 4 mains guidées.'), goLearn, 'cap', null, true],
       ['exam', t('Examen'), t('Un examen par jeu, chronométré, avec un diplôme à partager.'), goExam, 'medal'],
       ['set', t('Réglages'), t('Langue, affichage, sons et aide.'), goSet, 'gear'],
       ['rank', t('Classement'), t('Les meilleurs joueurs du défi du jour et de la semaine.'), goRank, 'trophy', null, true],
@@ -137,15 +138,15 @@ function shell(gk, cur) {
     <div class="page">
       <header class="hdr"><div class="wrap">
         <div class="htop">${gk !== 'go' || cur === 'learn' ? `<a class="back" href="#accueil" aria-label="${t('Retour à l’accueil')}">${ic('back')}</a>` : ''}<h1>${h1}</h1>
-          ${hasGloss(gk) ? `<button class="help" id="gloss" aria-label="${t('Les mots à connaître')}">${ic('help')}</button>` : ''}</div>
-        ${subs.length > 1 ? `<nav class="subnav" aria-label="${t('Sections : {g}', { g: h1 })}">${subs.map(([k, n]) => `<a href="#${gk}-${k}" ${k === cur ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>` : ''}
+          ${hasGloss(gk) ? `<button class="help" id="gloss" aria-label="${t('Aide')}">${ic('help')}</button>` : ''}</div>
+        ${subs.length > 1 ? `<nav class="subnav" aria-label="${t('Sections : {g}', { g: h1 })}">${subs.map(([k, n]) => `<a href="#${gk}-${k}" ${k === cur ? 'aria-current="page"' : ''}>${n}${k === 'review' && dueCount() ? ` <i class="dot">${dueCount()}</i>` : ''}</a>`).join('')}</nav>` : ''}
         <div class="top"><p class="sub">${sub}</p><div class="stats" id="stats"></div></div>
       </div></header>
       <main class="wrap" id="view"></main>
       <footer class="wrap foot">${t('Argent fictif seulement. Pour s’entraîner : {f}', { f: G.foot })}</footer>
     </div>
   </div>`;
-  const g = document.getElementById('gloss'); if (g) g.onclick = () => openGloss(gk);
+  const g = document.getElementById('gloss'); if (g) g.onclick = () => openGloss(gk, sub);
   const on = app.querySelector('.subnav [aria-current]');
   if (on) { const n = on.parentElement; n.scrollLeft = on.offsetLeft - (n.clientWidth - on.offsetWidth) / 2; }
 }
@@ -184,7 +185,12 @@ initNative();
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   const hadSW = !!navigator.serviceWorker.controller;
-  let reloaded = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW && !reloaded && !guard.fn) { reloaded = true; location.reload(); } });
+  // Nouvelle version installée : on recharge tout de suite si la personne n'a encore rien touché,
+  // sinon seulement quand elle quitte l'écran, pour ne jamais couper une main en cours.
+  let reloaded = false, ready = false, used = false;
+  const swap = () => { if (hadSW && ready && !reloaded && !guard.fn && (!used || document.hidden)) { reloaded = true; location.reload(); } };
+  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { used = true; }, { once: true, capture: true });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { ready = true; swap(); });
+  document.addEventListener('visibilitychange', swap);
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
 }

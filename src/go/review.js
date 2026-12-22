@@ -393,7 +393,7 @@ export function mount(root, setStats) {
         : pushed ? t('Elle revient à la fin de cette séance.') : t('Elle reste à revoir aujourd’hui.');
     const why = q.why();
     fb.className = 'fb show ' + (ok ? 'good' : 'bad');
-    fb.innerHTML = `<h3>${ok ? t('Juste') : t('Il fallait {a}', { a: low(q.name(q.good)) })}</h3>${ok ? '' : chose(low(q.name(v)))}${why.startsWith('<p') ? why : `<p>${why}</p>`}
+    fb.innerHTML = `<h2>${ok ? t('Juste') : t('Il fallait {a}', { a: low(q.name(q.good)) })}</h2>${ok ? '' : chose(low(q.name(v)))}${why.startsWith('<p') ? why : `<p>${why}</p>`}
       <p class="rvwhen">${ic(ok ? 'calcheck' : 'target')}<span>${when}</span></p>
       <button class="next" id="next">${i + 1 < Q.length ? t('Question suivante') : t('Voir le bilan')}</button>`;
     $('acts').classList.add('hide');

@@ -10,7 +10,7 @@ import { label as s21Label } from '../s21/drill.js';
 import { solve } from '../vp/solver.js';
 import { handH, holdText, fmtEv } from '../vp/ui.js';
 import { shuffled, classOf, eval3, nameOf, catOf, rk } from '../pk/cards.js';
-import { cardsH, choiceH } from '../pk/ui.js';
+import { cardsH, choiceH, handWords } from '../pk/ui.js';
 import { tcpPlay, uthPre, UTH_PRE_TXT } from '../tb/rules.js';
 import { POS, inRange } from '../pk/ranges.js';
 import { t } from '../i18n.js';
@@ -143,7 +143,7 @@ function uthQ(rnd) {
     g: 'uth', kind: 'c', good, key: 'uth|pre', wrap: 'pk', cls: 'n2', sub: t('Avant le flop'),
     table: () => `<div class="zone">${t('Croupier')}</div><div class="cards">${cardsH([null, null])}</div>
       <div class="gap"></div><div class="zone">${t('Toi')}</div><div class="cards">${cardsH(h, true)}</div>
-      <div class="label">${classOf(...h)}</div>`,
+      <div class="label">${handWords(h)}</div>`,
     acts: () => choiceH([['4', t('Miser 4×'), 'var(--S)'], ['0', t('Checker'), 'var(--H)']]),
     name: v => t(v === '4' ? 'Miser 4×' : 'Checker'),
     why: () => UTH_PRE_TXT,
@@ -162,7 +162,7 @@ function pkQ(rnd) {
     g: 'pk', kind: 'c', good, key: 'pk|pre|' + p[0], wrap: 'pk', cls: 'n2', sub: t('Avant le flop'),
     table: () => `<div class="seats">${POS.map(([k, n]) => `<span class="${k === p[0] ? 'on' : ''}">${n}</span>`).join('')}<span>${t('Grosse blinde')}</span></div>
       <div class="zone" style="margin-top:10px">${t('Tu es {p}', { p: p[1] })} · ${p[2]}</div>
-      <div class="cards">${cardsH(h, true)}</div><div class="label">${cls}</div>`,
+      <div class="cards">${cardsH(h, true)}</div><div class="label">${handWords(h)}</div>`,
     acts: () => choiceH([['1', t('Relancer'), 'var(--S)'], ['0', t('Se coucher'), 'var(--R)']]),
     name: v => t(v === '1' ? 'Relancer' : 'Se coucher'),
     why: () => from ? t('{c} s’ouvre dès la place « {p} ».', { c: cls, p: from[1] }) : t('{c} est trop faible, même au bouton.', { c: cls }),

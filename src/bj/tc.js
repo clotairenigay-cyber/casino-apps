@@ -47,8 +47,8 @@ export function mount(root, setStats) {
       <div class="label" style="font-size:18px">${s1 ? tr('Combien de paquets restent dans le sabot ?') : tr('Quel est le compte réel ?')}</div>
       ${s1 ? `<p class="small">${tr('Au demi-paquet près.')}</p>` : `<p class="small">${tr('{rc} ÷ {d} paquets. Arrondis vers le bas (vers zéro aussi accepté).', { rc: sgn(Q.rc), d: num(Q.left) })}</p>`}
       <div class="step"><button data-q="-1" aria-label="${tr('Moins')}" ${done ? 'disabled' : ''}>−</button><input id="tIn" inputmode="decimal" value="${s1 ? num(Q.val) : Q.val}" aria-label="${tr('Ta réponse')}" ${done ? 'disabled' : ''}><button data-q="1" aria-label="${tr('Plus')}" ${done ? 'disabled' : ''}>+</button></div>
-      ${Q.err ? `<div class="qr bad">${Q.err}</div>` : ''}${Q.res ? `<div class="qr ${Q.ok ? 'good' : 'bad'}">${Q.res}</div>` : ''}`;
-    $('ctl').innerHTML = `<button class="deal" id="go">${!done ? tr('Valider') : s1 ? tr('Question suivante') : tr('Nouvelle situation')}</button>`;
+      ${Q.err ? `<div class="qr bad" role="alert">${Q.err}</div>` : ''}`;
+    $('ctl').innerHTML = `${done ? `<div class="fb show ${Q.ok ? 'good' : 'bad'}" role="status"><h2>${Q.ok ? tr('Juste') : tr('Pas tout à fait')}</h2><p>${Q.res}</p></div>` : ''}<button class="deal" id="go">${!done ? tr('Valider') : s1 ? tr('Question suivante') : tr('Nouvelle situation')}</button>`;
   }
 
   function go() {
@@ -59,7 +59,7 @@ export function mount(root, setStats) {
       if (isNaN(v)) { Q.err = tr('Entre un nombre d’abord.'); render(); return; }
       const real = Q.D - Q.played;
       Q.val = v; Q.ok = Math.abs(v - real) <= 0.5; Q.err = '';
-      Q.res = (Q.ok ? tr('Bien vu.') + ' ' : '') + tr('Il reste environ {a} paquets ; on retient {b}.', { a: num(Math.round(real * 10) / 10), b: num(Q.left) });
+      Q.res = tr('Il reste environ {a} paquets ; on retient {b}.', { a: num(Math.round(real * 10) / 10), b: num(Q.left) });
     } else {
       const v = readInt(raw);
       if (isNaN(v)) { Q.err = tr('Entre un nombre d’abord.'); render(); return; }

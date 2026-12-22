@@ -9,6 +9,7 @@ export function mount(root, setStats) {
   root.innerHTML = `<section class="chart">
     <div class="tabs" id="tabs"></div><div class="key" id="key"></div><div id="tbl"></div>
     <p class="small">${t('Un petit chiffre dans une case : à partir de ce nombre de cartes, on tire. Exemple : {ex} = rester avec 2 ou 3 cartes, tirer avec 4 cartes ou plus.', { ex: ACT.S[1] + '4' })}</p>
+    ${ACT.R[1] === 'A' ? `<p class="small">${t('Attention : la colonne A est l’As du croupier ; une case A veut dire Abandonner.')}</p>` : ''}
     <label class="tog">${t('Le croupier tire sur 17 souple (H17)')}<input type="checkbox" id="h17" ${st.s21s17 ? '' : 'checked'}></label>
     <div class="tips">
       <div class="tip"><b>${t('Abandonner')}</b> ${t('16 et 17 contre As, et la paire de 8 contre As (H17).')}</div>

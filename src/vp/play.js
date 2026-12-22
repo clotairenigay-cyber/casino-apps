@@ -3,7 +3,7 @@ import { tableById, dealHand, payOf, catName, evalOf, EPS } from './engine.js';
 import { solve } from './solver.js';
 import { handH, payH, tableChips, fmtEv, holdText, tName } from './ui.js';
 import { st, save } from '../state.js';
-import { onKey, sleep, bankBtn } from '../ui/util.js';
+import { onKey, sleep, bankBtn, wireBank } from '../ui/util.js';
 import { record, sfx, tipOnce } from '../progress.js';
 import { loc, lang, t } from '../i18n.js';
 
@@ -41,10 +41,10 @@ export function mount(root, setStats) {
     $('pay').innerHTML = payH(st.vpTable, win);
     $('tables').innerHTML = tableChips(st.vpTable);
     $('bank').textContent = st.vpBank.toLocaleString(loc());
-    $('go').textContent = phase === 'hold' ? DRAW() : t('Distribuer');
+    $('go').textContent = phase === 'hold' ? DRAW() : (st.vpBank < BET ? t('Recharger la banque') : t('Distribuer'));
   }
   function deal() {
-    if (st.vpBank < BET) { $('msg').textContent = t('Plus de crédits : touche « Recharger la banque » plus bas.'); return; }
+    if (st.vpBank < BET) { st.vpBank = 1000; save(); stats(); render(); return; }
     st.vpBank -= BET; save();
     deck = dealHand(); hand = deck.slice(0, 5); held = 0; holds = null; win = -1; phase = 'hold'; fresh = true;
     $('fb').textContent = ''; $('msg').textContent = t('Touche les cartes à garder.');
@@ -79,7 +79,7 @@ export function mount(root, setStats) {
   $('go').addEventListener('click', go);
   $('tables').addEventListener('click', e => { const b = e.target.closest('[data-table]'); if (!b || phase === 'hold' || busy) return; st.vpTable = b.dataset.table; save(); render(); });
   $('adv').addEventListener('change', e => { st.vpAdvice = e.target.checked; save(); render(); });
-  $('bankReset').addEventListener('click', () => { st.vpBank = 1000; save(); stats(); render(); $('msg').textContent = ''; });
+  wireBank($('bankReset'), () => st.vpBank, () => { st.vpBank = 1000; save(); stats(); render(); $('msg').textContent = ''; });
   const off = onKey(e => {
     if (e.target.tagName === 'INPUT') return;
     if (/^[1-5]$/.test(e.key)) toggle(+e.key - 1);

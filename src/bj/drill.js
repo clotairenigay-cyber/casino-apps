@@ -38,7 +38,7 @@ export function mount(root, setStats) {
     <section class="table" aria-live="polite">
       <div class="zone">${tr('Croupier')}</div><div class="cards" id="dealer"></div>
       <div class="gap"></div>
-      <div class="zone">${tr('Toi')} <b id="hlabel"></b></div><div class="cards" id="player"></div>
+      <div class="zone">${tr('Toi')} <b id="hlabel"></b> · ${tr('Que fais-tu ?')}</div><div class="cards" id="player"></div>
     </section>
     <div class="dock" aria-live="polite"><div class="acts" id="acts"></div><div class="fb" id="fb"></div></div>
     <section class="opts">
@@ -96,7 +96,7 @@ export function mount(root, setStats) {
     root.querySelectorAll('#acts button').forEach(b => { b.disabled = true; b.classList.add(b.dataset.a === good ? 'ok' : 'no'); });
     const w = why(c, good);
     $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');
-    $('fb').innerHTML = `<h3>${tr(ok ? 'Bonne réponse : {a}' : 'Non, il fallait {a}', { a: ACT[good][0].toLowerCase() })}</h3>${ok ? '' : chose(ACT[a][0].toLowerCase())}
+    $('fb').innerHTML = `<h2>${tr(ok ? 'Bonne réponse : {a}' : 'Non, il fallait {a}', { a: ACT[good][0].toLowerCase() })}</h2>${ok ? '' : chose(ACT[a][0].toLowerCase())}
       <p><b>${tr('{h} contre {u} :', { h: label(c), u: UPL[c.ui] })}</b> ${rule(c.t, c.v, rules())}</p>${w ? `<p>${w}</p>` : ''}
       <button class="next" id="next">${tr('Main suivante')}</button>`;
     $('next').onclick = deal;

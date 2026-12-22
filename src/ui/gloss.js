@@ -23,6 +23,8 @@ const W = {
   odds: [t('Cotes du pot'), t('Ce que tu dois payer comparé à ce que tu peux gagner.')],
   streets: ['Flop, turn, river', t('Les cartes communes : trois d’abord, puis une, puis la dernière.')],
   btn: [t('Bouton'), t('La meilleure place : tu parles en dernier après le flop.')],
+  seats: ['UTG, Hijack, Cutoff', t('Les places à table, de la première à parler à la dernière avant le bouton. Plus tu parles tôt, plus il faut une main forte.')],
+  names: ['KTo, Q6s, 97o', t('Une main en abrégé : les deux cartes (A = As, K = Roi, Q = Dame, J = Valet, T = 10), puis s si elles sont de la même couleur, o sinon.')],
   ante: ['Ante', t('La mise de départ, posée avant de voir tes cartes.')],
   check: [t('Checker'), t('Passer sans miser, en restant dans la main.')],
   edge: [t('Avantage du casino'), t('La part de chaque mise que le casino garde en moyenne.')],
@@ -31,9 +33,10 @@ const BY = {
   bj: ['hard', 'soft', 'pair', 'h17', 'surr', 'shoe', 'disc', 'cut', 'rc', 'tc'],
   s21: ['hard', 'soft', 'pair', 'h17', 'surr', 'shoe', 'cut'],
   vp: ['hold', 'p96', 'ret', 'deuce'],
-  pk: ['outs', 'odds', 'streets', 'btn'],
-  tb: ['ante', 'check', 'streets', 'edge'],
+  pk: ['names', 'seats', 'btn', 'outs', 'odds', 'streets'],
+  tb: ['ante', 'check', 'streets', 'names', 'edge'],
   pro: ['rc', 'tc', 'dev', 'ruin', 'h17'],
 };
 export const hasGloss = g => !!BY[g];
-export const openGloss = g => openSheet(t('Les mots à connaître'), `<dl class="gloss">${BY[g].map(k => `<div><dt>${W[k][0]}</dt><dd>${W[k][1]}</dd></div>`).join('')}</dl>`);
+/** Aide d'une page : ce qu'on y fait, puis les mots du jeu. */
+export const openGloss = (g, how = '') => openSheet(t('Aide'), `${how ? `<p class="how">${how}</p>` : ''}<h3 class="sect">${t('Les mots à connaître')}</h3><dl class="gloss">${BY[g].map(k => `<div><dt>${W[k][0]}</dt><dd>${W[k][1]}</dd></div>`).join('')}</dl>`);

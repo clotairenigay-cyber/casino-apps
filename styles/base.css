@@ -1,6 +1,6 @@
 :root{color-scheme:dark;--bg:#0b2e1f;--felt:#11402b;--ink:#f3f6f1;--mut:#b9d3c3;--line:rgba(255,255,255,.16);--panel:rgba(0,0,0,.2);--gold:#f2c14e;--H:#ece7dc;--S:#f2c14e;--D:#5aaaf2;--P:#b994f2;--R:#f07465;--dark:#10221a;--btn:#ece7dc;--nav:64px;--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-padding:calc(8px + var(--st)) 0 calc(var(--nav) + var(--sb) + 76px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;overscroll-behavior-y:none}
 h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
 a{color:inherit}
@@ -14,7 +14,8 @@ input{font-size:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (hover:hover){.chip:hover,.ghost:hover{border-color:var(--ink)}}
 
-/* Écran d'âge */
+/* Démarrage : visible dès la première seconde, avant le chargement du code */
+.boot{min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:12px;font:600 24px/1 Outfit,Inter,sans-serif}
 /* Entrée : la table d'abord, l'action sous le pouce */
 .gate{min-height:100dvh;display:grid;place-items:center;padding:calc(12px + var(--st)) 16px calc(12px + var(--sb))}
 .gin{width:100%;max-width:440px;text-align:center}
@@ -72,6 +73,9 @@ a.game:active{transform:scale(.98)}
 .subnav a:first-child{margin-left:-12px}
 .subnav a[aria-current]{color:var(--ink);border-color:var(--gold)}
 @media (hover:hover){.subnav a:hover{color:var(--ink)}}
+@media (max-width:430px){.subnav{gap:0}.subnav a{padding:0 8px}.subnav a:first-child{margin-left:-8px}}
+.subnav a:has(.dot){display:flex;align-items:center;gap:6px}
+.how{font-size:16px;line-height:1.45;margin:0 0 4px}
 /* Examen en cours : plus rien autour de la question */
 .focus .rail,.focus .hdr,.focus .foot{display:none}
 .focus .page{padding-bottom:0;margin-left:0}
@@ -90,7 +94,7 @@ a.game:active{transform:scale(.98)}
 .seg button[aria-pressed=true]{background:var(--gold);color:var(--dark)}
 .ghost{background:transparent;color:var(--ink);border:1px solid var(--line);padding:0 14px;font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{background:transparent;color:var(--ink);border:1px solid var(--line);padding:0 14px;font-size:15px}
+.chip{min-width:44px;background:transparent;color:var(--ink);border:1px solid var(--line);padding:0 14px;font-size:15px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--dark);border-color:var(--ink)}
 .deal{background:var(--gold);color:var(--dark);font-weight:600;padding:0 16px;width:100%}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
@@ -115,7 +119,7 @@ a.game:active{transform:scale(.98)}
 :root{--ease-out:cubic-bezier(.23,1,.32,1)}
 button,.tile,.cta,.game{transition:transform 160ms var(--ease-out)}
 button:active:not(:disabled),.tile:active,.cta:active,.game:active:active{transform:scale(.97)}
-.tog select{font:inherit;font-size:15px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 8px;min-height:44px;max-width:60%;margin-left:auto}
+.tog select{font:inherit;font-size:15px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 8px;min-height:44px;width:min(55%,200px);margin-left:auto}
 /* Accueil : les jeux arrivent en cascade à la première ouverture seulement (classe .intro posée par src/ui/look.js) */
 .intro .games .game{animation:gin 320ms var(--ease-out) both}
 .intro .games .game:nth-child(1){animation-delay:0ms}.intro .games .game:nth-child(2){animation-delay:45ms}.intro .games .game:nth-child(3){animation-delay:85ms}.intro .games .game:nth-child(4){animation-delay:120ms}.intro .games .game:nth-child(5){animation-delay:150ms}.intro .games .game:nth-child(6){animation-delay:175ms}.intro .games .game:nth-child(7){animation-delay:195ms}.intro .games .game:nth-child(8){animation-delay:210ms}

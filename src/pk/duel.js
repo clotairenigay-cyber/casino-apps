@@ -3,7 +3,7 @@ import { shuffled, evalN, rk, su, classOf } from './cards.js';
 import { cardsH, choiceH, mark, pct } from './ui.js';
 import { inRange } from './ranges.js';
 import { st, save } from '../state.js';
-import { onKey } from '../ui/util.js';
+import { onKey, chose } from '../ui/util.js';
 import { record, tipOnce } from '../progress.js';
 import { t } from '../i18n.js';
 
@@ -72,8 +72,8 @@ export function mount(root, setStats) {
     save(); record(ok, 'dec', 'pk|duel');
     mark($('acts'), best);
     $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');
-    $('fb').innerHTML = `<h3>${t('{a} contre {b} : {p} pour toi', { a: classOf(...a), b: classOf(...b), p: pct(r.eq) })}</h3>
-      <p>${kind(a, b)}</p>${su(a[0]) === su(a[1]) || su(b[0]) === su(b[1]) ? `<p class="small">${t('Cartes assorties : quelques points de plus grâce à la couleur.')}</p>` : ''}
+    $('fb').innerHTML = `<h2>${t(ok ? 'Bonne réponse : {a}' : 'Non, il fallait {a}', { a: best + ' %' })}</h2>${ok ? '' : chose(v + ' %')}
+      <p><b>${t('{a} contre {b} : {p} pour toi', { a: classOf(...a), b: classOf(...b), p: pct(r.eq) })}</b></p><p>${kind(a, b)}</p>${su(a[0]) === su(a[1]) || su(b[0]) === su(b[1]) ? `<p class="small">${t('Cartes assorties : quelques points de plus grâce à la couleur.')}</p>` : ''}
       <p class="small">${t('Égalité dans {p} des cas, comptée pour moitié.', { p: pct(r.tie) })}</p>
       <button class="next" id="next">${t('Duel suivant')}</button>`;
     $('next').onclick = deal; $('acts').classList.add('hide'); stats();

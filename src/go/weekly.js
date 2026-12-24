@@ -88,7 +88,7 @@ export function ensureWeek(S = st, today = dayOf()) {
 /** À appeler à chaque réponse (via rev.noteResult) : garde trace des jeux essayés cette semaine. */
 export function track(key, S = st, today = dayOf()) {
   const W = ensureWeek(S, today);
-  if (key) { const g = key.split('|')[0]; const G = g === 'dev' ? 'bj' : g; if (GROUPS[G]) W.seen[G] = 1; }
+  if (key) { const g = key.split('|')[0]; const G = g === 'dev' ? 'bj' : g === 'mach' ? 'vp' : g; if (GROUPS[G]) W.seen[G] = 1; }
 }
 
 /** Objectifs de la semaine avec leur progression. */

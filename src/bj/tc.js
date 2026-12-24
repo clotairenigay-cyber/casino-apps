@@ -2,7 +2,7 @@
 import { betUnits } from './cards.js';
 import { st, save } from '../state.js';
 import { sgn, num, readNum, readInt, chips, onKey } from '../ui/util.js';
-import { record, sfx, tipOnce } from '../progress.js';
+import { record } from '../progress.js';
 import { t as tr } from '../i18n.js';
 
 const half = x => Math.round(x * 2) / 2;
@@ -20,7 +20,7 @@ export function mount(root, setStats) {
   const $ = id => root.querySelector('#' + id);
   let Q;
 
-  const stats = () => setStats([[st.tcN ? Math.round(st.tcOk / st.tcN * 100) + ' %' : '–', tr('justes')], [st.tcStreak || 0, tr('série')], [st.tcN, tr('questions')]]);
+  const stats = () => setStats([[st.tcN ? Math.round(st.tcOk / st.tcN * 100) + '\u00a0%' : '–', tr('justes')], [st.tcStreak || 0, tr('série')], [st.tcN, tr('questions')]]);
 
   function next() {
     const D = st.decks;
@@ -48,7 +48,7 @@ export function mount(root, setStats) {
       ${s1 ? `<p class="small">${tr('Au demi-paquet près.')}</p>` : `<p class="small">${tr('{rc} ÷ {d} paquets. Arrondis vers le bas (vers zéro aussi accepté).', { rc: sgn(Q.rc), d: num(Q.left) })}</p>`}
       <div class="step"><button data-q="-1" aria-label="${tr('Moins')}" ${done ? 'disabled' : ''}>−</button><input id="tIn" inputmode="decimal" value="${s1 ? num(Q.val) : Q.val}" aria-label="${tr('Ta réponse')}" ${done ? 'disabled' : ''}><button data-q="1" aria-label="${tr('Plus')}" ${done ? 'disabled' : ''}>+</button></div>
       ${Q.err ? `<div class="qr bad" role="alert">${Q.err}</div>` : ''}`;
-    $('ctl').innerHTML = `${done ? `<div class="fb show ${Q.ok ? 'good' : 'bad'}" role="status"><h2>${Q.ok ? tr('Juste') : tr('Pas tout à fait')}</h2><p>${Q.res}</p></div>` : ''}<button class="deal" id="go">${!done ? tr('Valider') : s1 ? tr('Question suivante') : tr('Nouvelle situation')}</button>`;
+    $('ctl').innerHTML = `${done ? `<div class="fb show ${Q.ok ? 'good' : 'bad'}" role="status"><h2>${Q.ok ? tr('Juste') : tr('Presque')}</h2><p>${Q.res}</p></div>` : ''}<button class="deal" id="go">${!done ? tr('Valider') : s1 ? tr('Question suivante') : tr('Nouvelle situation')}</button>`;
   }
 
   function go() {

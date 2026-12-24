@@ -29,13 +29,16 @@ const OK_KEY = [
   /^bj\|[hsp]\d{1,2}\|(?:[2-9]|10|11)$/,
   /^s21\|(?:p(?:[1-9]|10)|[hs]\d{1,2}\/[2-5])\|(?:[1-9]|10)$/,
   /^dev\|\w+$/, /^tcp$/, /^bets$/, /^uth\|(?:pre|flop|river)$/, /^pk\|(?:pre\|\w+|outs|pct|call)$/,
+  /^vp\|[\w-]+(?:\|\d{1,2}(?:\.\d{1,2}){4})?$/, /^mach\|[\w-]+\|[\w-]+$/,
 ];
 export const canReview = key => !!key && OK_KEY.some(r => r.test(key));
 let focusKey = null;
 /** Situation à revoir tout de suite (touchée dans les statistiques) ; lue une seule fois par l'écran Révision. */
 export const setFocus = k => { focusKey = k; };
 export const takeFocus = () => { const k = focusKey; focusKey = null; return k; };
-/** Jeu d'une clé : bj, s21, dev, tcp, uth, pk, bets. */
+/** Clé comptée dans les erreurs fréquentes (st.miss) : au Video Poker, la table seule, car chaque main est différente. */
+export const missKey = k => (k.startsWith('vp|') ? k.split('|').slice(0, 2).join('|') : k);
+/** Jeu d'une clé : bj, s21, dev, tcp, uth, pk, bets, vp, mach. */
 export const gameOf = key => key.split('|')[0];
 
 /** Prépare st.rev (et l'amorce une seule fois depuis st.miss). */

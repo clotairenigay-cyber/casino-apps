@@ -1,16 +1,14 @@
 // Repère la bonne machine : deux tables de paiement, laquelle rend le plus ?
 import { PAYTABLES, CATS } from './engine.js';
-import { st, save } from '../state.js';
-import { onKey } from '../ui/util.js';
-import { record, sfx, tipOnce } from '../progress.js';
+import { st } from '../state.js';
+import { set20 } from '../ui/set20.js';
+import { machWhy, machKey, pctRet } from './quiz.js';
+import { onKey, verdict } from '../ui/util.js';
+import { record } from '../progress.js';
 import { loc, t } from '../i18n.js';
 import { tName } from './ui.js';
 
-const pct = x => x.toLocaleString(loc(), { minimumFractionDigits: 2 }) + ' %';
-const TIP = {
-  job: t('En Jacks or Better, regarde seulement le full et la couleur pour une mise de 1 : 9 et 6, c’est la bonne machine. Chaque point de moins sur le full coûte environ 1,1 %.'),
-  deuces: t('En Deuces Wild, regarde le carré, le quintuple et la quinte flush. Le plein paiement est 5 / 15 / 9 : le carré sort très souvent, alors le payer 4 au lieu de 5 coûte plusieurs points de retour.'),
-};
+const pct = x => pctRet(x, loc());
 
 export function mount(root, setStats) {
   root.innerHTML = `<div class="vp">
@@ -26,7 +24,7 @@ export function mount(root, setStats) {
   </div>`;
   const $ = id => root.querySelector('#' + id);
   let pair, done;
-  const stats = () => setStats([[st.vmN ? Math.round(st.vmOk / st.vmN * 100) + ' %' : '–', t('bons choix')], [st.vmN || 0, t('comparaisons')]]);
+  const stats = () => setStats([[st.vmN ? Math.round(st.vmOk / st.vmN * 100) + '\u00a0%' : '–', t('bons choix')], [st.vmN || 0, t('comparaisons')]]);
 
   function next() {
     const game = Math.random() < .5 ? 'job' : 'deuces', list = PAYTABLES.filter(tb => tb.game === game);
@@ -44,24 +42,25 @@ export function mount(root, setStats) {
   }
   function render() {
     $('duo').innerHTML = pair.map(card).join('');
-    $('go').disabled = done < 0; $('go').textContent = done < 0 ? t('Choisis une machine') : t('Comparaison suivante');
+    $('go').disabled = done < 0; $('go').innerHTML = done < 0 ? t('Choisis une machine') : S.label(t('Comparaison suivante'));
   }
   function pick(i) {
     if (done >= 0) return;
     done = i; const ok = pair[i].ret > pair[1 - i].ret;
-    st.vmN = (st.vmN || 0) + 1; if (ok) st.vmOk = (st.vmOk || 0) + 1; record(ok, 'dec'); stats();
-    const g = pair[0].game, diff = Math.abs(pair[0].ret - pair[1].ret);
+    st.vmN = (st.vmN || 0) + 1; if (ok) st.vmOk = (st.vmOk || 0) + 1; S.add(ok, machKey(pair)); record(ok, 'dec', machKey(pair)); stats();
+    const name = k => t('la machine {x}', { x: 'AB'[k] }), diff = Math.abs(pair[0].ret - pair[1].ret);
     $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');
-    $('fb').innerHTML = `<h2>${ok ? t('Bon choix') : t('Mauvais choix')}</h2><p>${t('Écart : {p} de retour. Les lignes en couleur sont celles qui diffèrent.', { p: pct(diff) })}</p><p class="small">${TIP[g]}</p>`;
+    $('fb').innerHTML = `${verdict(ok, name(ok ? i : 1 - i), name(i))}<p>${t('Elle rend {p} de plus.', { p: pct(diff) })}</p>${machWhy(pair)}`;
     render();
   }
   $('duo').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) pick(+b.dataset.m); });
-  $('go').addEventListener('click', () => { if (done >= 0) next(); });
+  $('go').addEventListener('click', () => { if (done >= 0) S.next(); });
   const off = onKey(e => {
     if (e.key === 'a' || e.key === 'A' || e.key === '1') pick(0);
     else if (e.key === 'b' || e.key === 'B' || e.key === '2') pick(1);
-    else if ((e.key === 'Enter' || e.key === ' ') && done >= 0) { e.preventDefault(); next(); }
+    else if ((e.key === 'Enter' || e.key === ' ') && done >= 0) { e.preventDefault(); if (!S.ended()) S.next(); }
   });
-  stats(); next();
+  const S = set20('mach', root.firstElementChild, next, ['#vp-drill', t('Choisir les cartes à garder')]);
+  stats(); S.open();
   return off;
 }

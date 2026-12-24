@@ -3,8 +3,10 @@ import { tableById, dealHand, EPS } from './engine.js';
 import { solve } from './solver.js';
 import { handH, payH, tableChips, fmtEv, holdText, tName } from './ui.js';
 import { st, save } from '../state.js';
-import { onKey } from '../ui/util.js';
-import { record, sfx, tipOnce } from '../progress.js';
+import { set20 } from '../ui/set20.js';
+import { vpKey } from './quiz.js';
+import { onKey, verdict } from '../ui/util.js';
+import { record } from '../progress.js';
 import { t } from '../i18n.js';
 
 export function mount(root, setStats) {
@@ -27,7 +29,7 @@ export function mount(root, setStats) {
   let hand, held = 0, holds = null, pend = null, done = false, alive = true, fresh = false;
 
   const stats = () => {
-    setStats([[st.vpN ? Math.round(st.vpOk / st.vpN * 100) + ' %' : '–', t('tenues parfaites')], [st.vpStreak || 0, t('série')], [st.vpN ? fmtEv((st.vpCost || 0) / st.vpN) : '–', t('coût moyen / main')]]);
+    setStats([[st.vpN ? Math.round(st.vpOk / st.vpN * 100) + '\u00a0%' : '–', t('tenues parfaites')], [st.vpStreak || 0, t('série')], [st.vpN ? fmtEv((st.vpCost || 0) / st.vpN) : '–', t('coût moyen / main')]]);
     const e = (st.vpErr || []).filter(x => x.t === st.vpTable).length; $('errN').textContent = e ? t('({n} à revoir)', { n: e }) : '';
   };
   const tb = () => tableById(st.vpTable);
@@ -37,7 +39,7 @@ export function mount(root, setStats) {
     fresh = false;
     $('pay').innerHTML = payH(st.vpTable);
     $('tables').innerHTML = tableChips(st.vpTable);
-    $('hint').classList.toggle('hide', done); $('go').textContent = done ? t('Main suivante') : t('Valider');
+    $('hint').classList.toggle('hide', done); $('go').innerHTML = done ? S.label(t('Main suivante')) : t('Valider');
   }
   function deal() {
     done = false; held = 0; holds = null; $('fb').className = 'fb'; $('fb').innerHTML = '';
@@ -49,7 +51,7 @@ export function mount(root, setStats) {
     render();
   }
   async function check() {
-    if (done) return deal();
+    if (done) return S.next();
     $('go').textContent = t('Calcul…'); $('go').disabled = true;
     const h0 = hand; await pend;
     if (!alive) return;
@@ -61,12 +63,12 @@ export function mount(root, setStats) {
     st.vpErr = (st.vpErr || []).filter(x => !(x.t === st.vpTable && x.h.join() === hand.join()));
     if (ok) { st.vpOk = (st.vpOk || 0) + 1; st.vpStreak = (st.vpStreak || 0) + 1; }
     else { st.vpStreak = 0; st.vpErr.push({ t: st.vpTable, h: hand.slice() }); if (st.vpErr.length > 40) st.vpErr.shift(); }
-    record(ok, 'dec');
+    const key = vpKey(st.vpTable, hand); S.add(ok, key); record(ok, 'dec', key);
     done = true;
     const top = holds.slice(0, 3);
     $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');
-    $('fb').innerHTML = `<h2>${ok ? t('Tenue parfaite') : t('Pas la meilleure tenue')}</h2>
-      <p>${ok ? holdText(hand, held) : t(cost * 5 >= 2 ? 'Toi : {h} → {ev} crédits en moyenne. Tu perds {c} crédits par main.' : 'Toi : {h} → {ev} crédits en moyenne. Tu perds {c} crédit par main.', { h: holdText(hand, held), ev: fmtEv(mine.ev), c: fmtEv(cost) })}</p>
+    $('fb').innerHTML = `${verdict(ok, holdText(hand, ok ? held : best.mask), holdText(hand, held))}
+      ${ok ? '' : `<p>${t(cost * 5 >= 2 ? 'Ton choix rapporte {ev} crédits en moyenne : tu perds {c} crédits par main.' : 'Ton choix rapporte {ev} crédits en moyenne : tu perds {c} crédit par main.', { ev: fmtEv(mine.ev), c: fmtEv(cost) })}</p>`}
       <p class="small" style="margin-top:6px">${t('Meilleures tenues (gain moyen pour 5 crédits misés) :')}</p>
       <ol class="tops">${top.map(x => `<li class="${x.mask === held ? 'mine' : ''}">${holdText(hand, x.mask)} <b>${fmtEv(x.ev)}</b></li>`).join('')}</ol>`;
     stats(); render();
@@ -80,8 +82,9 @@ export function mount(root, setStats) {
   const off = onKey(e => {
     if (e.target.tagName === 'INPUT') return;
     if (/^[1-5]$/.test(e.key)) toggle(+e.key - 1);
-    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!$('go').disabled) check(); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!$('go').disabled && !S.ended()) check(); }
   });
-  stats(); deal();
+  const S = set20('vp', root.firstElementChild, deal, ['#vp-play', t('Jouer une vraie partie')]);
+  stats(); S.open();
   return () => { alive = false; off(); };
 }

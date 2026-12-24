@@ -8,11 +8,11 @@ import { S21 } from '../s21/data.js';
 import { UPV } from '../s21/strat.js';
 import { s21Why } from '../s21/why.js';
 import { label as s21Label } from '../s21/drill.js';
-import { solve } from '../vp/solver.js';
-import { handH, holdText, fmtEv } from '../vp/ui.js';
+import { holdQ, vpKey } from '../vp/quiz.js';
+import { preWhy } from '../pk/why.js';
 import { shuffled, classOf, eval3, nameOf, catOf, rk } from '../pk/cards.js';
 import { cardsH, choiceH, handWords } from '../pk/ui.js';
-import { tcpPlay, uthPre, UTH_PRE_TXT } from '../tb/rules.js';
+import { tcpPlay, uthPre, uthPreWhy } from '../tb/rules.js';
 import { POS, inRange } from '../pk/ranges.js';
 import { t } from '../i18n.js';
 
@@ -26,7 +26,6 @@ export const GAMES = {
 export const ORDER = MIX.map(m => m[0]);
 const VP_TABLE = 'job-9-6';
 const pick = (a, rnd) => a[Math.floor(rnd() * a.length)];
-const low1 = s => s.charAt(0).toLowerCase() + s.slice(1);
 
 /* ---------- Blackjack : stratégie de base (croupier reste sur 17 souple, pas d'abandon) ---------- */
 function bjQ(rnd) {
@@ -85,26 +84,7 @@ function s21Q(rnd) {
 /* ---------- Video Poker : Jacks or Better 9/6, trois tenues proposées ---------- */
 function vpQ(rnd) {
   const hand = shuffled(rnd).slice(0, 5), r1 = rnd(), r2 = rnd();
-  const q = {
-    g: 'vp', kind: 'c', key: null, good: null, opts: null, wrap: 'vpq', cls: 'n1', sub: 'Jacks or Better 9/6',
-    table: done => `<div class="vhand">${handH(hand, done ? +q.good : 0, { game: 'job', best: done ? +q.good : -1 })}</div>
-      <p class="small">${t('Quelles cartes garder ?')}</p>`,
-    acts: () => choiceH(q.opts.map(o => [String(o.mask), holdText(hand, o.mask), 'var(--H)'])),
-    name: v => holdText(hand, +v),
-    why: () => `<p class="small">${t('Meilleures tenues (gain moyen pour 5 crédits misés) :')}</p>
-      <ol class="tops">${q.opts.slice().sort((a, b) => b.ev - a.ev).map(o => `<li>${holdText(hand, o.mask)} <b>${fmtEv(o.ev)}</b></li>`).join('')}</ol>`,
-    /** Calcule les 32 tenues, garde la meilleure et deux erreurs plausibles (les plus proches qui coûtent vraiment). */
-    async prep() {
-      const holds = await solve(hand, VP_TABLE), best = holds[0];
-      const worse = holds.filter(x => best.ev - x.ev > 0.004);
-      const a1 = worse[0], rest = worse.slice(1, 6);
-      const a2 = rest[Math.floor(r1 * rest.length)] || worse[1];
-      const o = [best, a1, a2];
-      const k = Math.floor(r2 * 3); [o[0], o[k]] = [o[k], o[0]];
-      q.opts = o; q.good = String(best.mask);
-    },
-  };
-  return q;
+  return Object.assign(holdQ(hand, VP_TABLE, r1, r2), { key: vpKey(VP_TABLE, hand) });
 }
 
 /* ---------- Three Card Poker : jouer ou se coucher (règle Dame-6-4) ---------- */
@@ -138,7 +118,7 @@ function uthQ(rnd) {
       <div class="label">${handWords(h)}</div>`,
     acts: () => choiceH([['4', t('Miser 4×'), 'var(--S)'], ['0', t('Checker'), 'var(--H)']]),
     name: v => t(v === '4' ? 'Miser 4×' : 'Checker'),
-    why: () => UTH_PRE_TXT,
+    why: () => uthPreWhy(h),
   };
 }
 
@@ -149,7 +129,7 @@ function pkQ(rnd) {
   // la moitié du temps, une main proche de la limite (jouable d'une autre place)
   const near = rnd() < .5;
   do { h = shuffled(rnd).slice(0, 2); cls = classOf(...h); } while (near && (!inRange('btn', cls) || inRange('utg', cls)));
-  const good = inRange(p[0], cls) ? '1' : '0', from = POS.find(x => inRange(x[0], cls));
+  const good = inRange(p[0], cls) ? '1' : '0';
   return {
     g: 'pk', kind: 'c', good, key: 'pk|pre|' + p[0], wrap: 'pk', cls: 'n2', sub: t('Avant le flop'),
     table: () => `<div class="seats">${POS.map(([k, n]) => `<span class="${k === p[0] ? 'on' : ''}">${n}</span>`).join('')}<span>${t('Grosse blinde')}</span></div>
@@ -157,7 +137,7 @@ function pkQ(rnd) {
       <div class="cards">${cardsH(h, true)}</div><div class="label">${handWords(h)}</div>`,
     acts: () => choiceH([['1', t('Relancer'), 'var(--S)'], ['0', t('Se coucher'), 'var(--R)']]),
     name: v => t(v === '1' ? 'Relancer' : 'Se coucher'),
-    why: () => from ? t('{c} s’ouvre dès la place « {p} ».', { c: cls, p: from[1] }) : t('{c} est trop faible, même au bouton.', { c: cls }),
+    why: () => preWhy(p[0], h),
   };
 }
 
@@ -184,7 +164,7 @@ export function build(rnd, mix = MIX) {
     out.push(qs.splice(k, 1)[0]);
   }
   qs.push(...out);
-  qs.forEach(q => { [q.logo, q.title] = GAMES[q.g]; q.verb = v => low1(q.name(v)); });
+  qs.forEach(q => { [q.logo, q.title] = GAMES[q.g]; });
   return qs;
 }
 /** Prépare les questions qui demandent un calcul (Video Poker) avant de lancer le chrono. */

@@ -2,10 +2,11 @@
 import { st, save } from '../state.js';
 import { KEYS } from '../bj/render.js';
 import { today, seeded, record, addXp, checkBadges, sfx } from '../progress.js';
+import { dueCount } from './rev.js';
 import { fmtTime, share } from './common.js';
 import { build, prepare, N as FULL, WARM, GAMES, ORDER } from './dailyq.js';
 import { mark } from '../pk/ui.js';
-import { onKey, chose } from '../ui/util.js';
+import { onKey, verdict } from '../ui/util.js';
 import { focusMode } from '../ui/guard.js';
 import { ic, logo } from '../ui/icons.js';
 import { loc, t } from '../i18n.js';
@@ -80,7 +81,7 @@ export function mount(root, setStats) {
       const r = run();
       root.innerHTML = `<div class="daily center"><div class="box big-box">
         <div class="dico">${ic('calendar')}</div><h2>${t('On s’échauffe d’abord')}</h2>
-        <p>${t('Le défi du jour mélange tous les jeux. Voici {n} questions pour les découvrir, avec la règle affichée à chaque fois. <b>Rien ne compte.</b>', { n: N })}</p>
+        <p>${t('Le défi du jour mélange tous les jeux. Voici {n} questions pour les découvrir, avec la règle affichée à chaque fois. <b>Ça ne compte pas au classement.</b>', { n: N })}</p>
         <button class="deal" id="start" ${ready ? '' : 'disabled'}>${!ready ? t('Préparation…') : r && r.i ? t('Reprendre à la question {i}', { i: Math.min(N, r.i + 1) }) : t('Commencer l’échauffement')}</button>
         <button class="ghost wide" id="skipw">${t('Je connais déjà : aller au vrai défi')}</button></div></div>`;
       $('start').onclick = () => start(false);
@@ -111,6 +112,8 @@ export function mount(root, setStats) {
     }
     if (phase === 'done') {
       const r = st.dailyLog[d];
+      // Sous 17 sur 20, revoir ses erreurs passe avant le partage.
+      const toRev = r.score < FULL && dueCount() > 0, rev = c => `<a class="${c} btnlink" href="#go-review">${t('Revoir mes erreurs')}</a>`;
       const left = new Date(); left.setHours(24, 0, 0, 0);
       const h = Math.floor((left - Date.now()) / 3600000), m = Math.floor((left - Date.now()) / 60000) % 60;
       root.innerHTML = `<div class="daily center"><div class="box big-box">
@@ -119,14 +122,14 @@ export function mount(root, setStats) {
         ${res.length === N ? `<div class="dgames">${perGame()}</div>` : ''}
         <p>${r.score === N ? t('Parfait !') + ' ' : ''}${(st.dayStreak || 0) > 1 ? t('Série : <b>{n} jours</b>', { n: st.dayStreak }) : t('Série : <b>{n} jour</b>', { n: st.dayStreak || 0 })}</p>
         <p class="small">${t('Prochain défi dans {h} h {m} min.', { h, m })}</p>
-        <button class="deal" id="share">${t('Partager mon score')}</button><p class="small" id="shmsg">${msg}</p>
+        ${toRev && r.score < 17 ? `${rev('deal')}<button class="ghost wide" id="share">${t('Partager mon score')}</button>` : `<button class="deal" id="share">${t('Partager mon score')}</button>${toRev ? rev('ghost wide') : ''}`}<p class="small" id="shmsg">${msg}</p>
         ${rankLink()}<button class="ghost wide" id="again">${t('Rejouer pour m’entraîner (ne compte pas)')}</button></div></div>`;
       $('share').onclick = async () => { msg = await share(t('Beat the Casino · défi du {d} : {s}/{n} en {t} · {k} jours de suite', { d, s: r.score, n: N, t: fmtTime(r.time), k: st.dayStreak || 0 })); $('shmsg').textContent = msg; };
       $('again').onclick = () => start(true);
       return;
     }
     const q = Q[i];
-    root.innerHTML = `<div class="drill daily">
+    root.innerHTML = `<div class="drill daily"><h1 class="sr">${warm ? t('Échauffement') : t('Défi du jour')}</h1>
       <div class="exhead"><span>${t('Question {i} / {n}', { i: i + 1, n: N })}${practice ? ' · ' + t('entraînement') : warm ? ' · ' + t('échauffement') : ''}</span>${warm ? '' : `<b id="clock">${fmtTime(elapsed())}</b>`}<button class="reset" id="stop">${t('Pause')}</button></div>
       <div class="prog"><i style="width:${i / N * 100}%"></i></div>
       <div class="dgame">${logo(q.logo, 28)}<b>${q.title}</b>${q.sub ? `<small>${q.sub}</small>` : ''}</div>
@@ -146,7 +149,7 @@ export function mount(root, setStats) {
     if (q.g === 'vp') $('tbl').innerHTML = q.table(true);
     const fb = $('fb'); fb.className = 'fb show ' + (ok ? 'good' : 'bad');
     const why = q.why();
-    fb.innerHTML = `<h2>${ok ? t('Juste') : t('Il fallait {a}', { a: q.verb(q.good) })}</h2>${ok ? '' : chose(q.verb(v))}${why.startsWith('<') && !why.startsWith('<b>') ? why : `<p>${why}</p>`}<button class="next" id="next">${i + 1 < N ? t('Question suivante') : t('Voir mon score')}</button>`;
+    fb.innerHTML = `${verdict(ok, q.name(q.good), q.name(v))}${why.startsWith('<') && !why.startsWith('<b>') ? why : `<p>${why}</p>`}<button class="next" id="next">${i + 1 < N ? t('Question suivante') : t('Voir mon score')}</button>`;
     $('acts').classList.add('hide');
     $('next').onclick = next;
   }

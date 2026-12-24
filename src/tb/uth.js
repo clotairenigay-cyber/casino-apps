@@ -1,10 +1,11 @@
 // Hold'em contre le croupier : 3 décisions par main, comparées à la stratégie optimale.
 import { shuffled, evalN, nameOf } from '../pk/cards.js';
 import { cardsH, choiceH, pct } from '../pk/ui.js';
-import { uthPre, uthFlop, uthRiver, uthSettle, UTH_PRE_TXT, UTH_FLOP_TXT } from './rules.js';
+import { uthPre, uthFlop, uthRiver, uthSettle, uthPreWhy, UTH_PRE_TXT, UTH_FLOP_TXT } from './rules.js';
 import { st, save } from '../state.js';
-import { money, onKey, bankBtn, wireBank, chose } from '../ui/util.js';
-import { record, tipOnce, sfx } from '../progress.js';
+import { set20 } from '../ui/set20.js';
+import { money, onKey, bankBtn, wireBank, chose, verdict, low } from '../ui/util.js';
+import { record, sfx } from '../progress.js';
 import { t, loc } from '../i18n.js';
 
 const ANTE = 10;
@@ -18,8 +19,8 @@ export function mount(root, setStats) {
   root.innerHTML = `<div class="pk">
     <section class="table" aria-live="polite">
       <div class="zone">${t('Croupier')}</div><div class="cards" id="dealer"></div>
-      <div class="zone" style="margin-top:12px">${t('Tableau')}</div><div class="cards board" id="board"></div>
-      <div class="zone" style="margin-top:12px">${t('Toi')}</div><div class="cards" id="me"></div>
+      <div class="zone zt">${t('Tableau')}</div><div class="cards board" id="board"></div>
+      <div class="zone zt">${t('Toi')}</div><div class="cards" id="me"></div>
       <div class="label" id="lab"></div>
     </section>
     <div class="dock" aria-live="polite"><div class="acts n2" id="acts"></div><div class="fb" id="fb"></div></div>
@@ -40,7 +41,7 @@ export function mount(root, setStats) {
   let d, h, dl, b, step, mult, notes, wrong, title, hold = false;
   st.uthBank = st.uthBank ?? 1000;
 
-  const stats = () => setStats([[st.uthN ? Math.round((st.uthOk || 0) / st.uthN * 100) + ' %' : '–', t('décisions justes')], [st.uthStreak || 0, t('série')], [money(st.uthBank), t('banque')]]);
+  const stats = () => setStats([[st.uthN ? Math.round((st.uthOk || 0) / st.uthN * 100) + '\u00a0%' : '–', t('décisions justes')], [st.uthStreak || 0, t('série')], [money(st.uthBank), t('banque')]]);
   const shown = () => step === 0 ? [null, null, null, null, null] : step === 1 ? [...b.slice(0, 3), null, null] : b;
   function render(anim) {
     $('dealer').innerHTML = cardsH(step === 3 ? dl : [null, null], anim);
@@ -57,25 +58,26 @@ export function mount(root, setStats) {
   function answer(v) {
     const m = +v;
     let good, why;
-    if (step === 0) { good = uthPre(h) ? 4 : 0; why = UTH_PRE_TXT; }
+    if (step === 0) { good = uthPre(h) ? 4 : 0; why = uthPreWhy(h); }
     else if (step === 1) { const [y, r] = uthFlop(h, b.slice(0, 3)); good = y ? 2 : 0; why = t('Ici {r}.', { r }); }
     else { const r = uthRiver(h, b); good = r.bet ? 1 : 0; why = t('Tu bats le croupier dans {w} des cas (égalité {e}) : {n} mains sur 990 te battent. Miser rapporte en moyenne {v} ante, se coucher −2.', { w: pct(r.win), e: pct(r.tie), n: r.beat, v: (r.ev >= 0 ? '+' : '−') + Math.abs(r.ev).toLocaleString(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }); }
     const ok = m === good;
     st.uthN = (st.uthN || 0) + 1; if (ok) { st.uthOk = (st.uthOk || 0) + 1; st.uthStreak = (st.uthStreak || 0) + 1; } else st.uthStreak = 0;
-    record(ok, 'dec', 'uth|' + ['pre', 'flop', 'river'][step]);
-    const verb = x => STEPS[step].find(y => +y[0] === x)[1].toLowerCase(), last = m > 0 || step === 2;
+    const key = 'uth|' + ['pre', 'flop', 'river'][step];
+    S.add(ok, key); record(ok, 'dec', key);
+    const verb = x => STEPS[step].find(y => +y[0] === x)[1], last = m > 0 || step === 2;
     if (!ok) {
       wrong = true;
       // une erreur se corrige tout de suite, avant de voir la suite des cartes
       if (!last) {
         $('fb').className = 'fb show bad';
-        $('fb').innerHTML = `<h2>${t('Non, il fallait {a}', { a: verb(good) })}</h2>${chose(verb(m))}<p>${why}</p><button class="next" id="next">${t('Voir la suite')}</button>`;
+        $('fb').innerHTML = `${verdict(false, verb(good), verb(m))}<p>${why}</p><button class="next" id="next">${t('Voir la suite')}</button>`;
         $('acts').classList.add('hide'); hold = true;
         $('next').onclick = () => { hold = false; $('fb').className = 'fb'; $('fb').innerHTML = ''; $('acts').classList.remove('hide'); step++; render(false); };
-        notes.push(`<p>${t('{p} : il fallait {a}.', { p: t(['Avant le flop', 'Au flop', 'À la fin'][step]), a: verb(good) })}</p>`);
+        notes.push(`<p>${t('{p} : il fallait {a}.', { p: t(['Avant le flop', 'Au flop', 'À la fin'][step]), a: low(verb(good)) })}</p>`);
         stats(); return;
       }
-      title = t('Non, il fallait {a}', { a: verb(good) }); notes.unshift(chose(verb(m)) + `<p>${why}</p>`);
+      title = t('Non, il fallait {a}', { a: low(verb(good)) }); notes.unshift(chose(low(verb(m))) + `<p>${why}</p>`);
     } else if (step === 2) notes.push(`<p class="small">${why}</p>`);
     if (last) { mult = m; finish(); } else { step++; render(false); }
     stats();
@@ -93,16 +95,17 @@ export function mount(root, setStats) {
     $('fb').innerHTML = `<h2>${title || t(wrong ? 'Une erreur plus tôt dans la main' : 'Toutes tes décisions étaient justes.')}</h2>
       ${notes.join('')}
       <p class="small">${t('Toi : {a} · Croupier : {b}', { a: nameOf(p), b: nameOf(q) })}${mult && p > q && q < 16 ** 5 ? ' ' + t('(pas qualifié, ante rendue)') : ''} · ${res} ${net > 0 ? '+' : ''}${money(net)}</p>
-      <button class="next" id="next">${t('Main suivante')}</button>`;
-    $('next').onclick = deal;
+      <button class="next" id="next">${S.label(t('Main suivante'))}</button>`;
+    $('next').onclick = S.next;
   }
   $('acts').addEventListener('click', e => { const x = e.target.closest('button[data-c]'); if (x && step < 3) answer(x.dataset.c); });
   const off = onKey(e => {
     if (hold) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('next').click(); } }
-    else if (step === 3 && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); deal(); }
+    else if (step === 3 && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (!S.ended()) S.next(); }
     else if (step < 3 && (e.key === '1' || e.key === '2')) answer(STEPS[step][+e.key - 1][0]);
   });
   wireBank($('bankReset'), () => st.uthBank, () => { st.uthBank = 1000; save(); stats(); });
-  stats(); deal();
+  const S = set20('uth', root.firstElementChild, deal);
+  stats(); S.open();
   return off;
 }

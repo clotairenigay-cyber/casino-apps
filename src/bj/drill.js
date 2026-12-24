@@ -1,10 +1,11 @@
 // Exercice : choisir la bonne décision selon la stratégie de base.
-import { UP, UPL, ACT, code, best, rule } from './strategy.js';
+import { UP, ACT, best } from './strategy.js';
+import { bjWhy } from './why.js';
 import { rnd } from './cards.js';
 import { st, save, rules } from '../state.js';
 import { cardV, cardH, actBtns, rulesBox, KEYS } from './render.js';
-import { onKey, chose } from '../ui/util.js';
-import { record, sfx, tipOnce } from '../progress.js';
+import { onKey, verdict } from '../ui/util.js';
+import { record, sfx } from '../progress.js';
 import { curSet, addHand, newSet, weakest, SET } from './set.js';
 import { missLabel } from '../go/label.js';
 import { t as tr } from '../i18n.js';
@@ -24,16 +25,6 @@ function label(c) {
   if (c.t === 's') return tr('As-{v} · {t} souple', { v: c.v, t: 11 + c.v });
   return tr('{t} dur', { t: c.v });
 }
-function why(c, a) {
-  const raw = code(c.t, c.v, c.ui, rules());
-  if (raw === 'd' && a === 'D') return tr('Si tu ne peux pas doubler (3 cartes ou plus), reste.');
-  if ((raw === 'R' || raw === 'r' || raw === 'p') && !st.surr) return tr('Si l’abandon était permis, il faudrait abandonner ici.');
-  if (c.t === 'h' && c.v >= 12 && c.v <= 16 && c.up <= 6 && a === 'S') return tr('Le croupier montre une carte faible : il risque de sauter, ne prends pas le risque de dépasser.');
-  if (c.t === 'h' && c.v >= 12 && c.v <= 16 && c.up >= 7 && a === 'H') return tr('Le croupier montre une carte forte : rester sur ce total perd trop souvent.');
-  if (a === 'D') return tr('Situation favorable : tu doubles ta mise quand tu as l’avantage.');
-  return '';
-}
-
 export function mount(root, setStats) {
   root.innerHTML = `<div class="drill" id="drill">
     <div class="bilan" id="bilan"></div>
@@ -56,12 +47,12 @@ export function mount(root, setStats) {
   let cur = null, answered = false;
 
   const stats = () => {
-    setStats([[st.n ? Math.round(st.ok / st.n * 100) + ' %' : '–', tr('précision')], [st.streak, tr('série')], [curSet().n + '/' + SET, tr('mains')]]);
+    setStats([[st.n ? Math.round(st.ok / st.n * 100) + '\u00a0%' : '–', tr('précision')], [st.streak, tr('série')], [curSet().n + '/' + SET, tr('mains')]]);
     const e = Object.keys(st.err).length; $('errN').textContent = e ? tr('({n} à revoir)', { n: e }) : '';
   };
   const drawModes = () => {
     const c = st.cat || {};
-    $('modes').innerHTML = MODES.map(([k, n]) => { const x = k === 'all' ? [st.ok, st.n] : (c[k] || [0, 0]); return `<button data-m="${k}" aria-pressed="${st.mode === k}">${n}<small>${x[1] ? Math.round(x[0] / x[1] * 100) + ' %' : '–'}</small></button>`; }).join('');
+    $('modes').innerHTML = MODES.map(([k, n]) => { const x = k === 'all' ? [st.ok, st.n] : (c[k] || [0, 0]); return `<button data-m="${k}" aria-pressed="${st.mode === k}">${n}<small>${x[1] ? Math.round(x[0] / x[1] * 100) + '\u00a0%' : '–'}</small></button>`; }).join('');
   };
   const render = () => {
     const c = cur;
@@ -98,10 +89,8 @@ export function mount(root, setStats) {
     st.lastHl = { t: c.t, v: c.v, ui: c.ui }; st.tab = c.t;
     save();
     root.querySelectorAll('#acts button').forEach(b => { b.disabled = true; b.classList.add(b.dataset.a === good ? 'ok' : 'no'); });
-    const w = why(c, good);
     $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');
-    $('fb').innerHTML = `<h2>${tr(ok ? 'Bonne réponse : {a}' : 'Non, il fallait {a}', { a: ACT[good][0].toLowerCase() })}</h2>${ok ? '' : chose(ACT[a][0].toLowerCase())}
-      <p><b>${tr('{h} contre {u} :', { h: label(c), u: UPL[c.ui] })}</b> ${rule(c.t, c.v, rules())}</p>${w ? `<p>${w}</p>` : ''}
+    $('fb').innerHTML = `${verdict(ok, ACT[good][0], ACT[a][0])}<p>${bjWhy(c, good, rules())}</p>
       <button class="next" id="next">${curSet().n >= SET ? tr('Voir mon bilan') : tr('Main suivante')} <small>${curSet().n}/${SET}</small></button>`;
     $('next').onclick = next;
     $('acts').classList.add('hide');

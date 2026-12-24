@@ -5,8 +5,9 @@ import * as G from './game.js';
 import { ACT } from '../bj/strategy.js';
 import { cardH, actBtns, KEYS } from '../bj/render.js';
 import { st, save } from '../state.js';
-import { sleep, money, onKey, bankBtn, wireBank } from '../ui/util.js';
-import { record, sfx, tipOnce } from '../progress.js';
+import { sleep, money, onKey, bankBtn, wireBank, low, verdict } from '../ui/util.js';
+import { s21Why } from './why.js';
+import { record, sfx } from '../progress.js';
 import { ic } from '../ui/icons.js';
 import { t } from '../i18n.js';
 
@@ -22,7 +23,7 @@ const RES = () => ({
   push: t('Égalité'), lose: t('Perdu'), dbj: t('Blackjack du croupier'),
 });
 // La table survit au changement d'onglet (même session).
-const R = { shoe: null, phase: 'bet', bet: 10, dealer: { cards: [] }, hands: [], cur: -1, msg: '', fb: '', fbOk: true, sum: null, busy: false, shuffle: true };
+const R = { shoe: null, phase: 'bet', bet: 10, dealer: { cards: [] }, hands: [], cur: -1, msg: '', fb: '', cor: '', fbOk: true, sum: null, busy: false, shuffle: true };
 const ABORT = Symbol('abort');
 
 export function mount(root, setStats) {
@@ -34,7 +35,7 @@ export function mount(root, setStats) {
       <div class="zone">${t('Toi')}</div><div class="hands" id="pHands"></div>
       <div class="msg" id="pMsg"></div><div class="cnt" id="pShoe"></div>
     </section>
-    <div class="dock"><div class="rfb" id="pFb" aria-live="polite"></div><div class="acts" id="pActs"></div><div id="pPanel"></div></div>
+    <div class="dock"><div class="rfb" id="pFb" aria-live="polite"></div><div class="fb" id="pCor" aria-live="polite"></div><div class="acts" id="pActs"></div><div id="pPanel"></div></div>
     <section class="opts">
       <div class="box"><h2>${t('Règles de la table')}</h2>
         <label class="tog">${t('Le croupier tire sur 17 souple (H17)')}<input type="checkbox" id="pH17" ${st.s21s17 ? '' : 'checked'}></label>
@@ -60,7 +61,7 @@ export function mount(root, setStats) {
 
   const stats = () => setStats([
     [money(st.s21Bank), t('banque fictive')],
-    [st.s21pN ? Math.round((st.s21pOk || 0) / st.s21pN * 100) + ' %' : '–', t('bonnes décisions')],
+    [st.s21pN ? Math.round((st.s21pOk || 0) / st.s21pN * 100) + '\u00a0%' : '–', t('bonnes décisions')],
     [st.s21pHands || 0, t('mains jouées')],
   ]);
   const committed = () => R.hands.reduce((s, h) => s + h.bet, 0);
@@ -75,7 +76,7 @@ export function mount(root, setStats) {
     if (R.busy || R.phase !== 'bet') return;
     if (st.s21Bank < MIN) return;
     R.bet = Math.max(MIN, Math.min(R.bet, Math.floor(st.s21Bank), MAX));
-    R.busy = true; R.fb = ''; R.msg = ''; R.sum = null;
+    R.busy = true; R.fb = ''; R.cor = ''; R.msg = ''; R.sum = null;
     const my = R.token = (R.token || 0) + 1;
     try {
       if (R.shuffle || !R.shoe) {
@@ -113,13 +114,13 @@ export function mount(root, setStats) {
               const ok = a === best;
               st.s21pN = (st.s21pN || 0) + 1; if (ok) st.s21pOk = (st.s21pOk || 0) + 1;
               R.fbOk = ok;
-              R.fb = ok ? t('Bonne décision ({l})', { l: lab }) : t('La charte dit : {a} ({l})', { a: ACT[best][0], l: lab });
-              if (!ok && args.n >= 3) {
-                const b2 = s21Best(args.t, args.soft, 2, args.up, null);
-                if ((b2 === 'R' ? 'H' : b2) !== best) R.fb += ' ' + t('Avec 2 cartes, il faudrait {a2}. Avec {n} cartes, le bonus du 21 à 5 cartes et plus pousse à tirer.', { a2: ACT[b2 === 'R' ? 'H' : b2][0].toLowerCase(), n: args.n });
-              }
+              R.fb = ok ? t('Bonne réponse : {a}', { a: low(ACT[best][0]) }) + ' · ' + lab : '';
               record(ok, 'dec', 's21|' + (args.pair ? 'p' + args.pair : (args.soft ? 's' : 'h') + args.t + '/' + Math.min(args.n, 5)) + '|' + args.up);
               stats();
+              if (!ok) {
+                R.cor = `${verdict(false, ACT[best][0], ACT[a][0])}<p>${s21Why(args, best, args.up, label(args))}</p><button class="next" id="next">${t('Continuer la main')}</button>`;
+                render(); while (await waitAction() !== 'next'); R.cor = ''; R.fb = t('Non, il fallait {a}', { a: low(ACT[best][0]) }); render();
+              }
             }
             if (a === 'S') break;
             if (a === 'R') { h.surr = true; break; }
@@ -149,7 +150,7 @@ export function mount(root, setStats) {
       if (e !== ABORT) throw e;
       if (R.token !== my) return;
       // Onglet quitté en pleine main : la main est annulée (rien n'est débité), le sabot est conservé.
-      R.phase = 'bet'; R.hands = []; R.dealer = { cards: [] }; R.cur = -1; R.msg = t('Main précédente annulée.'); R.busy = false; return;
+      R.phase = 'bet'; R.hands = []; R.dealer = { cards: [] }; R.cur = -1; R.cor = ''; R.msg = t('Main précédente annulée.'); R.busy = false; return;
     }
     R.busy = false; render();
     $('pHands').scrollIntoView({ block: 'nearest', behavior: fast ? 'auto' : 'smooth' });
@@ -174,7 +175,8 @@ export function mount(root, setStats) {
     const play = R.phase === 'play' && o;
     $('pActs').innerHTML = actBtns(a => !play || (a === 'D' && !o.canD) || (a === 'P' && !o.canP) || (a === 'R' && !o.canR));
     if (play && R.hint) { const b = $('pActs').querySelector(`[data-a="${R.hint}"]`); if (b) b.classList.add('adv'); }
-    $('pActs').classList.toggle('hide', R.phase === 'bet');
+    $('pActs').classList.toggle('hide', !!R.cor || R.phase === 'bet');
+    if ($('pCor').innerHTML !== R.cor) { $('pCor').innerHTML = R.cor; $('pCor').className = R.cor ? 'fb show bad' : 'fb'; }
     const tip = play && R.hint ? `<span class="tipc">${t('Conseil : {a}', { a: ACT[R.hint][0] })}</span>` : '';
     $('pFb').className = 'rfb ' + (R.fbOk ? 'good' : 'bad');
     $('pFb').innerHTML = (R.fb ? ic(R.fbOk ? 'check' : 'target', 'sm') + ' ' + R.fb : '') + tip;
@@ -196,6 +198,7 @@ export function mount(root, setStats) {
       <div class="bline">${CHIPS.map(([v, c]) => `<button class="chipb" data-chip="${v}" style="background:${c}" aria-label="${t('Ajouter {v} $', { v })}" ${R.bet + v > Math.min(st.s21Bank, MAX) ? 'disabled' : ''}>+${v}</button>`).join('')}<button class="deal" id="pDeal">${t('Distribuer')}</button></div></div>`;
   }
 
+  $('pCor').addEventListener('click', e => { if (e.target.closest('#next')) act('next'); });
   $('pActs').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (b && !b.disabled) act(b.dataset.a); });
   $('pPanel').addEventListener('click', e => {
     const c = e.target.closest('[data-chip]');
@@ -209,11 +212,12 @@ export function mount(root, setStats) {
   const offKey = onKey(e => {
     if (e.target.tagName === 'INPUT') return;
     if (R.phase === 'bet' && st.s21Bank >= MIN && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); playRound(); return; }
+    if (R.cor && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); act('next'); return; }
     const a = KEYS[e.key.toLowerCase()];
     if (a && pending) { const b = root.querySelector(`#pActs button[data-a="${a}"]`); if (b && !b.disabled) act(a); }
   });
 
-  if (R.busy) { R.busy = false; R.phase = 'bet'; R.hands = []; R.dealer = { cards: [] }; R.cur = -1; }
+  if (R.busy) { R.busy = false; R.cor = ''; R.phase = 'bet'; R.hands = []; R.dealer = { cards: [] }; R.cur = -1; }
   stats(); render();
   return () => { alive = false; offKey(); if (pending) { const p = pending; pending = null; p.rej(ABORT); } };
 }

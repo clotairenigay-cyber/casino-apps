@@ -44,3 +44,9 @@ Adresse : https://clotairenigay-cyber.github.io/casino-apps/
 - Spanish 21 : une seule explication partagée, `src/s21/why.js` (exercice, défi, révision). La raison doit rester vraie pour chaque main.
 - Exercice de blackjack par séries de 20 (`src/bj/set.js`, `st.bjSet`), puis bilan.
 - Tout premier défi du jour : échauffement de 12 questions qui ne compte pas (`st.warmDone`, `st.warmRun`), avec d'autres questions que le vrai défi.
+
+## Corrections, révision et séries (règles communes)
+- Titre d'une correction : toujours `verdict(ok, bonne, choisie)` (`src/ui/util.js`). Explications partagées : `bj/why.js`, `s21/why.js`, `pk/why.js` (`preWhy`), `tb/rules.js` (`uthPreWhy`), `vp/quiz.js` (`machWhy`). Ne pas réécrire la raison dans un écran.
+- Une erreur n'arrive en Révision que si `record(ok, type, clé)` reçoit une clé acceptée par `canReview` (`go/rev.js`), nommée par `missLabel` et jouable par `makeQ`. `tests/critique.test.mjs` le vérifie.
+- Exercices en séries de 20 : `set20()` (`src/ui/set20.js`), données dans `st.sets[id]` ; le blackjack garde `st.bjSet`.
+- Fenêtre par-dessus la page : `modal(boîte)` (`src/ui/layer.js`). Un second appui dans les 300 ms est ignoré (`src/main.js`) : les scripts de test doivent attendre ou truquer `timeStamp`.

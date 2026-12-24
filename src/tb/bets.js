@@ -1,9 +1,10 @@
 // « Quelle mise coûte le moins ? » : avantage de la maison des mises courantes.
 import { choiceH, mark } from '../pk/ui.js';
 import { st, save } from '../state.js';
-import { onKey, chose } from '../ui/util.js';
-import { record, tipOnce } from '../progress.js';
-import { t, loc, lang } from '../i18n.js';
+import { set20 } from '../ui/set20.js';
+import { onKey, verdict, low } from '../ui/util.js';
+import { record } from '../progress.js';
+import { t, loc } from '../i18n.js';
 
 // [jeu, mise, avantage de la maison en %, explication courte]
 export const BETS = [
@@ -29,9 +30,9 @@ export const BETS = [
   ['Three Card Poker', 'Pair Plus (1-3-6-30-40)', 7.28, t('La mise annexe : deux fois plus chère que le jeu principal.')],
   ['Ultimate Texas Hold’em', t('Ante et blinde, stratégie optimale'), 2.19, t('Avec la stratégie optimale.')],
 ];
-// en allemand, les noms gardent leur majuscule
-const low = x => lang() === 'de' ? x : x.toLowerCase();
-const f = x => x.toLocaleString(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' %';
+/** Nom d'une mise au milieu d'une phrase : seule la première lettre baisse (« Dame-6-4 » et « Pair Plus » restent entiers). */
+export const betLow = x => (/^\S+ [A-Z]/.test(x) ? x : low(x));
+export const betPc = x => x.toLocaleString(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '\u00a0%';
 
 export function mount(root, setStats) {
   root.innerHTML = `<div class="pk">
@@ -42,12 +43,12 @@ export function mount(root, setStats) {
     <div class="dock" aria-live="polite"><div class="fb" id="fb"></div></div>
     <section class="opts"><div class="box" style="grid-column:1/-1"><h2>${t('Ce que coûte chaque mise')}</h2>
       <p class="small">${t('Pourcentage gardé par le casino en moyenne. Sur 100 $ misés : 1,41 % = 1,41 $ perdu en moyenne.')}</p>
-      <table class="pay">${[...BETS].sort((a, b) => a[2] - b[2]).map(x => `<tr><th>${x[0]} · ${x[1]}</th><td>${f(x[2])}</td></tr>`).join('')}</table>
+      <table class="pay">${[...BETS].sort((a, b) => a[2] - b[2]).map(x => `<tr><th>${x[0]} · ${x[1]}</th><td>${betPc(x[2])}</td></tr>`).join('')}</table>
       <p class="small">${t('Les machines à sous ne sont pas dans la liste : elles gardent souvent de 5 à 15 %, et on ne peut rien y apprendre.')}</p></div></section>
   </div>`;
   const $ = id => root.querySelector('#' + id);
   let pair, done;
-  const stats = () => setStats([[st.betN ? Math.round((st.betOk || 0) / st.betN * 100) + ' %' : '–', t('justes')], [st.betStreak || 0, t('série')], [st.betN || 0, t('questions')]]);
+  const stats = () => setStats([[st.betN ? Math.round((st.betOk || 0) / st.betN * 100) + '\u00a0%' : '–', t('justes')], [st.betStreak || 0, t('série')], [st.betN || 0, t('questions')]]);
   function deal() {
     let a, b;
     do { a = BETS[Math.floor(Math.random() * BETS.length)]; b = BETS[Math.floor(Math.random() * BETS.length)]; } while (a === b || Math.abs(a[2] - b[2]) < .1);
@@ -59,20 +60,20 @@ export function mount(root, setStats) {
     if (done) return; done = true;
     const good = pair[0][2] < pair[1][2] ? 0 : 1, ok = +i === good;
     st.betN = (st.betN || 0) + 1; if (ok) { st.betOk = (st.betOk || 0) + 1; st.betStreak = (st.betStreak || 0) + 1; } else st.betStreak = 0;
-    save(); record(ok, 'dec', 'bets');
+    save(); S.add(ok, 'bets'); record(ok, 'dec', 'bets');
     mark($('acts'), good);
     const g = pair[good], o = pair[1 - good];
     $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');
-    $('fb').innerHTML = `<h2>${t(ok ? 'Oui : {x}' : 'Non : {x}', { x: `${g[0]}, ${low(g[1])} (${f(g[2])})` })}</h2>
-      ${ok ? '' : chose(`${o[0]}, ${low(o[1])}`)}<p>${g[3]}</p><p class="small">${t('L’autre : {a}, {b} → {c}.', { a: o[0], b: low(o[1]), c: f(o[2]) })} ${o[3]}</p>
-      <button class="next" id="next">${t('Question suivante')}</button>`;
-    $('next').onclick = deal; stats();
+    $('fb').innerHTML = `${verdict(ok, `${g[0]}, ${betLow(g[1])}`, `${o[0]}, ${betLow(o[1])}`, true)}<p><b>${betPc(g[2])}</b> · ${g[3]}</p><p class="small">${t('L’autre : {a}, {b} → {c}.', { a: o[0], b: betLow(o[1]), c: betPc(o[2]) })} ${o[3]}</p>
+      <button class="next" id="next">${S.label(t('Question suivante'))}</button>`;
+    $('next').onclick = S.next; stats();
   }
   $('acts').addEventListener('click', e => { const x = e.target.closest('button[data-c]'); if (x) answer(x.dataset.c); });
   const off = onKey(e => {
-    if (done && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); deal(); }
+    if (done && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (!S.ended()) S.next(); }
     else if (!done && (e.key === '1' || e.key === '2')) answer(+e.key - 1);
   });
-  stats(); deal();
+  const S = set20('bets', root.firstElementChild, deal);
+  stats(); S.open();
   return off;
 }

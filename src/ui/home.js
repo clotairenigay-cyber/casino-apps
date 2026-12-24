@@ -7,7 +7,7 @@ import { ic, logo } from './icons.js';
 import { t } from '../i18n.js';
 import { inviteHTML, bindAccount } from '../account.js';
 
-const pct = (ok, n) => Math.round((ok || 0) / n * 100) + ' %';
+const pct = (ok, n) => Math.round((ok || 0) / n * 100) + '\u00a0%';
 const right = (ok, n) => (n ? t('Précision : {p}', { p: pct(ok, n) }) : '');
 /** info() : ta progression dans ce jeu, ou '' tant que tu n'y as pas joué. */
 const GAMES = [
@@ -26,7 +26,7 @@ const PATH = () => [
   ['#go-learn', 'cap', t('Apprends les bases'), t('4 mains guidées, 2 minutes.'), !!(st.learnDone || st.learnSkip) || (st.n || 0) >= 20],
   ['#bj-drill', 'spade', t('Fais 20 décisions au Blackjack'), t('Une main, une décision : l’appli te corrige tout de suite.'), (st.n || 0) >= 20, [st.n || 0, SET]],
   ['#bj-real', 'cards', t('Joue une vraie partie'), t('Mise en argent fictif sur une vraie table, avec la correction en direct.'), (st.rDec || 0) >= 20, [st.rDec || 0, 20]],
-  ['#go-daily', 'calendar', t('Fais ton premier défi du jour'), t('Un échauffement de 12 questions sur tous les jeux, sans que ça compte.'), !!st.warmDone || Object.keys(st.dailyLog || {}).length > 0],
+  ['#go-daily', 'calendar', t('Fais ton premier défi du jour'), t('Un échauffement de 12 questions sur tous les jeux, hors classement.'), !!st.warmDone || Object.keys(st.dailyLog || {}).length > 0],
   ['#vp-drill', 'grid', t('Essaie le Video Poker'), t('Choisis les cartes à garder : l’appli calcule la meilleure tenue.'), (st.vpN || 0) >= 10, [st.vpN || 0, 10]],
   ['#go-exam', 'target', t('Réussis l’examen de stratégie'), t('25 décisions au Blackjack, 90 % ou plus pour le diplôme.'), (st.examBest || 0) >= 90],
 ];
@@ -39,6 +39,7 @@ function pathCard() {
     <div class="phead"><h2>${t('Ton parcours')}</h2><small>${t('Étape {n} sur {m}', { n: i + 1, m: P.length })}</small></div>
     <div class="pbar">${P.map(p => `<i class="${p[4] ? 'ok' : ''}"></i>`).join('')}</div>
     <a class="pnext" href="${h}"><span class="pico">${ic(icn)}</span><span><b>${name}</b><small>${prog && prog[0] ? t('{n} sur {m} faites. Continue !', { n: prog[0], m: prog[1] }) : why}</small></span><em>${done ? t('Continuer') : t('Commencer')}</em></a>
+    ${h === '#bj-real' && st.n && (st.ok || 0) / st.n < .6 ? `<a class="phint" href="#bj-drill">${ic('target', 'sm')} ${t('Tu es à {p} de bonnes réponses. Refais 20 mains d’abord, ce sera plus facile.', { p: pct(st.ok, st.n) })}</a>` : ''}
     <details><summary>${t('Voir toutes les étapes')}</summary><ol>${P.map(([h2, , n2, , ok], k) => `<li class="${ok ? 'ok' : k === i ? 'cur' : ''}"><a href="${h2}">${ok ? ic('check', 'sm') : `<span class="num">${k + 1}</span>`}${n2}</a></li>`).join('')}</ol></details>
   </section>`;
 }

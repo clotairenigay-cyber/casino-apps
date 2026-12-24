@@ -3,8 +3,9 @@ import { shuffled, eval3, nameOf } from '../pk/cards.js';
 import { cardsH, choiceH, mark } from '../pk/ui.js';
 import { tcpPlay, tcpSettle } from './rules.js';
 import { st, save } from '../state.js';
-import { money, onKey, bankBtn, wireBank, chose } from '../ui/util.js';
-import { record, tipOnce, sfx } from '../progress.js';
+import { set20 } from '../ui/set20.js';
+import { money, onKey, bankBtn, wireBank, verdict } from '../ui/util.js';
+import { record, sfx } from '../progress.js';
 import { t } from '../i18n.js';
 
 const ANTE = 10;
@@ -32,7 +33,7 @@ export function mount(root, setStats) {
   const $ = id => root.querySelector('#' + id);
   let h, dl, done;
   st.tcpBank = st.tcpBank ?? 1000;
-  const stats = () => setStats([[st.tcpN ? Math.round((st.tcpOk || 0) / st.tcpN * 100) + ' %' : '–', t('décisions justes')], [st.tcpStreak || 0, t('série')], [money(st.tcpBank), t('banque')]]);
+  const stats = () => setStats([[st.tcpN ? Math.round((st.tcpOk || 0) / st.tcpN * 100) + '\u00a0%' : '–', t('décisions justes')], [st.tcpStreak || 0, t('série')], [money(st.tcpBank), t('banque')]]);
   function deal() {
     const d = shuffled(); h = d.slice(0, 3); dl = d.slice(3, 6); done = false;
     $('dealer').innerHTML = cardsH([null, null, null], true);
@@ -45,7 +46,7 @@ export function mount(root, setStats) {
     if (done) return; done = true;
     const play = v === '1', good = tcpPlay(h), ok = play === good;
     st.tcpN = (st.tcpN || 0) + 1; if (ok) { st.tcpOk = (st.tcpOk || 0) + 1; st.tcpStreak = (st.tcpStreak || 0) + 1; } else st.tcpStreak = 0;
-    record(ok, 'dec', 'tcp');
+    S.add(ok, 'tcp'); record(ok, 'dec', 'tcp');
     mark($('acts'), good ? '1' : '0');
     const net = tcpSettle(h, dl, play) * ANTE; st.tcpBank += net; save();
     $('dealer').innerHTML = cardsH(dl, true);
@@ -53,19 +54,20 @@ export function mount(root, setStats) {
     const res = t(!play ? 'Couché' : q < 10 * 16 ** 4 ? 'Croupier pas qualifié' : p > q ? 'Gagné' : p < q ? 'Perdu' : 'Égalité');
     sfx(net > 0 ? 'chip' : 'card');
     $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');
-    $('fb').innerHTML = `<h2>${t(ok ? 'Bonne décision' : good ? 'Il fallait jouer' : 'Il fallait se coucher')}</h2>${ok ? '' : chose(t(play ? 'Jouer' : 'Se coucher').toLowerCase())}
+    $('fb').innerHTML = `${verdict(ok, t(good ? 'Jouer' : 'Se coucher'), t(play ? 'Jouer' : 'Se coucher'))}
       <p>${t(good ? 'Ta main vaut Dame-6-4 ou mieux : on joue.' : 'Ta main est sous Dame-6-4 : on se couche.')}${ok ? '' : ' ' + t('Le résultat de cette main ne change rien : sur la durée, c’est la règle qui perd le moins.')}</p>
       <p class="small">${t('Toi : {a} · Croupier : {b}', { a: nameOf(p, true), b: nameOf(q, true) })} · ${res} ${net > 0 ? '+' : ''}${money(net)}</p>
-      <button class="next" id="next">${t('Main suivante')}</button>`;
-    $('next').onclick = deal; $('acts').classList.add('hide');
+      <button class="next" id="next">${S.label(t('Main suivante'))}</button>`;
+    $('next').onclick = S.next; $('acts').classList.add('hide');
     stats();
   }
   $('acts').addEventListener('click', e => { const x = e.target.closest('button[data-c]'); if (x) answer(x.dataset.c); });
   const off = onKey(e => {
-    if (done && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); deal(); }
+    if (done && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (!S.ended()) S.next(); }
     else if (!done && e.key === '1') answer('1'); else if (!done && e.key === '2') answer('0');
   });
   wireBank($('bankReset'), () => st.tcpBank, () => { st.tcpBank = 1000; save(); stats(); });
-  stats(); deal();
+  const S = set20('tcp', root.firstElementChild, deal);
+  stats(); S.open();
   return off;
 }

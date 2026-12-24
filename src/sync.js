@@ -54,7 +54,7 @@ export function mergeState(local, cloud) {
       case 'badges': out[k] = perKey(a, b, (x, y) => (String(x) < String(y) ? x : y)); break; // date d'obtention la plus ancienne
       case 'dailyLog': out[k] = perKey(a, b, (x, y) => (y.score > x.score || (y.score === x.score && y.time < x.time) ? y : x)); break;
       case 'dailyRun': out[k] = a.d !== b.d ? (a.d > b.d ? a : b) : b.i > a.i ? b : a; break; // défi en cours : le plus avancé
-      case 'bjSet': case 'warmRun': out[k] = bNew ? b : a; break; // série ou échauffement en cours : un bloc, jamais mélangé
+      case 'bjSet': case 'sets': case 'warmRun': out[k] = bNew ? b : a; break; // série ou échauffement en cours : un bloc, jamais mélangé
       case 'deckBest': out[k] = perKey(a, b, minPos); break;
       case 'exams': out[k] = perKey(a, b, (x, y) => {
         const best = (y.best || 0) > (x.best || 0) ? y : x, o = Object.assign(deep(x, y, bNew), { best: best.best, ok: best.ok, q: best.q });

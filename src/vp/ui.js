@@ -38,7 +38,7 @@ const verdict = tb => {
 };
 /** Choix de la machine, regroupées par jeu. */
 export function tableChips(current) {
-  return [['job', 'Jacks or Better'], ['bonus', 'Bonus Poker'], ['deuces', 'Deuces Wild']].map(([g, n]) => `<h3>${n}</h3><div class="chips">${PAYTABLES.filter(tb => tb.game === g).map(tb => `<button class="chip mch" data-table="${tb.id}" aria-pressed="${tb.id === current}">${tName(tb).replace('Jacks or Better ', '').replace('Deuces Wild ', '')}<small>${verdict(tb)}</small></button>`).join('')}</div>`).join('');
+  return [['job', 'Jacks or Better'], ['bonus', 'Bonus Poker'], ['deuces', 'Deuces Wild']].map(([g, n]) => `<h2 class="h3">${n}</h2><div class="chips">${PAYTABLES.filter(tb => tb.game === g).map(tb => `<button class="chip mch" data-table="${tb.id}" aria-pressed="${tb.id === current}">${tName(tb).replace('Jacks or Better ', '').replace('Deuces Wild ', '')}<small>${verdict(tb)}</small></button>`).join('')}</div>`).join('');
 }
 
 export const fmtEv = x => (x * 5).toLocaleString(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });

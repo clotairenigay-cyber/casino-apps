@@ -1,10 +1,11 @@
 // Partie : on mise 5 crédits fictifs, on garde, on tire. Le coût de chaque erreur est compté.
-import { tableById, dealHand, payOf, catName, evalOf, EPS } from './engine.js';
+import { RANKS, SUITS, tableById, dealHand, payOf, catName, evalOf, EPS } from './engine.js';
 import { solve } from './solver.js';
 import { handH, payH, tableChips, fmtEv, holdText, tName } from './ui.js';
 import { st, save } from '../state.js';
-import { onKey, sleep, bankBtn, wireBank } from '../ui/util.js';
-import { record, sfx, tipOnce } from '../progress.js';
+import { vpKey } from './quiz.js';
+import { onKey, sleep, bankBtn, wireBank, verdict, low } from '../ui/util.js';
+import { record } from '../progress.js';
 import { loc, lang, t } from '../i18n.js';
 
 const BET = 5;
@@ -47,7 +48,7 @@ export function mount(root, setStats) {
     if (st.vpBank < BET) { st.vpBank = 1000; save(); stats(); render(); return; }
     st.vpBank -= BET; save();
     deck = dealHand(); hand = deck.slice(0, 5); held = 0; holds = null; win = -1; phase = 'hold'; fresh = true;
-    $('fb').textContent = ''; $('msg').textContent = t('Touche les cartes à garder.');
+    $('fb').className = 'rfb'; $('fb').textContent = ''; $('msg').textContent = t('Touche les cartes à garder.');
     const mine = hand;
     pend = solve(hand, st.vpTable).then(h => { if (mine === hand) { holds = h; if (st.vpAdvice && phase === 'hold') render(); } return h; });
     stats(); render();
@@ -67,9 +68,9 @@ export function mount(root, setStats) {
     const best = all[0], mine = all.find(x => x.mask === mask), cost = best.ev - mine.ev;
     st.vpPlayCost = (st.vpPlayCost || 0) + cost;
     const fb = $('fb');
-    record(cost < EPS, 'dec');
-    if (cost < EPS) { fb.className = 'rfb good'; fb.textContent = t('Tenue parfaite'); }
-    else { fb.className = 'rfb bad'; fb.textContent = t(cost * 5 >= 2 ? 'Mieux : {h} (tu perds {c} crédits en moyenne)' : 'Mieux : {h} (tu perds {c} crédit en moyenne)', { h: holdText(h0, best.mask), c: fmtEv(cost) }); if (tid === st.vpTable) { st.vpErr = st.vpErr || []; st.vpErr.push({ t: tid, h: h0.slice() }); if (st.vpErr.length > 40) st.vpErr.shift(); } }
+    record(cost < EPS, 'dec', vpKey(tid, h0));
+    if (cost < EPS) { fb.className = 'rfb good'; fb.textContent = t('Bonne réponse : {a}', { a: low(holdText(h0, mask)) }); }
+    else { fb.className = 'fb show bad'; fb.innerHTML = `${verdict(false, holdText(h0, best.mask), holdText(h0, mask))}<p>${t('Ta main de départ : {c}.', { c: h0.map(c => RANKS[c >> 2] + SUITS[c & 3]).join(' ') })}</p><p>${t(cost * 5 >= 2 ? 'Ton choix rapporte {ev} crédits en moyenne : tu perds {c} crédits par main.' : 'Ton choix rapporte {ev} crédits en moyenne : tu perds {c} crédit par main.', { ev: fmtEv(mine.ev), c: fmtEv(cost) })}</p>`; if (tid === st.vpTable) { st.vpErr = st.vpErr || []; st.vpErr.push({ t: tid, h: h0.slice() }); if (st.vpErr.length > 40) st.vpErr.shift(); } }
     save(); stats(); phase = 'bet'; busy = false; render();
   }
   const go = () => { if (phase === 'hold') draw(); else if (phase === 'bet') deal(); };

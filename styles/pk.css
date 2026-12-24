@@ -9,13 +9,14 @@
 .pk .board .card{width:54px;height:76px}.pk .board .card .mid{font-size:24px}.pk .board .card .tl{font-size:14px;top:4px;left:5px}.pk .board .card .tl i{font-size:12px}
 .pk .board{gap:6px;min-height:78px}
 .pk .label{font-size:17px}
-.pk .zone{margin-bottom:4px}
+.pk .zone{margin-bottom:4px}.zone.zt{margin-top:12px}
 .pk .table{padding:12px 10px 14px}
 .seats{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
-.seats span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 8px;color:var(--mut)}
-.seats span.on{background:var(--gold);color:var(--dark);border-color:var(--gold);font-weight:600}
+.seats span{font-size:12.5px;border-radius:999px;padding:3px 8px;color:var(--mut)}
+.seats span.on{background:var(--gold);color:var(--dark);font-weight:600}
 .hgrid{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:1px;margin-top:10px;max-width:560px}
 .hgrid span{font:600 12px/1 Outfit,sans-serif;letter-spacing:-.03em;text-align:center;padding:7px 0;overflow:hidden;border-radius:3px;background:rgba(255,255,255,.06);color:var(--mut)}
+.hgrid i{font-style:normal}
 .hgrid span.in{background:rgba(242,193,78,.8);color:var(--dark)}
 .hgrid span.me{outline:2px solid #fff;outline-offset:-1px}
 @media(max-width:520px){.pk .card{width:56px;height:80px}.pk .card .mid{font-size:26px}.pk .board .card{width:50px;height:70px}.pk .cards{min-height:82px}.pk .board{min-height:72px}}

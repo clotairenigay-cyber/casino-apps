@@ -1,7 +1,7 @@
 // Comptes joueurs facultatifs (Firebase) : connexion Google ou e-mail, pseudo public, suppression du compte.
 // L'appli marche entièrement sans compte. Tant que src/firebase-config.js vaut null, tout est caché
 // et le SDK (vendor/firebase.js) n'est jamais chargé. Il ne l'est ensuite qu'au besoin.
-import { layer, unlayer } from './ui/layer.js';
+import { layer, unlayer, modal } from './ui/layer.js';
 import { FIREBASE } from './firebase-config.js';
 import { st, save } from './state.js';
 import { t } from './i18n.js';
@@ -259,8 +259,8 @@ export function bindAccount(root, rerender) {
 }
 
 /* ---------- Fenêtre de connexion ---------- */
-let sheet = null;
-export function closeAuth(keep) { if (sheet) { if (keep !== true) unlayer(); sheet.remove(); sheet = null; document.removeEventListener('keydown', onEsc); window.removeEventListener('hashchange', gone); } }
+let sheet = null, free = null;
+export function closeAuth(keep) { if (sheet) { if (keep !== true) unlayer(); sheet.remove(); sheet = null; free(); document.removeEventListener('keydown', onEsc); window.removeEventListener('hashchange', gone); } }
 const gone = () => closeAuth(true); // Retour ou changement de page
 const onEsc = e => { if (e.key === 'Escape') closeAuth(); };
 
@@ -272,7 +272,7 @@ export function openAuth(mode = 'start') {
   sheet = document.createElement('div');
   sheet.className = 'acc-ov';
   sheet.innerHTML = '<div class="acc-sheet" role="dialog" aria-modal="true" aria-labelledby="accT"></div>';
-  document.body.appendChild(sheet);
+  document.body.appendChild(sheet); free = modal(sheet);
   document.addEventListener('keydown', onEsc);
   layer(gone); window.addEventListener('hashchange', gone); // changer de page ferme la fenêtre
   sheet.addEventListener('click', e => { if (e.target === sheet) closeAuth(); });

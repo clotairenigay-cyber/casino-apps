@@ -34,3 +34,5 @@ table.pay{width:100%;border-collapse:collapse;font-size:14px}
 @media (max-width:700px){.sgrid{grid-template-columns:1fr}}
 .prio{margin:0;padding-left:24px}.prio li{margin:4px 0;font-size:15px}
 .fb .tops li.mine{color:#ffe2a0}
+
+.mq{margin:0 auto;max-width:420px}.mq thead th{text-align:end;font:600 15px Outfit,sans-serif;color:var(--ink)}.mq td{width:64px}

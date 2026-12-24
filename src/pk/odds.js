@@ -2,8 +2,9 @@
 import { shuffled, evalN, catOf, rk, su } from './cards.js';
 import { cardsH, choiceH, mark, pct } from './ui.js';
 import { st, save } from '../state.js';
-import { money, onKey, chose } from '../ui/util.js';
-import { record, tipOnce } from '../progress.js';
+import { set20 } from '../ui/set20.js';
+import { money, onKey, verdict } from '../ui/util.js';
+import { record } from '../progress.js';
 import { t } from '../i18n.js';
 
 const C2 = n => n * (n - 1) / 2;
@@ -46,8 +47,9 @@ export function mount(root, setStats) {
   </div>`;
   const $ = id => root.querySelector('#' + id);
   let s, step, pot, bet, ok3;
-  const stats = () => setStats([[st.oddN ? Math.round((st.oddOk || 0) / st.oddN * 100) + ' %' : '–', t('justes')], [st.oddStreak || 0, t('série')], [st.oddN || 0, t('réponses')]]);
-  const note = (ok, key) => { st.oddN = (st.oddN || 0) + 1; if (ok) { st.oddOk = (st.oddOk || 0) + 1; st.oddStreak = (st.oddStreak || 0) + 1; } else st.oddStreak = 0; save(); record(ok, 'count', key); stats(); };
+  let S;
+  const stats = () => setStats([[st.oddN ? Math.round((st.oddOk || 0) / st.oddN * 100) + '\u00a0%' : '–', t('justes')], [st.oddStreak || 0, t('série')], [st.oddN || 0, t('réponses')]]);
+  const note = (ok, key) => { st.oddN = (st.oddN || 0) + 1; if (ok) { st.oddOk = (st.oddOk || 0) + 1; st.oddStreak = (st.oddStreak || 0) + 1; } else st.oddStreak = 0; save(); S.add(ok, key); record(ok, 'count', key); stats(); };
   function ask() {
     $('fb').className = 'fb'; $('fb').innerHTML = ''; $('acts').classList.remove('hide');
     if (step === 0) {
@@ -58,7 +60,7 @@ export function mount(root, setStats) {
       $('q').textContent = t('Avec {n} outs, quelles chances de toucher d’ici la river (2 cartes à venir) ?', { n: s.outs });
       const g = Math.round(s.p2 * 100);
       $('acts').className = 'acts n4';
-      $('acts').innerHTML = choiceH(opts(g, [g - 24, g - 16, g - 10, g + 10, g + 16, g + 24].filter(x => x > 2 && x < 90), 8).map(x => [x, x + ' %', 'var(--H)']));
+      $('acts').innerHTML = choiceH(opts(g, [g - 24, g - 16, g - 10, g + 10, g + 16, g + 24].filter(x => x > 2 && x < 90), 8).map(x => [x, x + '\u00a0%', 'var(--H)']));
     } else {
       // pot et mise choisis pour que la réponse ne soit pas à 4 points près
       do { pot = 20 * (2 + Math.floor(Math.random() * 14)); bet = 10 * (1 + Math.floor(Math.random() * (pot / 5))); } while (Math.abs(bet / (pot + 2 * bet) - s.p2) < .05);
@@ -67,31 +69,34 @@ export function mount(root, setStats) {
       $('acts').innerHTML = choiceH([['1', t('Payer'), 'var(--S)'], ['0', t('Se coucher'), 'var(--R)']]);
     }
   }
+  const say = x => (step === 0 ? t('{n} outs', { n: x }) : step === 1 ? x + '\u00a0%' : t(String(x) === '1' ? 'Payer' : 'Se coucher'));
   function deal() { s = scenario(); step = 0; $('board').innerHTML = cardsH(s.f, true); $('me').innerHTML = cardsH(s.h, true); ask(); }
   function answer(v) {
     if ($('acts').classList.contains('hide')) return;
     let ok, good, html;
     if (step === 0) {
       good = s.outs; ok = +v === good;
-      html = `<h2>${t(ok ? 'Oui : {x}' : 'Non : {x}', { x: t('{n} outs', { n: good }) })}</h2><p>${t(s.fl ? 'Tu as 4 cartes d’une couleur : il en reste 9 de cette couleur.' : (good === 8 ? 'Tirage quinte : 4 cartes à chaque bout, 8 outs.' : good === 4 ? 'Quinte ventrale : il manque une seule hauteur, 4 cartes.' : 'Tu as un tirage quinte.'))}${s.fl && good > 9 ? ' ' + t('En plus, des cartes te donnent la quinte.') : ''}</p>`;
+      html = `<p>${t(s.fl ? 'Tu as 4 cartes d’une couleur : il en reste 9 de cette couleur.' : (good === 8 ? 'Tirage quinte : 4 cartes à chaque bout, 8 outs.' : good === 4 ? 'Quinte ventrale : il manque une seule hauteur, 4 cartes.' : 'Tu as un tirage quinte.'))}${s.fl && good > 9 ? ' ' + t('En plus, des cartes te donnent la quinte.') : ''}</p>`;
       note(ok, 'pk|outs');
     } else if (step === 1) {
       good = Math.round(s.p2 * 100); ok = +v === good;
-      html = `<h2>${t(ok ? 'Oui : {x}' : 'Non : {x}', { x: pct(s.p2, 1) })}</h2><p>${t('Règle express : {n} × 4 = {q} %. Calcul exact : 1 − ({a}/47 × {b}/46).', { n: s.outs, q: s.outs * 4, a: 47 - s.outs, b: 46 - s.outs })}</p>`;
+      html = `<p>${t('Règle express : {n} × 4 = {q} %. Calcul exact : 1 − ({a}/47 × {b}/46).', { n: s.outs, q: s.outs * 4, a: 47 - s.outs, b: 46 - s.outs })}</p>`;
       note(ok, 'pk|pct');
     } else {
       const need = bet / (pot + 2 * bet); good = s.p2 > need ? '1' : '0'; ok = v === good;
-      html = `<h2>${t(ok ? 'Bonne décision : {x}' : 'Non : {x}', { x: t(good === '1' ? 'payer' : 'se coucher') })}</h2><p>${t('Tu payes {m} pour gagner {g} : il te faut {n}. Tu as {p}.', { m: money(bet), g: money(pot + bet), n: pct(need), p: pct(s.p2) })}</p>`;
+      html = `<p>${t('Tu payes {m} pour gagner {g} : il te faut {n}. Tu as {p}.', { m: money(bet), g: money(pot + bet), n: pct(need), p: pct(s.p2) })}</p>`;
       note(ok, 'pk|call');
     }
     mark($('acts'), good);
     $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');
-    $('fb').innerHTML = (ok ? html : html.replace('</h2>', '</h2>' + chose(step === 0 ? t('{n} outs', { n: v }) : step === 1 ? v + ' %' : t(v === '1' ? 'payer' : 'se coucher')))) + `<button class="next" id="next">${t(step < 2 ? 'Question suivante' : 'Nouvelle main')}</button>`;
+    $('fb').innerHTML = verdict(ok, say(good), say(v)) + html + `<button class="next" id="next">${S.label(t(step < 2 ? 'Question suivante' : 'Nouvelle main'))}</button>`;
     $('acts').classList.add('hide');
-    $('next').onclick = () => { if (step < 2) { step++; ask(); } else deal(); };
+    $('next').onclick = S.next;
   }
   $('acts').addEventListener('click', e => { const x = e.target.closest('button[data-c]'); if (x && !x.disabled) answer(x.dataset.c); });
-  const off = onKey(e => { if ((e.key === 'Enter' || e.key === ' ') && $('acts').classList.contains('hide')) { e.preventDefault(); $('next').click(); } });
-  stats(); deal();
+  const off = onKey(e => { if ((e.key === 'Enter' || e.key === ' ') && $('acts').classList.contains('hide')) { e.preventDefault(); if (!S.ended()) S.next(); } });
+  // chaque main pose 3 questions liées : on enchaîne, puis nouvelle main
+  S = set20('odds', root.firstElementChild, () => { if (s && step < 2 && $('acts').classList.contains('hide')) { step++; ask(); } else deal(); });
+  stats(); S.open();
   return off;
 }

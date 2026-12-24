@@ -5,8 +5,9 @@ import { ACT } from '../bj/strategy.js';
 import { cardH, actBtns, KEYS } from '../bj/render.js';
 import { SU } from '../bj/cards.js';
 import { st, save } from '../state.js';
-import { onKey, chose } from '../ui/util.js';
-import { record, tipOnce } from '../progress.js';
+import { set20 } from '../ui/set20.js';
+import { onKey, verdict } from '../ui/util.js';
+import { record } from '../progress.js';
 import { t } from '../i18n.js';
 
 // Paquet espagnol : pas de 10 (seulement Valet, Dame, Roi) ; 1 = As.
@@ -53,7 +54,7 @@ export function mount(root, setStats) {
   </div>`;
   const $ = id => root.querySelector('#' + id);
   let h, up, answered;
-  const stats = () => setStats([[st.s21N ? Math.round((st.s21Ok || 0) / st.s21N * 100) + ' %' : '–', t('précision')], [st.s21Streak || 0, t('série')], [st.s21Best || 0, t('record')]]);
+  const stats = () => setStats([[st.s21N ? Math.round((st.s21Ok || 0) / st.s21N * 100) + '\u00a0%' : '–', t('précision')], [st.s21Streak || 0, t('série')], [st.s21Best || 0, t('record')]]);
   function deal() {
     answered = false; h = makeHand(); up = UPV[Math.floor(Math.random() * 12) < 3 ? 8 : Math.floor(Math.random() * 10)];
     $('dealer').innerHTML = cardH(face(up)) + '<div class="card back new"></div>';
@@ -67,22 +68,23 @@ export function mount(root, setStats) {
     const good = s21Best(h.t, h.soft, h.n, up, h.pair), ok = a === good;
     st.s21N = (st.s21N || 0) + 1;
     if (ok) { st.s21Ok = (st.s21Ok || 0) + 1; st.s21Streak = (st.s21Streak || 0) + 1; st.s21Best = Math.max(st.s21Best || 0, st.s21Streak); } else st.s21Streak = 0;
-    save(); record(ok, 'dec', 's21|' + (h.pair ? 'p' + h.pair : (h.soft ? 's' : 'h') + h.t + '/' + Math.min(h.n, 5)) + '|' + up);
+    const key = 's21|' + (h.pair ? 'p' + h.pair : (h.soft ? 's' : 'h') + h.t + '/' + Math.min(h.n, 5)) + '|' + up;
+    save(); S.add(ok, key); record(ok, 'dec', key);
     root.querySelectorAll('#acts button').forEach(b => { b.disabled = true; b.classList.add(b.dataset.a === good ? 'ok' : 'no'); });
-    const w = s21Why(h, good, up, label(h));
     $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');
-    $('fb').innerHTML = `<h2>${ok ? t('Bonne réponse : {a}', { a: ACT[good][0].toLowerCase() }) : t('Non, il fallait {a}', { a: ACT[good][0].toLowerCase() })}</h2>${ok ? '' : chose(ACT[a][0].toLowerCase())}${w ? `<p>${w}</p>` : ''}
-      <button class="next" id="next">${t('Main suivante')}</button>`;
-    $('next').onclick = deal; $('acts').classList.add('hide'); stats();
+    $('fb').innerHTML = `${verdict(ok, ACT[good][0], ACT[a][0])}<p>${s21Why(h, good, up, label(h))}</p>
+      <button class="next" id="next">${S.label(t('Main suivante'))}</button>`;
+    $('next').onclick = S.next; $('acts').classList.add('hide'); stats();
   }
   $('acts').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (b && !b.disabled) answer(b.dataset.a); });
   $('h17').addEventListener('change', e => { st.s21s17 = !e.target.checked; save(); deal(); });
   const off = onKey(e => {
     if (e.target.tagName === 'INPUT') return;
-    if (answered && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); deal(); return; }
+    if (answered && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (!S.ended()) S.next(); return; }
     const a = KEYS[e.key.toLowerCase()];
     if (a && !answered) { const b = root.querySelector(`#acts button[data-a="${a}"]`); if (b && !b.disabled) answer(a); }
   });
-  stats(); deal();
+  const S = set20('s21', root.firstElementChild, deal, ['#s21-play', t('Jouer une vraie partie')]);
+  stats(); S.open();
   return off;
 }

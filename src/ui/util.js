@@ -21,13 +21,21 @@ export function chips(el, list, get, set) {
 
 /** Ajoute un écouteur de clavier ; renvoie la fonction pour le retirer. */
 export function onKey(fn) {
-  const h = e => { if (e.metaKey || e.ctrlKey || e.altKey) return; fn(e); };
+  const h = e => { if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return; fn(e); };
   document.addEventListener('keydown', h);
   return () => document.removeEventListener('keydown', h);
 }
 
 /** « Tu as choisi : … », sous le titre d'une correction. */
 export const chose = name => `<p class="chose">${t('Tu as choisi : {b}', { b: name })}</p>`;
+
+/** Première lettre en minuscule, pour un mot placé dans une phrase (en allemand, les noms gardent leur majuscule). */
+export const low = s => (lang() === 'de' ? s : s.charAt(0).toLowerCase() + s.slice(1));
+/** Titre d'une correction, le même partout : la bonne réponse, puis ce que la personne a choisi. raw : ne pas toucher à la première lettre. */
+export function verdict(ok, good, mine, raw) {
+  const f = x => (raw ? x : low(String(x)));
+  return `<h2>${ok ? t('Bonne réponse : {a}', { a: f(good) }) : t('Non, il fallait {a}', { a: f(good) })}</h2>${ok ? '' : chose(f(mine))}`;
+}
 
 /** Remet la banque fictive au montant de départ (bouton neutre, sans gain mis en avant). */
 export const bankBtn = (id = 'bankReset') => `<button class="reset" id="${id}">${t('Remettre la banque à 1 000')}</button>`;

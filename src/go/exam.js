@@ -10,7 +10,7 @@ import { fmtTime } from './common.js';
 import { guard, focusMode } from '../ui/guard.js';
 import * as DQ from './dailyq.js';
 import { drawDiploma, toBlob, shareDiploma, download, canShareFiles, SITE } from './diploma.js';
-import { onKey, readInt, sgn, num } from '../ui/util.js';
+import { onKey, readInt, sgn, num, low } from '../ui/util.js';
 import { ic, logo } from '../ui/icons.js';
 import { loc, t } from '../i18n.js';
 
@@ -25,13 +25,14 @@ const EXAMS = () => [
   ['tcp', 20, 2 * MIN, t('jouer ou se coucher')],
   ['cnt', 20, 5 * MIN, t('valeurs Hi-Lo, compte réel arrondi vers le bas')],
 ];
+/** Où s'entraîner quand l'examen est raté. */
+const DRILL = { bj: '#bj-drill', vp: '#vp-drill', s21: '#s21-drill', pk: '#pk-pre', uth: '#tb-uth', tcp: '#tb-tcp', cnt: '#bj-deck' };
 const conf = g => EXAMS().find(e => e[0] === g);
 const G = g => (g === 'cnt' ? ['counting', t('Comptage de cartes')] : g === 'bj' ? ['blackjack', 'Blackjack'] : DQ.GAMES[g]); // [logo, nom]
 const pctTxt = p => (p / 100).toLocaleString(loc(), { style: 'percent' });
 /** Icônes locales (même trait que src/ui/icons.js) : partager, télécharger. */
 const LOC = { share: '<path d="M12 3v12M7.5 7.5L12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>', download: '<path d="M12 3v12M7.5 10.5L12 15l4.5-4.5M5 19h14"/>' };
 const ic2 = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LOC[n]}</svg>`;
-const low1 = s => s.charAt(0).toLowerCase() + s.slice(1);
 
 /* ---------- Questions ---------- */
 const card = () => { const r = RANKS[Math.floor(Math.random() * 13)]; return { r, s: SU[Math.floor(Math.random() * 4)], v: r === 'A' ? 11 : isNaN(+r) ? 10 : +r }; };
@@ -59,7 +60,7 @@ export function buildGame(g, n, rnd = Math.random) {
       const k = q.g === 'vp' ? null : q.table(false).replace(/anim|style="[^"]*"/g, '');
       if (k && seen.has(k) && guard < 300) continue;
       if (k) seen.add(k);
-      if (!q.logo) { [q.logo, q.title] = G(g); q.verb = v => low1(q.name(v)); }
+      if (!q.logo) { [q.logo, q.title] = G(g); }
       out.push(q);
     }
   }
@@ -95,7 +96,7 @@ export function mount(root, setStats) {
       return;
     }
     const e = exams()[g];
-    setStats([[e && e.n ? e.best + ' %' : '–', t('meilleur score')], [e ? e.n : 0, t('examens')], [passed(g) ? t('Oui') : '–', t('réussi')]]);
+    setStats([[e && e.n ? e.best + '\u00a0%' : '–', t('meilleur score')], [e ? e.n : 0, t('examens')], [passed(g) ? t('Oui') : '–', t('réussi')]]);
   };
   const left = () => (practice ? LIMIT : Math.max(0, LIMIT - (performance.now() - t0)));
   function tick() {
@@ -187,7 +188,7 @@ export function mount(root, setStats) {
       ? wrong.map(r => `<li>${r.txt}</li>`).join('')
       : wrong.map(r => { const q = r.q, why = q.why();
           return `<li class="exrev"><div class="${q.wrap || ''}"><section class="table">${q.table(true)}</section></div>
-          <p class="exans"><b>${t('Il fallait {a}', { a: q.verb(q.good) })}</b> · ${t('tu as choisi {b}', { b: q.verb(r.v) })}</p>
+          <p class="exans"><b>${t('Il fallait {a}', { a: low(q.name(q.good)) })}</b> · ${t('tu as choisi {b}', { b: low(q.name(r.v)) })}</p>
           ${why.startsWith('<') && !why.startsWith('<b>') ? why : `<p class="small">${why}</p>`}</li>`; }).join('');
     root.innerHTML = `<div class="ex2 daily center"><div class="box big-box">
         <div class="dgame">${logo(G(g)[0], 32)}<b>${G(g)[1]}</b></div>
@@ -195,7 +196,8 @@ export function mount(root, setStats) {
         <h2>${pctTxt(pct)}</h2><p>${practice ? t('{a} / {b} sans chrono : cet essai ne compte pas.', { a: ok, b: n }) : t('{a} / {b} en {t}', { a: ok, b: n, t: fmtTime(Math.min(LIMIT, res.time)) })}</p>
         <p><b>${pass ? (practice ? t('Tu es prêt : passe l’examen chronométré.') : t('Réussi : ton diplôme {g} t’attend.', { g: G(g)[1] })) : t('Pas encore : vise {p} %. Révise tes erreurs ci-dessous.', { p: PASS })}</b></p>
         ${pass && !practice ? `<button class="deal" id="dip">${ic('medal')} ${t('Voir mon diplôme')}</button>` : ''}
-        <button class="${pass && !practice ? 'ghost' : 'deal'} wide" id="again">${practice ? t('Passer l’examen') : t('Repasser l’examen')}</button>
+        ${pass ? '' : wrong.length && g !== 'cnt' ? `<a class="deal btnlink" href="#go-review">${t('Revoir mes erreurs')}</a><a class="ghost wide btnlink" href="${DRILL[g]}">${t('M’entraîner à ce jeu')}</a>` : `<a class="deal btnlink" href="${DRILL[g]}">${t('M’entraîner à ce jeu')}</a>`}
+        <button class="${pass && practice ? 'deal' : 'ghost'} wide" id="again">${practice ? t('Passer l’examen') : t('Repasser l’examen')}</button>
         <button class="ghost wide" id="menu">${t('Tous les examens')}</button></div>
         ${wrong.length || late ? `<div class="box exerrs"><h2>${t('À revoir')}</h2>
           ${late ? `<p class="small">${late > 1 ? t('Temps écoulé : {n} questions sans réponse.', { n: late }) : t('Temps écoulé : {n} question sans réponse.', { n: late })}</p>` : ''}
@@ -229,10 +231,11 @@ export function mount(root, setStats) {
     await draw();
   }
   function play() {
+    const h1 = `<h1 class="sr">${t('Examen {g}', { g: G(g)[1] })}</h1>`;
     const head = `<div class="exhead"><span>${t('Question {i} / {n}', { i: i + 1, n: qs.length })}</span>${practice ? '' : `<b id="clock">${fmtTime(left())}</b>`}<button class="reset" id="stop">${t('Pause')}</button></div><div class="prog"><i ${practice ? '' : 'id="tbar" '}style="width:${practice ? i / qs.length * 100 : left() / LIMIT * 100}%"></i></div>`;
     if (g !== 'cnt') {
       const q = qs[i];
-      root.innerHTML = `<div class="drill daily ex2">${head}
+      root.innerHTML = `<div class="drill daily ex2">${h1}${head}
         <div class="dgame">${logo(q.logo, 28)}<b>${q.title}</b>${q.sub ? `<small>${q.sub}</small>` : ''}</div>
         <div class="${q.wrap || ''}"><section class="table">${q.table(false)}</section></div>
         <div class="dock"><div class="acts ${q.cls || ''}" id="acts">${q.acts()}</div></div></div>`;
@@ -240,7 +243,7 @@ export function mount(root, setStats) {
     }
     const x = qs[i];
     const isC = x.k === 'c';
-    root.innerHTML = `<div class="drill">${head}<section class="table">
+    root.innerHTML = `<div class="drill">${h1}${head}<section class="table">
       ${isC ? `<div class="zone">${t('Compte Hi-Lo de ces 6 cartes ?')}</div><div class="cards exrow">${x.cs.map(c => cardH(c)).join('')}</div>`
             : `<div class="zone">${t('Conversion')}</div><p class="label">${t('Compte courant <b>{c}</b>', { c: sgn(x.rc) })} · ${x.left > 1 ? t('{n} paquets restants', { n: num(x.left) }) : t('{n} paquet restant', { n: num(x.left) })}</p><p class="small">${t('Compte réel, arrondi vers le bas ?')}</p>`}
       </section><div class="dock"><div class="step"><button data-q="-1" aria-label="${t('Moins un')}">−</button><input id="qIn" inputmode="numeric" value="0" aria-label="${t('Ta réponse')}"><button data-q="1" aria-label="${t('Plus un')}">+</button></div>

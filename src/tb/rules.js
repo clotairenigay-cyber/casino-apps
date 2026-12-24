@@ -1,5 +1,5 @@
 // Règles et stratégie optimale : Hold'em contre le croupier et poker à 3 cartes.
-import { rk, su, evalN, eval3, catOf, score3 } from '../pk/cards.js';
+import { rk, su, RN, evalN, eval3, catOf, score3 } from '../pk/cards.js';
 import { t } from '../i18n.js';
 
 /* ---------- Hold'em contre le croupier (en casino : « Ultimate Texas Hold'em ») ---------- */
@@ -16,6 +16,16 @@ export function uthPre(h) {
   if (x === 10) return s ? y >= 4 : y >= 6; // Dame : Q6s+, Q8o+
   if (x === 9) return s ? y >= 6 : y >= 8;  // Valet : J8s+, JTo
   return false;
+}
+/** Raison propre à cette main : le seuil qui la concerne. */
+export function uthPreWhy(h) {
+  const [x, y] = h.map(rk).sort((a, b) => b - a), s = su(h[0]) === su(h[1]), n = r => (r > 8 ? t(RN[r]) : RN[r]);
+  if (x === y) return x >= 1 ? t('Une paire de 3 ou mieux : on mise 4×.') : t('Une paire de 2 est trop petite : il faut une paire de 3 ou mieux.');
+  if (x === 12) return t('Avec un As, on mise toujours 4×.');
+  if (x === 11 && s) return t('Un Roi et une autre carte de la même couleur : on mise toujours 4×.');
+  const min = { 11: [3, 3], 10: [6, 4], 9: [8, 6] }[x];
+  if (!min) return t('Ni paire, ni As, Roi, Dame ou Valet : on checke.');
+  return t(s ? '{c} et même couleur : la deuxième carte doit être un {n} ou mieux. La tienne : {y}.' : '{c} et couleurs différentes : la deuxième carte doit être un {n} ou mieux. La tienne : {y}.', { c: n(x), n: n(min[+s]), y: n(y) });
 }
 export const UTH_PRE_TXT = t('Relance 4× avec : toute paire de 3 ou mieux, tout As, Roi assorti ou Roi-5 et mieux, Dame-6 assortie ou Dame-8 et mieux, Valet-8 assorti ou Valet-10.');
 

@@ -16,4 +16,6 @@ export function handWords(h) {
   const [a, b] = rk(h[0]) >= rk(h[1]) ? h : [h[1], h[0]];
   return `${face(a)}-${face(b)}, ${rk(a) === rk(b) ? t('une paire') : su(a) === su(b) ? t('même couleur') : t('couleurs différentes')} (${classOf(...h)})`;
 }
-export const pct = (x, d = 0) => (x * 100).toLocaleString(loc(), { maximumFractionDigits: d, minimumFractionDigits: d }) + ' %';
+/** La même main sans le code : « Roi-10, couleurs différentes ». */
+export const handName = h => handWords(h).replace(/ \([^)]*\)$/, '');
+export const pct = (x, d = 0) => (x * 100).toLocaleString(loc(), { maximumFractionDigits: d, minimumFractionDigits: d }) + '\u00a0%';

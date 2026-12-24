@@ -141,3 +141,11 @@ button:active:not(:disabled),.tile:active,.cta:active,.game:active:active{transf
 /* Touches du clavier : seulement s'il y a une souris, donc un clavier */
 .keys,.acts button .k{display:none!important}
 @media (hover:hover) and (pointer:fine){.keys{display:block!important}.acts button .k{display:block!important}}
+
+/* Pour les lecteurs d'écran seulement */
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Fenêtre ouverte : la page derrière ne bouge plus */
+html.lock,html.lock body{overflow:hidden}
+.box h2.h3{font:600 14px Inter,sans-serif;color:var(--mut);margin:12px 0 6px}
+.table:focus,h1:focus{outline:none}
+.btnlink{overflow-wrap:anywhere}

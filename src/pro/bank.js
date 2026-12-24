@@ -57,7 +57,7 @@ export function mount(root, setStats) {
     const ror = ev > 0 ? Math.exp(-2 * ev * c.bank / v) : 1;
     const lose = ev > 0 ? Phi(-(ev * n) / Math.sqrt(v * n)) : 1;
     const n0 = ev > 0 ? v / (ev * ev) : Infinity;
-    const money = u => t('{n} $', { n: num(Math.round(u * c.unit)) }), pct = x => (x * 100).toLocaleString(loc(), { maximumFractionDigits: x < .01 ? 2 : 1 }) + ' %';
+    const money = u => t('{n} $', { n: num(Math.round(u * c.unit)) }), pct = x => (x * 100).toLocaleString(loc(), { maximumFractionDigits: x < .01 ? 2 : 1 }) + '\u00a0%';
     setStats([[pct(ror), t('risque de ruine')], [money(evH), t('gain espéré / h')], [pct(ev / avgBet), t('avantage moyen')]]);
     $('out').innerHTML = `<h2>${t('Résultat')}</h2>
       <div class="kpis">

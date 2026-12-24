@@ -1,10 +1,11 @@
 // Partie réelle : sabot brassé à la carte de coupe, autres joueurs, comptage Hi-Lo.
-import { UP, UPL, ACT, bestFor } from './strategy.js';
+import { ACT, bestFor } from './strategy.js';
+import { handQ, bjReason, bjKey } from './why.js';
 import { makeShoe, handValue as val, isBJ, hilo, settle, betUnits } from './cards.js';
 import { st, save, rules } from '../state.js';
 import { cardH, actBtns, rulesBox, KEYS } from './render.js';
-import { sleep, sgn, money, num, readInt, chips, onKey, bankBtn, wireBank } from '../ui/util.js';
-import { record, sfx, tipOnce, levelOf } from '../progress.js';
+import { sleep, sgn, money, num, readInt, chips, onKey, bankBtn, wireBank, low, verdict } from '../ui/util.js';
+import { record, sfx, levelOf } from '../progress.js';
 import { ppOf, t3Of, edges, PP, T3 } from './side.js';
 import { devFor } from '../pro/devdata.js';
 import { ic } from '../ui/icons.js';
@@ -20,7 +21,7 @@ const minBet = () => (TABLES.find(t => t[0] === st.tbl) || TABLES[0])[3].min;
 
 const SPEEDS = [[tr('Lente'), 700], [tr('Normale'), 420], [tr('Rapide'), 200], [tr('Éclair'), 90]];
 // Le sabot survit au changement d'onglet (même session).
-const R = { since: 0, shoe: [], pos: 0, cut: 0, rc: 0, phase: 'bet', bet: 10, dealer: { cards: [] }, bots: [], hands: [], cur: -1, msg: '', fb: '', fbOk: true, needShuffle: true, rounds: 0, quiz: null, busy: false };
+const R = { since: 0, shoe: [], pos: 0, cut: 0, rc: 0, phase: 'bet', bet: 10, dealer: { cards: [] }, bots: [], hands: [], cur: -1, msg: '', fb: '', cor: '', fbOk: true, needShuffle: true, rounds: 0, quiz: null, busy: false };
 const ABORT = Symbol('abort');
 
 const remDecks = () => (R.shoe.length - R.pos) / 52;
@@ -41,14 +42,14 @@ export function mount(root, setStats) {
       <div class="zone">${tr('Toi · dernière place')}</div><div class="hands" id="rHands"></div>
       <div class="msg" id="rMsg"></div><div class="cnt" id="rCnt"></div>
     </section>
-    <div class="dock"><div class="rfb" id="rFb"></div><div class="acts" id="rActs"></div><div id="rPanel"></div></div>
+    <div class="dock"><div class="rfb" id="rFb"></div><div class="fb" id="rCor" aria-live="polite"></div><div class="acts" id="rActs"></div><div id="rPanel"></div></div>
     <section class="opts">
       <details class="box fold"><summary>${tr('Réglages de la table')}</summary>
-        <h3>${tr('Table')}</h3><div class="chips" id="oTbl"></div><p class="small" id="tblInfo"></p>
-        <h3>${tr('Paquets dans le sabot')}</h3><div class="chips" id="oDecks"></div>
-        <h3>${tr('Autres joueurs')}</h3><div class="chips" id="oBots"></div>
-        <h3>${tr('Vitesse de distribution')}</h3><div class="chips" id="oSpeed"></div>
-        <h3>${tr('Mises annexes ({n} $ chacune)', { n: SIDE })}</h3><div class="chips" id="oSide"></div><p class="small" id="sideInfo"></p>
+        <h2 class="h3">${tr('Table')}</h2><div class="chips" id="oTbl"></div><p class="small" id="tblInfo"></p>
+        <h2 class="h3">${tr('Paquets dans le sabot')}</h2><div class="chips" id="oDecks"></div>
+        <h2 class="h3">${tr('Autres joueurs')}</h2><div class="chips" id="oBots"></div>
+        <h2 class="h3">${tr('Vitesse de distribution')}</h2><div class="chips" id="oSpeed"></div>
+        <h2 class="h3">${tr('Mises annexes ({n} $ chacune)', { n: SIDE })}</h2><div class="chips" id="oSide"></div><p class="small" id="sideInfo"></p>
         <div id="rules"></div>
       </details>
       <div class="box"><h2>${tr('Comptage Hi-Lo')}</h2>
@@ -70,8 +71,8 @@ export function mount(root, setStats) {
 
   const stats = () => setStats([
     [money(st.bank), tr('banque fictive')],
-    [st.rDec ? Math.round(st.rOk / st.rDec * 100) + ' %' : '–', tr('bonnes décisions')],
-    [st.cQ ? Math.round(st.cOk / st.cQ * 100) + ' %' : '–', tr('comptes justes')],
+    [st.rDec ? Math.round(st.rOk / st.rDec * 100) + '\u00a0%' : '–', tr('bonnes décisions')],
+    [st.cQ ? Math.round(st.cOk / st.cQ * 100) + '\u00a0%' : '–', tr('comptes justes')],
   ]);
 
   function newShoe() {
@@ -111,7 +112,7 @@ export function mount(root, setStats) {
   }
 
   async function playRound() {
-    if (R.busy) return; R.busy = true; R.fb = ''; R.msg = ''; R.side = '';
+    if (R.busy) return; R.busy = true; R.fb = ''; R.cor = ''; R.msg = ''; R.side = '';
     R.bet = Math.max(R.bet, minBet());
     const my = R.token = (R.token || 0) + 1;
     try {
@@ -157,10 +158,17 @@ export function mount(root, setStats) {
             if (a === 'D' && !o.canD || a === 'P' && !o.canP || a === 'R' && !o.canR) continue;
             const bf = bestFor(h.cards, up.v, o, rules());
             const dv = st.useDev ? devFor(h.cards, up.v, trueCount(), o) : null;
-            if (dv && dv.a !== bf.a) { bf.a = dv.a; bf.lab += ' · ' + tr('écart au compte, indice {i}', { i: (dv.d.idx > 0 ? '+' : '') + dv.d.idx }); }
+            const v = val(h.cards), q = handQ(h.cards, v.soft, v.t, up.v, o.canP), dev = !!dv && dv.a !== bf.a;
+            if (dev) { bf.a = dv.a; bf.lab += ' · ' + tr('écart au compte, indice {i}', { i: (dv.d.idx > 0 ? '+' : '') + dv.d.idx }); }
             st.rDec++; if (a === bf.a) st.rOk++;
-            R.fbOk = a === bf.a; R.fb = R.fbOk ? tr('Bonne décision ({l})', { l: bf.lab }) : tr('La charte dit : {a} ({l})', { a: ACT[bf.a][0], l: bf.lab });
-            record(R.fbOk, 'dec'); stats();
+            R.fbOk = a === bf.a; const good = low(ACT[bf.a][0]);
+            R.fb = R.fbOk ? tr('Bonne réponse : {a}', { a: good }) + ' · ' + bf.lab : '';
+            record(R.fbOk, 'dec', (!dev && bjKey(q, bf.a, rules())) || undefined); stats();
+            if (!R.fbOk) {
+              // Erreur : la même correction qu'à l'exercice, avant de voir la suite des cartes.
+              R.cor = `${verdict(false, ACT[bf.a][0], ACT[a][0])}<p><b>${bf.lab}.</b> ${dev ? tr('Le compte fait changer la décision de base.') : bjReason(q, bf.a, rules())}</p><button class="next" id="next">${tr('Continuer la main')}</button>`;
+              render(); while (await waitAction() !== 'next'); R.cor = ''; R.fb = tr('Non, il fallait {a}', { a: good }); render();
+            }
             if (a === 'S') break;
             if (a === 'R') { h.surr = true; break; }
             if (a === 'H') { await draw(h); continue; }
@@ -189,7 +197,7 @@ export function mount(root, setStats) {
       if (e !== ABORT) throw e;
       if (R.token !== my) return;
       // Onglet quitté en pleine main : la main est annulée, le sabot est conservé.
-      R.phase = 'bet'; R.hands = []; R.bots = []; R.dealer = { cards: [] }; R.cur = -1; R.msg = tr('Main précédente annulée.');
+      R.phase = 'bet'; R.hands = []; R.bots = []; R.dealer = { cards: [] }; R.cur = -1; R.cor = ''; R.msg = tr('Main précédente annulée.');
       R.busy = false; return;
     }
     R.busy = false; render();
@@ -217,7 +225,8 @@ export function mount(root, setStats) {
     $('rHands').innerHTML = R.hands.length ? R.hands.map((h, i) => handH(h, i === R.cur)).join('') : `<div class="hand"><div class="ht">${tr('Place ta mise et distribue')}</div></div>`;
     const play = R.phase === 'play' && o;
     $('rActs').innerHTML = actBtns(a => a === 'R' && !st.surr ? 'hide' : !play || a === 'D' && !o.canD || a === 'P' && !o.canP || a === 'R' && !o.canR);
-    $('rActs').classList.toggle('hide', !['play', 'bots', 'deal', 'dealer'].includes(R.phase));
+    $('rActs').classList.toggle('hide', !!R.cor || !['play', 'bots', 'deal', 'dealer'].includes(R.phase));
+    if ($('rCor').innerHTML !== R.cor) { $('rCor').innerHTML = R.cor || ''; $('rCor').className = R.cor ? 'fb show bad' : 'fb'; }
     $('rFb').className = 'rfb ' + (R.fbOk ? 'good' : 'bad'); $('rFb').textContent = R.fb;
     $('rMsg').textContent = R.msg + (R.side && ['play', 'bots', 'dealer', 'bet', 'quiz'].includes(R.phase) ? ' · ' + R.side : '');
     $('shoeN').textContent = R.since ? tr('Sabot · main {n}', { n: R.since }) : tr('Sabot');
@@ -276,6 +285,7 @@ export function mount(root, setStats) {
   const refill = () => { st.bank = 1000; save(); stats(); render(); };
   const act = a => { if (pending) { const p = pending; pending = null; p.res(a); } };
 
+  $('rCor').addEventListener('click', e => { if (e.target.closest('#next')) act('next'); });
   $('rActs').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (b && !b.disabled) act(b.dataset.a); });
   $('rPanel').addEventListener('click', e => {
     const c = e.target.closest('[data-chip]');
@@ -317,12 +327,13 @@ export function mount(root, setStats) {
     if (R.phase === 'quiz' && e.key === 'Enter') { e.preventDefault(); quizGo(); return; }
     if (e.target.tagName === 'INPUT') return;
     if (R.phase === 'bet' && st.bank >= minBet() && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); playRound(); return; }
+    if (R.cor && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); act('next'); return; }
     const a = KEYS[e.key.toLowerCase()];
     if (a && pending) { const b = root.querySelector(`#rActs button[data-a="${a}"]`); if (b && !b.disabled) act(a); }
   });
 
   st.view = 'real'; save();
-  if (R.busy) { R.busy = false; R.phase = 'bet'; R.hands = []; R.bots = []; R.dealer = { cards: [] }; }
+  if (R.busy) { R.busy = false; R.cor = ''; R.phase = 'bet'; R.hands = []; R.bots = []; R.dealer = { cards: [] }; }
   stats(); render();
   return () => { alive = false; offKey(); if (pending) { const p = pending; pending = null; p.rej(ABORT); } };
 }

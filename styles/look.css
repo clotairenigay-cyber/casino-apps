@@ -60,3 +60,55 @@ html.big .dock{bottom:calc((var(--nav) + var(--sb)) / 1.15)}
 html.big .rail .tab{font-size:12.5px}
 html.big.focus .dock{bottom:0}
 .light .acts button:not(:disabled):not(.three *){background:#fff;box-shadow:inset 0 0 0 1px rgba(20,36,27,.35)}
+
+/* Petits téléphones (jusqu'à 360 px) et grand texte : cartes plus petites, pour voir toute la main au-dessus des boutons,
+   et encore plus petites pendant la correction, pour garder aussi la carte du croupier à l'écran. */
+@media (max-width:360px){
+  .table{margin:6px 0;padding:8px 8px 10px;border-radius:18px}
+  .drill .card,.pk .card{width:50px;height:70px}.drill .card .mid,.pk .card .mid{font-size:24px}
+  .drill .card .tl,.pk .card .tl{font-size:16px;top:4px;left:5px}.drill .card .tl i,.pk .card .tl i{font-size:12px}
+  .drill .cards,.pk .cards{min-height:72px}.drill .gap,.pk .gap{height:4px}
+  .drill .s21h .card{margin-left:-10px}.drill .s21h .card:first-child{margin-left:0}
+  .dock{padding-top:4px;padding-bottom:6px}.dock .acts{margin-top:4px;gap:6px}
+  .acts button{min-height:44px;font-size:14.5px;padding:4px 2px}
+  .acts.n1 button,.acts.n2 button,.acts.n4 button{font-size:16px;min-height:48px}
+  .stats:not(:empty){margin-top:4px}.dtabs button{min-height:44px;padding:2px}
+  .bline{flex-wrap:wrap;justify-content:center}.bline .deal{flex:1 0 100%}
+  .hgrid span{font-size:12px;letter-spacing:-.05em}.hgrid i{display:none}
+  .tcb{margin-bottom:2px}.label{font-size:16px;margin-top:6px}
+  .fb{padding:10px 12px}.fb h2{font-size:17px}.fb p{font-size:14.5px;line-height:1.45}
+  .duo{gap:6px}.mach{padding:6px}.mach .pay th,.mach .pay td{padding-top:2px;padding-bottom:2px;line-height:1.2}
+}
+html.big .drill .card{width:54px;height:76px}html.big .drill .card .mid{font-size:26px}
+html.big .drill .cards{min-height:78px}html.big .drill .gap{height:4px}
+html.big .acts button{font-size:14.5px;padding-left:2px;padding-right:2px}
+html.big .bline{flex-wrap:wrap;justify-content:center}html.big .bline .deal{flex:1 0 100%}
+@media (max-width:360px),(max-height:620px){
+  /* poker et tables : les boutons restent au-dessus de la barre du bas, jamais à moitié dessous */
+  .pk .dock{position:sticky;margin:0 -16px;padding:4px 16px 6px;border-top:1px solid var(--line);background:var(--bg);box-shadow:0 -8px 20px rgba(0,0,0,.25)}
+  .acts [data-a=R]{font-size:13.5px;letter-spacing:-.01em}
+}
+@media (max-width:360px),(max-height:620px){
+  :is(.drill,.pk) .table:has(+.dock .fb.show) .card,:is(.drill,.pk)>div:has(+.dock .fb.show) .table .card{width:38px;height:52px}
+  :is(.drill,.pk) .table:has(+.dock .fb.show) .cards,:is(.drill,.pk)>div:has(+.dock .fb.show) .table .cards{min-height:52px;margin-block:0}
+  :is(.drill,.pk) .table:has(+.dock .fb.show) .card .mid,:is(.drill,.pk)>div:has(+.dock .fb.show) .table .card .mid{font-size:18px}
+  :is(.drill,.pk) .table:has(+.dock .fb.show) .card .tl,:is(.drill,.pk)>div:has(+.dock .fb.show) .table .card .tl{font-size:13px;top:3px;left:4px}
+  :is(.drill,.pk) .table:has(+.dock .fb.show) .card .tl i,:is(.drill,.pk)>div:has(+.dock .fb.show) .table .card .tl i{font-size:12px}
+  :is(.drill,.pk) .table:has(+.dock .fb.show){padding:4px 8px 6px}
+  :is(.drill,.pk) .table:has(+.dock .fb.show) .label{font-size:15px;margin:2px 0 0}
+  :is(.drill,.pk) .table:has(+.dock .fb.show) .ask{display:none}
+  :is(.drill,.pk) .table:has(+.dock .fb.show) .zone{margin:0}
+}
+@media (max-width:899px){
+  html.big :is(.drill,.pk) .table:has(+.dock .fb.show) .card,html.big :is(.drill,.pk)>div:has(+.dock .fb.show) .table .card{width:38px;height:52px}
+  html.big :is(.drill,.pk) .table:has(+.dock .fb.show) .cards,html.big :is(.drill,.pk)>div:has(+.dock .fb.show) .table .cards{min-height:52px;margin-block:0}
+  html.big :is(.drill,.pk) .table:has(+.dock .fb.show) .card .mid,html.big :is(.drill,.pk)>div:has(+.dock .fb.show) .table .card .mid{font-size:18px}
+  html.big :is(.drill,.pk) .table:has(+.dock .fb.show) .card .tl,html.big :is(.drill,.pk)>div:has(+.dock .fb.show) .table .card .tl{font-size:13px;top:3px;left:4px}
+  html.big :is(.drill,.pk) .table:has(+.dock .fb.show) .card .tl i,html.big :is(.drill,.pk)>div:has(+.dock .fb.show) .table .card .tl i{font-size:12px}
+  html.big :is(.drill,.pk) .table:has(+.dock .fb.show){padding:4px 8px 6px}
+  html.big :is(.drill,.pk) .table:has(+.dock .fb.show) .label{font-size:15px;margin:2px 0 0}
+  html.big :is(.drill,.pk) .table:has(+.dock .fb.show) .ask{display:none}
+  html.big :is(.drill,.pk) .table:has(+.dock .fb.show) .zone{margin:0}
+  /* machines : pendant la correction, seules les lignes qui changent restent */
+  .vp .table:has(+.dock .fb.show) .mach tr:not(.diff){display:none}
+}

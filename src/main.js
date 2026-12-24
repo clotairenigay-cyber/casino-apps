@@ -124,7 +124,9 @@ let unmount = null;
 export function setStats(list) {
   const el = document.getElementById('stats');
   if (!el) return;
-  const empty = list.every(([v]) => /^(–|0|0\/\d+)?$/.test(String(v)));
+  // Première série de chiffres vide : le bandeau reste caché jusqu'à la prochaine visite, sinon il pousse les cartes en pleine partie.
+  const empty = el.dataset.off || list.every(([v]) => /^(–|0|0\/\d+)?$/.test(String(v)));
+  if (empty) el.dataset.off = 1;
   el.innerHTML = empty ? '' : list.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
 }
 
@@ -175,6 +177,24 @@ function route() {
   unmount = () => { offFb(); if (off) off(); };
   coachFor(m[1], m[2]);
 }
+
+/* Double toucher : un second appui dans les 300 ms répondrait à la question suivante sans l'avoir lue. */
+let lastTap = -1e9;
+document.addEventListener('click', e => {
+  if (!e.target.closest || !e.target.closest('.acts button, .next, .deal')) return;
+  if (e.timeStamp - lastTap < 300) { e.preventDefault(); e.stopPropagation(); return; }
+  lastTap = e.timeStamp;
+}, true);
+/* Clavier et lecteur d'écran : le bouton utilisé disparaît souvent après la réponse ; le focus va à la suite au lieu de retomber en haut de page. */
+const refocus = () => setTimeout(() => {
+  const a = document.activeElement, view = document.getElementById('view');
+  if (!view || (a && a !== document.body && a.checkVisibility())) return;
+  const nx = view.querySelector('.dock .next'), tb = view.querySelector('.table');
+  const to = nx && nx.checkVisibility() ? nx : tb;
+  if (to) { if (to === tb) tb.tabIndex = -1; to.focus({ preventScroll: true }); }
+}, 80);
+document.addEventListener('click', e => { if (!e.detail) refocus(); });
+document.addEventListener('keyup', e => { if (e.key.length === 1 || e.key === 'Enter') refocus(); });
 
 await initState();
 applyLook();

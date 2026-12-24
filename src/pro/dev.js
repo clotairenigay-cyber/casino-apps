@@ -1,9 +1,9 @@
 // Pro · Écarts de comptage : Illustrious 18 et Fab 4.
 import { st, save } from '../state.js';
-import { UPL, UP } from '../bj/strategy.js';
 import { cardH, cardV, actBtns, KEYS } from '../bj/render.js';
-import { record, tipOnce } from '../progress.js';
-import { onKey, sgn, chose } from '../ui/util.js';
+import { record } from '../progress.js';
+import { set20 } from '../ui/set20.js';
+import { onKey, sgn, verdict } from '../ui/util.js';
 import { DEVS, devAction } from './devdata.js';
 import { lang, t } from '../i18n.js';
 
@@ -22,7 +22,7 @@ const idxTxt = i => (i > 0 ? '+' : i < 0 ? '−' : '') + Math.abs(i);
 export function mount(root, setStats) {
   let set = st.devSet || 'all', cur = null, answered = false;
   const pool = () => DEVS.filter(d => set === 'all' || d.set === set);
-  const stats = () => setStats([[st.devN ? Math.round((st.devOk || 0) / st.devN * 100) + ' %' : '–', t('justes')], [st.devStreak || 0, t('série')], [DEVS.length, t('écarts')]]);
+  const stats = () => setStats([[st.devN ? Math.round((st.devOk || 0) / st.devN * 100) + '\u00a0%' : '–', t('justes')], [st.devStreak || 0, t('série')], [DEVS.length, t('écarts')]]);
   root.innerHTML = `<div class="drill">
     <section class="table" aria-live="polite">
       <div class="tcb" id="tc"></div>
@@ -54,21 +54,22 @@ export function mount(root, setStats) {
     if (answered) return; answered = true;
     const { d, tc } = cur, good = devAction(d, tc), ok = a === good;
     st.devN = (st.devN || 0) + 1; if (ok) { st.devOk = (st.devOk || 0) + 1; st.devStreak = (st.devStreak || 0) + 1; } else st.devStreak = 0;
-    record(ok, 'count', 'dev|' + d.id);
+    S.add(ok, 'dev|' + d.id); record(ok, 'count', 'dev|' + d.id);
     root.querySelectorAll('#acts button').forEach(b => { b.disabled = true; b.classList.add(b.dataset.a === good ? 'ok' : 'no'); });
     $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');
-    $('fb').innerHTML = `<h2>${ok ? NAME[good] : t('Il fallait : {a}', { a: NAME[good] })}</h2>${ok ? '' : chose(low(NAME[a]))}
+    $('fb').innerHTML = `${verdict(ok, NAME[good], NAME[a])}
       <p>${t('<b>{lab}, indice {i} :</b> à partir d’un compte réel de {i}, {a} ; en dessous, {b}. Ici le compte est {tc}.', { lab: d.label, i: idxTxt(d.idx), a: low(NAME[d.above]), b: low(NAME[d.below]), tc: sgn(tc) })}</p>
-      <button class="next" id="next">${t('Situation suivante')}</button>`;
-    $('next').onclick = deal; $('acts').classList.add('hide');
+      <button class="next" id="next">${S.label(t('Situation suivante'))}</button>`;
+    $('next').onclick = S.next; $('acts').classList.add('hide');
     stats();
   }
   $('sets').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; set = st.devSet = b.dataset.s; save(); drawSets(); deal(); });
   $('acts').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (b && !b.disabled) answer(b.dataset.a); });
   const off = onKey(e => {
-    if (answered && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); deal(); return; }
+    if (answered && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (!S.ended()) S.next(); return; }
     const a = KEYS[e.key.toLowerCase()]; if (a && !answered) { const b = root.querySelector(`#acts button[data-a="${a}"]`); if (b && !b.disabled) answer(a); }
   });
-  drawSets(); stats(); deal();
+  const S = set20('dev', root.firstElementChild, deal);
+  drawSets(); stats(); S.open();
   return off;
 }

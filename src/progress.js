@@ -1,7 +1,7 @@
 // Progression : XP et niveaux, série de jours, badges, bonus quotidien, sons, astuces uniques.
 import { st, save } from './state.js';
 import { ic as icon } from './ui/icons.js';
-import { noteResult } from './go/rev.js';
+import { noteResult, missKey } from './go/rev.js';
 import { t } from './i18n.js';
 
 /** Date locale AAAA-MM-JJ. */
@@ -77,15 +77,20 @@ export function buzz(ms = 30) { if (st.haptic !== false && navigator.vibrate) na
 export function toast(html, ms = 2600, party = false) {
   let box = document.getElementById('toasts');
   if (!box) { box = document.createElement('div'); box.id = 'toasts'; box.setAttribute('aria-live', 'polite'); document.body.appendChild(box); }
-  queue.push([html, ms, party]); if (queue.length === 1) show(box);
+  queue.push([html, ms, party]); if (!showing && !held()) show(box);
 }
+/** Pendant un défi ou un examen, les bulles attendent la fin : elles cachaient la question et le chrono. */
+const held = () => document.documentElement.classList.contains('focus');
+let showing = false;
+if (typeof document !== 'undefined') document.addEventListener('focusoff', () => { const box = document.getElementById('toasts'); if (box && queue.length && !showing) show(box); });
 /** Une seule bulle à la fois : les suivantes attendent leur tour, un peu plus vite. */
 const queue = [];
 function show(box) {
+  showing = true;
   const [html, ms, party] = queue[0], el = document.createElement('div');
   el.className = 'toast'; el.innerHTML = html; box.appendChild(el);
   if (party) celebrate(el);
-  setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.remove(); queue.shift(); if (queue.length) show(box); }, 220); }, queue.length > 1 ? Math.min(ms, 2200) : ms);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => { el.remove(); queue.shift(); showing = false; if (queue.length && !held()) show(box); }, 220); }, queue.length > 1 ? Math.min(ms, 2200) : ms);
 }
 /** Petit éclat de particules dorées autour d'une bulle (niveau, badge). Purement visuel, < 900 ms. */
 function celebrate(el) {
@@ -145,7 +150,7 @@ export function record(ok, kind = 'dec', key) {
   h[1]++; if (ok) h[0]++;
   const days = Object.keys(st.hist).sort();
   while (days.length > 90) delete st.hist[days.shift()];
-  if (!ok && key) { st.miss = st.miss || {}; st.miss[key] = (st.miss[key] || 0) + 1; }
+  if (!ok && key) { const k = missKey(key); st.miss = st.miss || {}; st.miss[k] = (st.miss[k] || 0) + 1; }
   noteResult(ok, key);
   if (ok) addXp(kind === 'count' ? 15 : 10);
   // Bonus du jour : gagné en jouant juste, une fois par jour.

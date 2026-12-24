@@ -2,35 +2,38 @@
 // jusqu'à ce qu'elles soient maîtrisées. La file vit dans st.rev (voir rev.js) ; ici, l'écran et les questions.
 import { st, save, rules } from '../state.js';
 import { record, sfx } from '../progress.js';
-import { UP, UPL, ACT, best, rule } from '../bj/strategy.js';
+import { UP, ACT, best } from '../bj/strategy.js';
 import { cardV, cardH, actBtns, KEYS } from '../bj/render.js';
 import { SU } from '../bj/cards.js';
-import { stratLabel } from './common.js';
+import { bjWhy, bjLabel } from '../bj/why.js';
 import { s21Best } from '../s21/strat.js';
 import { s21Why } from '../s21/why.js';
 import { label as s21Label } from '../s21/drill.js';
 import { DEVS, devAction } from '../pro/devdata.js';
 import { shuffled, classOf, eval3, evalN, nameOf, catOf, rk, su } from '../pk/cards.js';
-import { cardsH, choiceH, mark, pct } from '../pk/ui.js';
-import { tcpPlay, uthPre, uthFlop, uthRiver, UTH_PRE_TXT, UTH_FLOP_TXT } from '../tb/rules.js';
+import { cardsH, choiceH, mark, pct, handWords } from '../pk/ui.js';
+import { tcpPlay, uthPre, uthFlop, uthRiver, uthPreWhy, UTH_FLOP_TXT } from '../tb/rules.js';
 import { POS, inRange } from '../pk/ranges.js';
-import { BETS } from '../tb/bets.js';
-import { noteResult, logReview, sessionKeys, summary, dueList, gameOf, ensure, dayOf, takeFocus, MASTER, GAPS } from './rev.js';
+import { BETS, betLow, betPc } from '../tb/bets.js';
+import { preWhy } from '../pk/why.js';
+import { holdQ, machPair, machWhy, pctRet } from '../vp/quiz.js';
+import { CATS, PAYTABLES, dealHand } from '../vp/engine.js';
+import { tName } from '../vp/ui.js';
+import { noteResult, logReview, sessionKeys, summary, dueList, gameOf, missKey, ensure, dayOf, takeFocus, MASTER, GAPS } from './rev.js';
 import { weeklyCard, bindWeekly } from './weekly.js';
-import { onKey, money, sgn, num, chose } from '../ui/util.js';
+import { onKey, money, sgn, num, low, verdict } from '../ui/util.js';
 import { ic, logo } from '../ui/icons.js';
-import { t, lang, loc } from '../i18n.js';
+import { t, loc } from '../i18n.js';
 
 export { noteResult, dueCount } from './rev.js';
 
 const R = n => Math.floor(Math.random() * n);
 const pick = a => a[R(a.length)];
-// en allemand, les verbes et les noms gardent leur majuscule dans la phrase
-const low = s => (lang() === 'de' ? s : s.charAt(0).toLowerCase() + s.slice(1));
 /** Jeu → [logo, nom affiché]. Les noms de jeux ne se traduisent pas. */
 const GAME = {
   bj: ['blackjack', 'Blackjack'], dev: ['blackjack', 'Blackjack'], s21: ['spanish21', 'Spanish 21'],
   tcp: ['threecard', 'Three Card Poker'], uth: ['uth', 'Ultimate Texas Hold’em'], pk: ['holdem', 'Texas Hold’em'], bets: ['bets', null],
+  vp: ['videopoker', 'Video Poker'], mach: ['videopoker', 'Video Poker'],
 };
 const gameName = g => GAME[g][1] || t('Le prix des mises');
 
@@ -48,10 +51,10 @@ function bjQ(key) {
   return {
     kind: 'a', good,
     table: () => `<div class="zone">${t('Croupier')}</div><div class="cards">${cardH(cardV(up))}<div class="card back"></div></div>
-      <div class="gap"></div><div class="zone">${t('Toi')} <b>${stratLabel(q)}</b></div><div class="cards">${cards.map(c => cardH(cardV(c))).join('')}</div>`,
+      <div class="gap"></div><div class="zone">${t('Toi')} <b>${bjLabel(q)}</b></div><div class="cards">${cards.map(c => cardH(cardV(c))).join('')}</div>`,
     acts: () => actBtns(a => a === 'R' && !st.surr ? 'hide' : a === 'P' && ty !== 'p'),
     name: a => ACT[a][0],
-    why: () => `<b>${t('{h} contre {u} :', { h: stratLabel(q), u: UPL[ui] })}</b> ${rule(ty, v, rules())}`,
+    why: () => bjWhy(q, good, rules()),
   };
 }
 
@@ -148,10 +151,10 @@ function uthQ(key) {
     return {
       kind: 'c', good, wrap: 'pk', cls: 'n2', sub: t('Avant le flop'),
       table: () => `<div class="zone">${t('Croupier')}</div><div class="cards">${cardsH([null, null])}</div>
-        <div class="gap"></div><div class="zone">${t('Toi')}</div><div class="cards">${cardsH(h, true)}</div><div class="label">${classOf(...h)}</div>`,
+        <div class="gap"></div><div class="zone">${t('Toi')}</div><div class="cards">${cardsH(h, true)}</div><div class="label">${handWords(h)}</div>`,
       acts: () => choiceH([['4', t('Miser 4×'), 'var(--S)'], ['0', t('Checker'), 'var(--H)']]),
       name: v => t(v === '4' ? 'Miser 4×' : 'Checker'),
-      why: () => UTH_PRE_TXT,
+      why: () => uthPreWhy(h),
     };
   }
   // au flop ou à la river : on a checké avant (main qui ne vaut pas 4×)
@@ -184,15 +187,15 @@ function pkPreQ(key) {
   let h, cls;
   const near = Math.random() < .6;
   do { h = shuffled().slice(0, 2); cls = classOf(...h); } while (near && (!inRange('btn', cls) || inRange('utg', cls)));
-  const good = inRange(p[0], cls) ? '1' : '0', from = POS.find(x => inRange(x[0], cls));
+  const good = inRange(p[0], cls) ? '1' : '0';
   return {
     kind: 'c', good, wrap: 'pk', cls: 'n2', sub: t('Avant le flop'),
     table: () => `<div class="seats">${POS.map(([k, n]) => `<span class="${k === p[0] ? 'on' : ''}">${n}</span>`).join('')}<span>${t('Grosse blinde')}</span></div>
       <div class="zone" style="margin-top:10px">${t('Tu es {p}', { p: p[1] })} · ${p[2]}</div>
-      <div class="cards">${cardsH(h, true)}</div><div class="label">${cls}</div>`,
+      <div class="cards">${cardsH(h, true)}</div><div class="label">${handWords(h)}</div>`,
     acts: () => choiceH([['1', t('Relancer'), 'var(--S)'], ['0', t('Se coucher'), 'var(--R)']]),
     name: v => t(v === '1' ? 'Relancer' : 'Se coucher'),
-    why: () => (from ? t('{c} s’ouvre dès la place « {p} ».', { c: cls, p: from[1] }) : t('{c} est trop faible, même au bouton.', { c: cls })),
+    why: () => preWhy(p[0], h),
   };
 }
 /* Cotes : une main au flop avec un tirage, puis la question ratée (outs, pourcentage ou payer) */
@@ -232,8 +235,8 @@ function oddsQ(key) {
     return {
       kind: 'c', good: String(g), wrap: 'pk', cls: 'n4', sub: t('Cotes'),
       table: table(t('Avec {n} outs, quelles chances de toucher d’ici la river (2 cartes à venir) ?', { n: s.outs })),
-      acts: () => choiceH(opts.map(x => [x, x + ' %', 'var(--H)'])),
-      name: v => v + ' %',
+      acts: () => choiceH(opts.map(x => [x, x + '\u00a0%', 'var(--H)'])),
+      name: v => v + '\u00a0%',
       why: () => t('Règle express : {n} × 4 = {q} %. Calcul exact : 1 − ({a}/47 × {b}/46).', { n: s.outs, q: s.outs * 4, a: 47 - s.outs, b: 46 - s.outs }),
     };
   }
@@ -249,7 +252,6 @@ function oddsQ(key) {
   };
 }
 /* Le prix des mises : deux mises, laquelle coûte le moins ? */
-const fpc = x => x.toLocaleString(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' %';
 function betsQ() {
   let a, b;
   do { a = pick(BETS); b = pick(BETS); } while (a === b || Math.abs(a[2] - b[2]) < .1);
@@ -258,8 +260,28 @@ function betsQ() {
     kind: 'c', good, wrap: 'pk', cls: 'n1 betq',
     table: () => `<div class="zone">${t('Laquelle coûte le moins cher sur la durée ?')}</div>`,
     acts: () => choiceH(pair.map((x, i) => [i, x[0], 'var(--H)', x[1]])),
-    name: v => `${pair[+v][0]}, ${low(pair[+v][1])}`,
-    why: () => `<p>${g[3]} (${fpc(g[2])})</p><p class="small">${t('L’autre : {a}, {b} → {c}.', { a: o[0], b: low(o[1]), c: fpc(o[2]) })} ${o[3]}</p>`,
+    raw: true, name: v => `${pair[+v][0]}, ${betLow(pair[+v][1])}`,
+    why: () => `<p>${g[3]} (${betPc(g[2])})</p><p class="small">${t('L’autre : {a}, {b} → {c}.', { a: o[0], b: betLow(o[1]), c: betPc(o[2]) })} ${o[3]}</p>`,
+  };
+}
+
+/* ---------- Video Poker : la même main (ou une main ratée à cette table), et le choix de machine ---------- */
+function vpQ(key) {
+  const [, tb, hand] = key.split('|');
+  if (!PAYTABLES.some(x => x.id === tb)) return null;
+  const mine = Object.keys(st.rev || {}).filter(k => k.startsWith('vp|' + tb + '|')), h = hand || (mine.length ? pick(mine).split('|')[2] : dealHand().slice(0, 5).join('.'));
+  return holdQ(h.split('.').map(Number).sort(() => Math.random() - .5), tb);
+}
+function machQ(key) {
+  const p = machPair(key); if (!p) return null;
+  if (R(2)) p.reverse();
+  const good = p[0].ret > p[1].ret ? '0' : '1', diff = CATS[p[0].game].map((n, k) => k).filter(k => p[0].pay[k] !== p[1].pay[k]);
+  return {
+    kind: 'c', good, wrap: 'vp', cls: 'n2', sub: p[0].game === 'job' ? 'Jacks or Better' : 'Deuces Wild',
+    table: done => `<div class="label" style="margin:0 0 8px">${t('Quelle machine choisir ?')}</div><table class="pay mq"><thead><tr><td></td><th scope="col">A</th><th scope="col">B</th></tr></thead><tbody>${CATS[p[0].game].map((n, k) => `<tr class="${done && diff.includes(k) ? 'diff' : ''}"><th>${t(n)}</th><td>${p[0].pay[k] * 5}</td><td>${p[1].pay[k] * 5}</td></tr>`).join('')}</tbody></table>`,
+    acts: () => choiceH([['0', t('Machine {x}', { x: 'A' }), 'var(--H)'], ['1', t('Machine {x}', { x: 'B' }), 'var(--H)']]),
+    name: v => t('la machine {x}', { x: 'AB'[+v] }),
+    why: () => `<p>${tName(p[0])} : ${pctRet(p[0].ret, loc())} · ${tName(p[1])} : ${pctRet(p[1].ret, loc())}</p>${machWhy(p)}`,
   };
 }
 
@@ -267,10 +289,12 @@ function betsQ() {
 export function makeQ(key) {
   const g = gameOf(key);
   const q = g === 'bj' ? bjQ(key) : g === 's21' ? s21Q(key) : g === 'dev' ? devQ(key) : g === 'tcp' ? tcpQ()
-    : g === 'uth' ? uthQ(key) : g === 'bets' ? betsQ() : key.startsWith('pk|pre|') ? pkPreQ(key) : g === 'pk' ? oddsQ(key) : null;
+    : g === 'vp' ? vpQ(key) : g === 'mach' ? machQ(key) : g === 'uth' ? uthQ(key) : g === 'bets' ? betsQ() : key.startsWith('pk|pre|') ? pkPreQ(key) : g === 'pk' ? oddsQ(key) : null;
   if (!q) return null;
   [q.logo, q.title] = [GAME[g][0], gameName(g)];
   q.key = key; q.g = g;
+  // Video Poker : les 32 tenues se calculent tout de suite, la question attend si besoin
+  if (q.prep) q.wait = q.prep();
   return q;
 }
 
@@ -293,7 +317,7 @@ export function mount(root, setStats) {
     return `<div class="rvbox" aria-label="${t('Ta file de révision')}">${c.map((n, k) => `<span class="b${k}"><b>${n}</b><small>${lab[k]}</small></span>`).join('')}</div>`;
   };
   const perGame = keys => {
-    const c = {}; for (const k of keys) { const g = gameOf(k) === 'dev' ? 'bj' : gameOf(k); c[g] = (c[g] || 0) + 1; }
+    const c = {}; for (const k of keys) { const g = gameOf(k) === 'dev' ? 'bj' : gameOf(k) === 'mach' ? 'vp' : gameOf(k); c[g] = (c[g] || 0) + 1; }
     return `<div class="rvg">${Object.entries(c).map(([g, n]) => `<span>${logo(GAME[g][0], 26)}<span>${gameName(g)}</span><b>${n}</b></span>`).join('')}</div>`;
   };
   const how = () => `<details class="rvhow"><summary>${t('Comment ça marche ?')}</summary>
@@ -354,6 +378,7 @@ export function mount(root, setStats) {
       return;
     }
     const q = Q[i];
+    if (q.wait && !q.opts) { root.innerHTML = `<p class="small center" role="status">${t('Préparation…')}</p>`; q.wait.then(() => { if (phase === 'play' && Q[i] === q && root.isConnected) render(); }); return; }
     root.innerHTML = `<div class="drill daily rv">
       <div class="prog" aria-label="${t('Progression')}"><i style="width:${i / Q.length * 100}%"></i></div>
       <p class="small center">${t('Question {i} / {n}', { i: i + 1, n: Q.length })}${q.retry ? ' · ' + t('deuxième essai') : ''}</p>
@@ -369,24 +394,25 @@ export function mount(root, setStats) {
     phase = 'play'; i = 0; score = 0; res = []; retried = new Set(); render();
   }
   function answer(v) {
-    if (phase !== 'play' || answered) return; answered = true;
+    if (phase !== 'play' || answered || !$('acts')) return; answered = true;
     const q = Q[i], ok = String(v) === String(q.good), D2 = dayOf();
     if (ok) score++;
     res.push({ key: q.key, ok });
     noteResult(ok, q.key, st, D2); logReview(st, D2);
-    if (!ok) { st.miss = st.miss || {}; st.miss[q.key] = (st.miss[q.key] || 0) + 1; }
+    if (!ok) { st.miss = st.miss || {}; const mk = missKey(q.key); st.miss[mk] = (st.miss[mk] || 0) + 1; }
     record(ok, 'dec'); // sans clé : la file est déjà mise à jour ci-dessus
     let pushed = false;
     if (!ok && !retried.has(q.key) && Q.length < MAXQ) { retried.add(q.key); const r = makeQ(q.key); if (r) { r.retry = true; Q.push(r); pushed = true; } }
     if (q.kind === 'a') root.querySelectorAll('#acts button').forEach(b => { b.disabled = true; b.classList.add(b.dataset.a === q.good ? 'ok' : 'no'); });
     else mark($('acts'), q.good);
+    if (q.g === 'vp' || q.g === 'mach') $('tbl').innerHTML = q.table(true);
     const it = st.rev[q.key], fb = $('fb');
     const when = !it ? '' : it.b >= MASTER && ok ? t('Maîtrisée ! Un dernier contrôle dans {n} jours.', { n: GAPS[it.b] })
       : ok ? (GAPS[it.b] === 1 ? t('Elle revient demain.') : t('Elle revient dans {n} jours.', { n: GAPS[it.b] }))
         : pushed ? t('Elle revient à la fin de cette séance.') : t('Elle reste à revoir aujourd’hui.');
     const why = q.why();
     fb.className = 'fb show ' + (ok ? 'good' : 'bad');
-    fb.innerHTML = `<h2>${ok ? t('Juste') : t('Il fallait {a}', { a: low(q.name(q.good)) })}</h2>${ok ? '' : chose(low(q.name(v)))}${why.startsWith('<p') ? why : `<p>${why}</p>`}
+    fb.innerHTML = `${verdict(ok, q.name(q.good), q.name(v), q.raw)}${why.startsWith('<p') ? why : `<p>${why}</p>`}
       <p class="rvwhen">${ic(ok ? 'calcheck' : 'target')}<span>${when}</span></p>
       <button class="next" id="next">${i + 1 < Q.length ? t('Question suivante') : t('Voir le bilan')}</button>`;
     $('acts').classList.add('hide');

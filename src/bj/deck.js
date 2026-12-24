@@ -3,7 +3,7 @@ import { makeShoe, hilo } from './cards.js';
 import { st, save } from '../state.js';
 import { cardH } from './render.js';
 import { sgn, readInt, chips, onKey } from '../ui/util.js';
-import { record, sfx, tipOnce } from '../progress.js';
+import { record } from '../progress.js';
 import { loc, t } from '../i18n.js';
 
 const SPEEDS = [[0, t('À ton rythme'), 0], [1, (1.5).toLocaleString(loc()) + ' s', 1500], [2, '1 s', 1000], [3, (0.6).toLocaleString(loc()) + ' s', 600], [4, (0.35).toLocaleString(loc()) + ' s', 350]];
@@ -31,7 +31,7 @@ export function mount(root, setStats) {
 
   const stats = () => {
     const b = st.deckBest[0];
-    setStats([[st.deckN ? Math.round(st.deckOk / st.deckN * 100) + ' %' : '–', t('comptes justes')], [st.deckN, t('paquets')], [b ? fmtT(b) : '–', t('meilleur temps')]]);
+    setStats([[st.deckN ? Math.round(st.deckOk / st.deckN * 100) + '\u00a0%' : '–', t('comptes justes')], [st.deckN, t('paquets')], [b ? fmtT(b) : '–', t('meilleur temps')]]);
   };
   const stop = () => { clearTimeout(timer); timer = null; };
 

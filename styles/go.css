@@ -161,7 +161,7 @@ html.big .learn.real .table{padding:8px 14px}
 html.big .learn.real .card{width:54px;height:77px}html.big .learn.real .hand{padding:0 4px}
 
 /* Bilan des 20 mains (exercice de blackjack) */
-.bilan{display:none}.drill.ended>*{display:none}.drill.ended>.bilan{display:block}
+.bilan{display:none}
 .bilan .big-box{text-align:center}.bilan h2:focus{outline:none}.bilan h3{margin:16px 0 4px;font-size:15px;text-align:start}
 .bilan .dtab{margin-top:12px}.bilan .dtab td:nth-child(2){font-weight:600;white-space:nowrap}.bilan .weak td{color:var(--goldt,var(--gold));font-weight:600}
 .bmiss{list-style:none;margin:0 0 16px;padding:0;text-align:start}.bmiss li{padding:8px 0;border-bottom:1px solid var(--line)}.bmiss b{font-weight:600}.bmiss small{display:block;color:var(--mut);font-size:13px}
@@ -170,3 +170,9 @@ html.big .learn.real .card{width:54px;height:77px}html.big .learn.real .hand{pad
 /* Échauffement : la règle du jeu en une ligne, avant la main */
 .whint{margin:0 0 8px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;font-size:14px;line-height:1.4;text-align:start}
 .whint b{display:block;font-size:12px;color:var(--goldt,var(--gold))}
+
+/* Bilan des 20 : même écran pour tous les exercices */
+.ended>*{display:none}.ended>.bilan{display:block}
+.bilan .bmiss+.deal,.bilan p+.deal{margin-top:16px}
+.phint{display:flex;gap:8px;align-items:center;min-height:44px;margin-top:8px;padding:8px 12px;border-radius:12px;background:rgba(242,193,78,.14);color:var(--ink);font-size:14px;line-height:1.35;text-decoration:none}
+.phint .ic{flex:none;color:var(--goldt,var(--gold))}

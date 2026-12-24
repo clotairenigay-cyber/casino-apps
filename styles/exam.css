@@ -34,7 +34,8 @@
 .ex2 .errs{padding-left:0;list-style:none}
 .ex2 .errs>li{padding:6px 0;border-bottom:1px solid var(--line)}
 .ex2 .errs>li:last-child{border-bottom:0}
-.ex2 .exrev .table{margin:4px 0 6px;padding:8px 6px 10px;zoom:.72}
+.ex2 .exrev .table{margin:4px 0 6px;padding:8px 6px 10px}.ex2 .exrev .card{width:44px;height:62px}.ex2 .exrev .card .mid{font-size:20px}.ex2 .exrev .card .tl{font-size:15px;top:4px;left:5px}.ex2 .exrev .card .tl i{font-size:12px}.ex2 .exrev .cards{min-height:64px}.ex2 .exrev .gap{height:4px}
+.ex2 .exrev .vcard .card{width:100%;height:auto}
 .ex2 .exrev .acts,.ex2 .exrev .vhand{pointer-events:none}
 .ex2 .exans{margin:0;font-size:14.5px}
 .ex2 .exrev .tops{margin:4px 0 0;padding-left:20px;font-size:13.5px}

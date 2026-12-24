@@ -1,10 +1,11 @@
 // Duel avant le flop : estimer les chances de ta main contre celle de l'adversaire.
 import { shuffled, evalN, rk, su, classOf } from './cards.js';
-import { cardsH, choiceH, mark, pct } from './ui.js';
+import { cardsH, choiceH, mark, pct, handName } from './ui.js';
 import { inRange } from './ranges.js';
 import { st, save } from '../state.js';
-import { onKey, chose } from '../ui/util.js';
-import { record, tipOnce } from '../progress.js';
+import { set20 } from '../ui/set20.js';
+import { onKey, verdict } from '../ui/util.js';
+import { record } from '../progress.js';
 import { t } from '../i18n.js';
 
 /** Chances de gagner de a contre b (égalité comptée pour moitié), par tirage au sort de 8 000 tableaux. */
@@ -41,7 +42,7 @@ export function mount(root, setStats) {
       <div class="zone">${t('Adversaire')}</div><div class="cards" id="them"></div>
       <div class="gap"></div>
       <div class="zone">${t('Toi')}</div><div class="cards" id="me"></div>
-      <div class="label" id="lab">${t('Quelles chances de gagner pour toi ?')}</div>
+      <div class="label ask" id="lab">${t('Quelles chances de gagner pour toi ?')}</div>
     </section>
     <div class="dock" aria-live="polite"><div class="acts n4" id="acts"></div><div class="fb" id="fb"></div></div>
     <section class="opts"><div class="box"><h2>${t('Les duels à connaître')}</h2>
@@ -52,7 +53,7 @@ export function mount(root, setStats) {
   </div>`;
   const $ = id => root.querySelector('#' + id);
   let a, b, r, done;
-  const stats = () => setStats([[st.duelN ? Math.round((st.duelOk || 0) / st.duelN * 100) + ' %' : '–', t('justes')], [st.duelStreak || 0, t('série')], [st.duelN || 0, t('duels')]]);
+  const stats = () => setStats([[st.duelN ? Math.round((st.duelOk || 0) / st.duelN * 100) + '\u00a0%' : '–', t('justes')], [st.duelStreak || 0, t('série')], [st.duelN || 0, t('duels')]]);
   function deal() {
     do { const d = shuffled(); a = d.slice(0, 2); b = d.slice(2, 4); } while (!inRange('btn', classOf(...a)) || !inRange('btn', classOf(...b)));
     r = equity(a, b); done = false;
@@ -60,7 +61,7 @@ export function mount(root, setStats) {
     const pool = [g - 20, g - 10, g + 10, g + 20, g - 30, g + 30].filter(x => x >= 5 && x <= 95);
     while (o.size < 4 && pool.length) o.add(pool.splice(Math.floor(Math.random() * Math.min(pool.length, 4)), 1)[0]);
     $('them').innerHTML = cardsH(b, true); $('me').innerHTML = cardsH(a, true);
-    $('acts').innerHTML = choiceH([...o].sort((x, y) => x - y).map(x => [x, x + ' %', 'var(--H)']));
+    $('acts').innerHTML = choiceH([...o].sort((x, y) => x - y).map(x => [x, x + '\u00a0%', 'var(--H)']));
     $('acts').classList.remove('hide'); $('fb').className = 'fb'; $('fb').innerHTML = '';
   }
   function answer(v) {
@@ -69,17 +70,18 @@ export function mount(root, setStats) {
     const best = opts.reduce((m, x) => Math.abs(x / 100 - r.eq) < Math.abs(m / 100 - r.eq) ? x : m, opts[0]);
     const ok = +v === best;
     st.duelN = (st.duelN || 0) + 1; if (ok) { st.duelOk = (st.duelOk || 0) + 1; st.duelStreak = (st.duelStreak || 0) + 1; } else st.duelStreak = 0;
-    save(); record(ok, 'dec', 'pk|duel');
+    save(); S.add(ok, 'pk|duel'); record(ok, 'dec', 'pk|duel');
     mark($('acts'), best);
     $('fb').className = 'fb show ' + (ok ? 'good' : 'bad');
-    $('fb').innerHTML = `<h2>${t(ok ? 'Bonne réponse : {a}' : 'Non, il fallait {a}', { a: best + ' %' })}</h2>${ok ? '' : chose(v + ' %')}
-      <p><b>${t('{a} contre {b} : {p} pour toi', { a: classOf(...a), b: classOf(...b), p: pct(r.eq) })}</b></p><p>${kind(a, b)}</p>${su(a[0]) === su(a[1]) || su(b[0]) === su(b[1]) ? `<p class="small">${t('Cartes assorties : quelques points de plus grâce à la couleur.')}</p>` : ''}
+    $('fb').innerHTML = `${verdict(ok, best + '\u00a0%', v + '\u00a0%')}
+      <p><b>${t('{a} contre {b} : {p} pour toi', { a: handName(a), b: handName(b), p: pct(r.eq) })}</b></p><p>${kind(a, b)}</p>${su(a[0]) === su(a[1]) || su(b[0]) === su(b[1]) ? `<p class="small">${t('Cartes assorties : quelques points de plus grâce à la couleur.')}</p>` : ''}
       <p class="small">${t('Égalité dans {p} des cas, comptée pour moitié.', { p: pct(r.tie) })}</p>
-      <button class="next" id="next">${t('Duel suivant')}</button>`;
-    $('next').onclick = deal; $('acts').classList.add('hide'); stats();
+      <button class="next" id="next">${S.label(t('Duel suivant'))}</button>`;
+    $('next').onclick = S.next; $('acts').classList.add('hide'); stats();
   }
   $('acts').addEventListener('click', e => { const x = e.target.closest('button[data-c]'); if (x) answer(x.dataset.c); });
-  const off = onKey(e => { if (done && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); deal(); } });
-  stats(); deal();
+  const off = onKey(e => { if (done && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); if (!S.ended()) S.next(); } });
+  const S = set20('duel', root.firstElementChild, deal);
+  stats(); S.open();
   return off;
 }
